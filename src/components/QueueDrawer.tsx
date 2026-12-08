@@ -24,7 +24,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
   onClose,
 }) => {
   return (
-    <aside className="w-80 shrink-0 bg-[#090516] border-l border-[#00f0ff]/20 flex flex-col p-4 select-none">
+    <aside className="queue-drawer w-80 shrink-0 bg-[#090516] border-l border-[#00f0ff]/20 flex flex-col p-4 select-none">
       <div className="flex items-center justify-between pb-3 border-b border-white/10">
         <h3 className="text-sm font-bold tracking-wider text-white uppercase">
           File d'attente
@@ -76,7 +76,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({
                 onClick={() => onSelectTrack(track)}
                 className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors cursor-pointer group ${
                   isCurrent
-                    ? "bg-white/10 text-white"
+                    ? "is-current bg-white/10 text-white"
                     : "hover:bg-white/5 text-cyan-100/80"
                 }`}
               >

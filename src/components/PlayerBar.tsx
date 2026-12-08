@@ -62,9 +62,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
   const progress = Math.min(100, (currentTime / track.duration) * 100);
 
   return (
-    <footer className="h-24 bg-[#090516]/95 backdrop-blur-md border-t border-[#00f0ff]/30 px-6 flex items-center justify-between gap-4 select-none z-20">
+    <footer className="player-bar h-24 bg-[#090516]/95 backdrop-blur-md border-t border-[#00f0ff]/30 px-6 flex items-center justify-between gap-4 select-none z-20">
       {/* Gauche : Infos Piste + Like */}
-      <div className="flex items-center gap-3.5 w-1/4 min-w-[200px]">
+      <div className="player-track flex items-center gap-3.5 w-1/4 min-w-[200px]">
         <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#ff00aa]/60 shadow-[0_0_12px_rgba(255,0,170,0.3)] shrink-0">
           <img
             src={track.coverUrl}
@@ -82,9 +82,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
         </div>
         <button
           onClick={onToggleLike}
-          className={`ml-2 transition-transform hover:scale-110 cursor-pointer ${
+          className={`player-like ml-2 transition-transform hover:scale-110 cursor-pointer ${
             isLiked
-              ? "text-[#ff00aa] drop-shadow-[0_0_8px_#ff00aa]"
+              ? "is-liked text-[#ff00aa] drop-shadow-[0_0_8px_#ff00aa]"
               : "text-cyan-200/40 hover:text-white"
           }`}
         >
@@ -93,13 +93,13 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
       </div>
 
       {/* Centre : Contrôles & Barre de progression */}
-      <div className="flex flex-col items-center max-w-xl w-2/4">
+      <div className="player-controls flex flex-col items-center max-w-xl w-2/4">
         <div className="flex items-center gap-5 mb-2">
           <button
             onClick={onToggleShuffle}
-            className={`cursor-pointer transition-colors ${
+            className={`player-shuffle cursor-pointer transition-colors ${
               shuffle
-                ? "text-[#00f0ff] drop-shadow-[0_0_6px_#00f0ff]"
+                ? "is-active text-[#00f0ff] drop-shadow-[0_0_6px_#00f0ff]"
                 : "text-cyan-200/50 hover:text-white"
             }`}
           >
@@ -133,9 +133,9 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
 
           <button
             onClick={onCycleRepeat}
-            className={`cursor-pointer transition-colors relative ${
+            className={`player-repeat cursor-pointer transition-colors relative ${
               repeatMode !== "OFF"
-                ? "text-[#ff00aa] drop-shadow-[0_0_6px_#ff00aa]"
+                ? "is-active text-[#ff00aa] drop-shadow-[0_0_6px_#ff00aa]"
                 : "text-cyan-200/50 hover:text-white"
             }`}
           >
@@ -171,7 +171,7 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
       </div>
 
       {/* Droite : Queue & Volume */}
-      <div className="flex items-center justify-end gap-4 w-1/4 min-w-[180px]">
+      <div className="player-extras flex items-center justify-end gap-4 w-1/4 min-w-[180px]">
         <div className="hidden xl:flex items-center gap-1 text-[#00f0ff]/80">
           <Activity className={`w-4 h-4 ${isPlaying ? "animate-pulse" : ""}`} />
           <span className="text-[11px] tracking-wider">320 KBPS</span>
@@ -179,12 +179,14 @@ export const PlayerBar: React.FC<PlayerBarProps> = ({
 
         <button
           onClick={onToggleQueue}
-          className={`p-2 rounded-lg transition-colors cursor-pointer ${
+          className={`player-queue p-2 rounded-lg transition-colors cursor-pointer ${
             showQueue
-              ? "bg-[#00f0ff]/15 text-[#00f0ff]"
+              ? "is-active bg-[#00f0ff]/15 text-[#00f0ff]"
               : "text-cyan-200/60 hover:text-white"
           }`}
           title="File d'attente"
+          aria-label="Toggle queue"
+          aria-pressed={showQueue}
         >
           <ListMusic className="w-4 h-4" />
         </button>
