@@ -94,8 +94,10 @@ button {
   grid-template-columns: minmax(210px, 1fr) minmax(240px, 520px) minmax(150px, 1fr);
   gap: clamp(16px, 2.4vw, 36px);
   padding: 0 clamp(20px, 3vw, 44px);
-  border-bottom: 1px solid var(--line);
-  background: rgb(12 13 19 / 88%);
+  border-bottom: 2px solid #df53c6;
+  background: rgb(248 241 255 / 97%);
+  color: #31243b;
+  box-shadow: 0 3px 14px rgb(54 31 76 / 8%);
   backdrop-filter: blur(20px);
 }
 
@@ -115,31 +117,46 @@ button {
 
 .app-header > div:first-child > div:first-child > span {
   gap: 0;
-  color: var(--text);
+  color: #31243b;
   font-size: 1.05rem;
   letter-spacing: -0.07em;
 }
 
 .app-header > div:first-child > div:first-child > span > span {
-  color: var(--text);
+  color: #b51e9b;
   filter: none;
 }
 
 .app-header > div:first-child > div:first-child > span > span:last-child {
-  color: var(--accent);
+  color: #b51e9b;
 }
 
 .app-header > div:first-child > div:first-child svg {
   width: 30px;
   height: 26px;
-  filter: none;
+  filter: drop-shadow(0 1px 2px rgb(42 35 65 / 14%));
 }
 
 .app-header button {
+  border-color: #b7a3d8;
+  background: #fffaff;
+  color: #43334d;
+  box-shadow: 0 2px 0 rgb(71 49 89 / 8%);
   transition:
     color 150ms ease,
     background-color 150ms ease,
     border-color 150ms ease;
+}
+
+.app-header button:hover:not(:disabled) {
+  border-color: #c83caf;
+  background: #fff;
+  color: #a71d8e;
+  box-shadow: 0 0 0 3px rgb(200 60 175 / 14%);
+}
+
+.app-header button:disabled {
+  opacity: 0.4;
 }
 
 .app-header button:focus-visible,
@@ -159,32 +176,32 @@ button {
 
 .app-search input {
   height: 42px;
-  border: 1px solid rgb(255 255 255 / 9%);
+  border: 1px solid #b7a3d8;
   border-radius: 13px;
-  background: rgb(255 255 255 / 4%);
-  color: var(--text);
+  background: #fffaff;
+  color: #31243b;
   font-size: 0.84rem;
-  box-shadow: none;
+  box-shadow: inset 0 1px 3px rgb(54 31 76 / 8%);
 }
 
 .app-search input::placeholder {
-  color: var(--subtle);
+  color: #766681;
 }
 
 .app-search input:focus {
-  border-color: rgb(196 167 255 / 52%);
-  box-shadow: 0 0 0 3px rgb(196 167 255 / 10%);
+  border-color: #c83caf;
+  box-shadow: 0 0 0 3px rgb(200 60 175 / 14%);
 }
 
 .app-search > div > svg {
-  color: var(--muted);
+  color: #258b9c;
 }
 
 .app-search kbd {
-  border-color: var(--line);
+  border-color: #d3c4e6;
   border-radius: 5px;
-  background: rgb(255 255 255 / 5%);
-  color: var(--subtle);
+  background: #f0e8fa;
+  color: #766681;
 }
 
 .app-header > div:last-child {
@@ -192,21 +209,17 @@ button {
 }
 
 .app-header > div:last-child > div:first-child {
-  border: 1px solid rgb(131 214 175 / 18%);
-  background: rgb(131 214 175 / 7%);
-}
-
-.app-header > div:last-child > div:first-child span:last-child {
-  color: var(--positive);
+  border: 0;
+  background: transparent;
   letter-spacing: 0.08em;
 }
 
 .app-header > div:last-child > div:last-child {
-  color: var(--muted);
+  color: #4d3c59;
 }
 
 .app-header > div:last-child > div:last-child svg {
-  color: var(--accent);
+  color: #258b9c;
 }
 
 .music-workspace {

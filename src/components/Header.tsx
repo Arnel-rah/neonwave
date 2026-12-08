@@ -68,8 +68,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   const ConnectionIcon = isOnline ? Wifi : WifiOff;
   const connectionColor = isOnline
-    ? "text-[#00ff66]"
-    : "text-rose-400";
+    ? "text-[#16834b]"
+    : "text-[#c52c53]";
 
   return (
     <header className="app-header h-16 w-full bg-[#090516]/95 backdrop-blur-md border-b border-[#00f0ff]/25 px-6 flex items-center justify-between gap-4 select-none z-20">
@@ -91,8 +91,8 @@ export const Header: React.FC<HeaderProps> = ({
                 x2="0%"
                 y2="100%"
               >
-                <stop offset="0%" stopColor="#00f0ff" />
-                <stop offset="100%" stopColor="#ff00aa" />
+                <stop offset="0%" stopColor="#008ca4" />
+                <stop offset="100%" stopColor="#d52ca9" />
               </linearGradient>
             </defs>
             {[
@@ -119,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({
           </svg>
 
           <span className="text-xl font-extrabold tracking-[0.16em] flex items-center">
-            <span className="text-[#00f0ff] drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]">
+            <span className="text-[#b51e9b]">
               VETSO
             </span>
           </span>
