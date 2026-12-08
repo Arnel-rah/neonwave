@@ -98,7 +98,9 @@ export default function App() {
   const [shuffle, setShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState<"OFF" | "ALL" | "ONE">("ALL");
   const [likedIds, setLikedIds] = useState<string[]>(["3", "5"]);
-  const [showQueue, setShowQueue] = useState(true);
+  const [showQueue, setShowQueue] = useState(() =>
+    window.matchMedia("(min-width: 861px)").matches
+  );
 
   const currentTrack = useMemo(
     () =>
@@ -197,7 +199,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#070410] text-white flex flex-col">
+    <div className="music-app">
       {/* Barre supérieure */}
       <Header
         searchQuery={searchQuery}
@@ -208,7 +210,7 @@ export default function App() {
       />
 
       {/* Zone centrale : Sidebar + Contenu Principal + File d'attente */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="music-workspace">
         <Sidebar
           activeSection={activeSection}
           onSelectSection={setActiveSection}

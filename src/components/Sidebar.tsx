@@ -1,58 +1,89 @@
 import React from "react";
 import {
-  Folder,
-  Play,
-  Music,
-  ListMusic,
-  Clock,
+  Compass,
+  Headphones,
+  House,
+  Clock3,
   Heart,
 } from "lucide-react";
-import { LibraryTab } from "../types/music";
+import { NavSection, Playlist } from "../types/music";
 
 interface SidebarProps {
-  activeTab: LibraryTab;
-  onSelectTab: (tab: LibraryTab) => void;
+  activeSection: NavSection;
+  onSelectSection: (section: NavSection) => void;
+  playlists: Playlist[];
+  likedCount: number;
 }
 
-const MENU_ITEMS: { label: LibraryTab; icon: React.ReactNode }[] = [
-  { label: "NOW PLAYING", icon: <Play className="w-4 h-4 fill-current" /> },
-  { label: "ALL TRACKS", icon: <Music className="w-4 h-4" /> },
-  { label: "PLAYLISTS", icon: <ListMusic className="w-4 h-4" /> },
-  { label: "RECENT", icon: <Clock className="w-4 h-4" /> },
-  { label: "FAVORITES", icon: <Heart className="w-4 h-4 fill-current" /> },
+const MENU_ITEMS: {
+  label: string;
+  section: NavSection;
+  icon: React.ReactNode;
+}[] = [
+  { label: "Home", section: "HOME", icon: <House /> },
+  { label: "Explore", section: "EXPLORE", icon: <Compass /> },
+  { label: "Recent", section: "RECENT", icon: <Clock3 /> },
+  { label: "Favorites", section: "FAVORITES", icon: <Heart /> },
 ];
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onSelectTab }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  activeSection,
+  onSelectSection,
+  playlists,
+  likedCount,
+}) => {
   return (
-    <aside className="h-full bg-[#09061a]/90 border-2 border-[#00f0ff] rounded-tl-2xl rounded-tr-2xl rounded-bl-md rounded-br-md shadow-[0_0_15px_rgba(0,240,255,0.18)] p-4 flex flex-col font-mono select-none">
-      {/* Titre LIBRARY */}
-      <div className="flex items-center gap-2.5 text-[#00f0ff] font-bold tracking-[0.2em] text-sm px-2 pb-4">
-        <Folder className="w-4 h-4 fill-[#00f0ff]" />
-        <span>LIBRARY</span>
+    <aside className="library-sidebar">
+      <div className="library-heading">
+        <Headphones aria-hidden="true" />
+        <span>Your library</span>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex flex-col gap-1.5">
-        {MENU_ITEMS.map(({ label, icon }) => {
-          const isActive = activeTab === label;
+      <nav className="library-nav" aria-label="Library navigation">
+        {MENU_ITEMS.map(({ label, section, icon }) => {
+          const isActive = activeSection === section;
           return (
             <button
-              key={label}
-              onClick={() => onSelectTab(label)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded text-xs md:text-sm tracking-[0.15em] transition-all cursor-pointer ${
-                isActive
-                  ? "bg-[#00f0ff] text-[#070410] font-bold shadow-[0_0_12px_rgba(0,240,255,0.75)]"
-                  : "text-cyan-100/80 hover:text-[#00f0ff] hover:bg-[#00f0ff]/10"
-              }`}
+              key={section}
+              type="button"
+              onClick={() => onSelectSection(section)}
+              className={`library-nav-item${isActive ? " is-active" : ""}`}
+              aria-current={isActive ? "page" : undefined}
             >
-              <span className={isActive ? "text-[#070410]" : "text-[#00f0ff]"}>
-                {icon}
-              </span>
+              {icon}
               <span>{label}</span>
+              {section === "FAVORITES" && (
+                <span className="library-count">{likedCount}</span>
+              )}
             </button>
           );
         })}
       </nav>
+
+      <div className="playlist-heading">
+        <span>Playlists</span>
+        <button
+          type="button"
+          className="playlist-add"
+          aria-label="Show playlists"
+          onClick={() => onSelectSection("PLAYLISTS")}
+        >
+          +
+        </button>
+      </div>
+      <div className="playlist-list">
+        {playlists.map((playlist) => (
+          <button
+            type="button"
+            className={`playlist-link${activeSection === "PLAYLISTS" ? " is-active" : ""}`}
+            key={playlist.id}
+            onClick={() => onSelectSection("PLAYLISTS")}
+          >
+            <img src={playlist.coverUrl} alt="" />
+            <span>{playlist.name}</span>
+          </button>
+        ))}
+      </div>
     </aside>
   );
 };
