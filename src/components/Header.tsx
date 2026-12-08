@@ -107,10 +107,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <span className="text-xl font-extrabold tracking-[0.16em] flex items-center">
             <span className="text-[#00f0ff] drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]">
-              NEON
-            </span>
-            <span className="text-[#ff00aa] drop-shadow-[0_0_8px_rgba(255,0,170,0.6)]">
-              //WAVE
+              VETSO
             </span>
           </span>
         </div>
