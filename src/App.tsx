@@ -204,7 +204,6 @@ export default function App() {
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        isOnline={true}
         canGoBack={activeSection !== "HOME"}
         onGoBack={() => setActiveSection("HOME")}
       />

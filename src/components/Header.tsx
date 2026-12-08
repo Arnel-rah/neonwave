@@ -5,12 +5,13 @@ import {
   Search,
   X,
   Clock,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 
 interface HeaderProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  isOnline?: boolean;
   canGoBack?: boolean;
   canGoForward?: boolean;
   onGoBack?: () => void;
@@ -20,16 +21,26 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   searchQuery,
   onSearchChange,
-  isOnline = true,
   canGoBack = false,
   canGoForward = false,
   onGoBack,
   onGoForward,
 }) => {
   const [time, setTime] = useState<string>("");
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Mise à jour de l'horloge chaque minute (vérification toutes les secondes)
+  useEffect(() => {
+    const updateConnectionStatus = () => setIsOnline(navigator.onLine);
+
+    window.addEventListener("online", updateConnectionStatus);
+    window.addEventListener("offline", updateConnectionStatus);
+    return () => {
+      window.removeEventListener("online", updateConnectionStatus);
+      window.removeEventListener("offline", updateConnectionStatus);
+    };
+  }, []);
+
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
@@ -43,7 +54,6 @@ export const Header: React.FC<HeaderProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  // Raccourci clavier Ctrl+K / Cmd+K pour focus la recherche
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -56,12 +66,15 @@ export const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const ConnectionIcon = isOnline ? Wifi : WifiOff;
+  const connectionColor = isOnline
+    ? "text-[#00ff66]"
+    : "text-rose-400";
+
   return (
     <header className="app-header h-16 w-full bg-[#090516]/95 backdrop-blur-md border-b border-[#00f0ff]/25 px-6 flex items-center justify-between gap-4 select-none z-20">
-      {/* Gauche : Logo + Navigation Historique */}
       <div className="flex items-center gap-5 shrink-0">
         <div className="flex items-center gap-3">
-          {/* Icône Égaliseur Néon */}
           <svg
             width="34"
             height="26"
@@ -112,7 +125,6 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </div>
 
-        {/* Boutons Précédent / Suivant */}
         <div className="hidden md:flex items-center gap-1.5">
           <button
             type="button"
@@ -135,7 +147,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Centre : Barre de recherche Desktop */}
       <div className="app-search flex-1 max-w-lg">
         <div className="relative flex items-center">
           <Search className="w-4 h-4 text-cyan-200/50 absolute left-3.5 pointer-events-none" />
@@ -165,21 +176,15 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Droite : Statut & Horloge */}
       <div className="flex items-center gap-4 shrink-0 text-xs">
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff66]/10 border border-[#00ff66]/30">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isOnline
-                ? "bg-[#00ff66] shadow-[0_0_8px_#00ff66]"
-                : "bg-rose-500 shadow-[0_0_8px_#f43f5e]"
-            }`}
-          />
-          <span
-            className={`font-semibold tracking-wider ${
-              isOnline ? "text-[#00ff66]" : "text-rose-400"
-            }`}
-          >
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label={`Connexion ${isOnline ? "online" : "offline"}`}
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full ${connectionColor}`}
+        >
+          <ConnectionIcon className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline font-semibold tracking-wider">
             {isOnline ? "ONLINE" : "OFFLINE"}
           </span>
         </div>
