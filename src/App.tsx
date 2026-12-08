@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo } from "react";
-import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { MainView } from "./components/MainView";
 import { QueueDrawer } from "./components/QueueDrawer";
 import { PlayerBar } from "./components/PlayerBar";
-import { NavSection, Playlist, Track } from "./types/music";
+import { NavSection, Track } from "./types/music";
 
 const MOCK_TRACKS: Track[] = [
   {
@@ -62,29 +61,16 @@ const MOCK_TRACKS: Track[] = [
     coverUrl:
       "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=500&q=80",
   },
-];
-
-const MOCK_PLAYLISTS: Playlist[] = [
   {
-    id: "pl-1",
-    name: "Night Drive 2089",
-    trackCount: 18,
+    id: "6",
+    number: "06",
+    title: "Last Light",
+    artist: "SYNTH//GHOST",
+    album: "After Dark",
+    year: "2089",
+    duration: 240,
     coverUrl:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&q=80",
-  },
-  {
-    id: "pl-2",
-    name: "Cyber Coding Session",
-    trackCount: 32,
-    coverUrl:
-      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200&q=80",
-  },
-  {
-    id: "pl-3",
-    name: "Outrun Classics",
-    trackCount: 24,
-    coverUrl:
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=200&q=80",
+      "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&q=80",
   },
 ];
 
@@ -98,15 +84,18 @@ export default function App() {
   const [shuffle, setShuffle] = useState(false);
   const [repeatMode, setRepeatMode] = useState<"OFF" | "ALL" | "ONE">("ALL");
   const [likedIds, setLikedIds] = useState<string[]>(["3", "5"]);
-  const [showQueue, setShowQueue] = useState(() =>
-    window.matchMedia("(min-width: 861px)").matches
-  );
+  const [showQueue, setShowQueue] = useState(false);
 
   const currentTrack = useMemo(
     () =>
       MOCK_TRACKS.find((t) => t.id === currentTrackId) ?? MOCK_TRACKS[0],
     [currentTrackId]
   );
+  const nextTrack =
+    MOCK_TRACKS[
+      (MOCK_TRACKS.findIndex((track) => track.id === currentTrackId) + 1) %
+        MOCK_TRACKS.length
+    ];
 
   // Filtrage des pistes selon la section active + barre de recherche
   const displayedTracks = useMemo(() => {
@@ -200,26 +189,28 @@ export default function App() {
 
   return (
     <div className="music-app">
-      {/* Barre supérieure */}
-      <Header
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        canGoBack={activeSection !== "HOME"}
-        onGoBack={() => setActiveSection("HOME")}
-      />
-
       {/* Zone centrale : Sidebar + Contenu Principal + File d'attente */}
       <div className="music-workspace">
         <Sidebar
           activeSection={activeSection}
           onSelectSection={setActiveSection}
-          playlists={MOCK_PLAYLISTS}
           likedCount={likedIds.length}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          tracks={MOCK_TRACKS}
+          currentTrack={currentTrack}
+          volume={volume}
+          showQueue={showQueue}
+          onSelectTrack={handleSelectTrack}
+          onChangeVolume={setVolume}
+          onToggleQueue={() => setShowQueue((prev) => !prev)}
         />
 
         <MainView
           tracks={displayedTracks}
+          recentTracks={MOCK_TRACKS}
           currentTrack={currentTrack}
+          nextTrack={nextTrack}
           isPlaying={isPlaying}
           likedIds={likedIds}
           onSelectTrack={handleSelectTrack}
@@ -244,19 +235,16 @@ export default function App() {
         isPlaying={isPlaying}
         isLiked={likedIds.includes(currentTrack.id)}
         currentTime={currentTime}
-        volume={volume}
+        nextTrack={nextTrack}
         shuffle={shuffle}
         repeatMode={repeatMode}
-        showQueue={showQueue}
         onTogglePlay={() => setIsPlaying((prev) => !prev)}
         onToggleLike={() => toggleLike(currentTrack.id)}
         onPrev={handlePrev}
         onNext={handleNext}
         onSeek={setCurrentTime}
-        onChangeVolume={setVolume}
         onToggleShuffle={() => setShuffle((prev) => !prev)}
         onCycleRepeat={cycleRepeat}
-        onToggleQueue={() => setShowQueue((prev) => !prev)}
       />
     </div>
   );
