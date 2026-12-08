@@ -1,23 +1,35 @@
-import React, { useState, useEffect } from "react";
-import { Shuffle, Repeat, Clock } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X,
+  Clock,
+} from "lucide-react";
 
 interface HeaderProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
   isOnline?: boolean;
-  shuffle: boolean;
-  repeatMode: "OFF" | "ALL" | "ONE";
-  onToggleShuffle: () => void;
-  onCycleRepeat: () => void;
+  canGoBack?: boolean;
+  canGoForward?: boolean;
+  onGoBack?: () => void;
+  onGoForward?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  searchQuery,
+  onSearchChange,
   isOnline = true,
-  shuffle,
-  repeatMode,
-  onToggleShuffle,
-  onCycleRepeat,
+  canGoBack = false,
+  canGoForward = false,
+  onGoBack,
+  onGoForward,
 }) => {
   const [time, setTime] = useState<string>("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
+  // Mise à jour de l'horloge chaque minute (vérification toutes les secondes)
   useEffect(() => {
     const updateClock = () => {
       const now = new Date();
@@ -31,123 +43,153 @@ export const Header: React.FC<HeaderProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  return (
-    <header className="w-full bg-[#090514] border-b-2 border-[#00f0ff] shadow-[0_2px_15px_rgba(0,240,255,0.25)] px-6 py-3 flex items-center justify-between font-mono select-none">
-      {/* Bloc Gauche : Logo Égaliseur + Titre */}
-      <div className="flex items-center gap-4">
-        {/* Icône Égaliseur Pixelisée en dégradé Cyan -> Magenta */}
-        <svg
-          width="42"
-          height="32"
-          viewBox="0 0 42 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="drop-shadow-[0_0_8px_rgba(168,85,247,0.6)]"
-        >
-          <defs>
-            <linearGradient id="neonEqualizer" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#00f0ff" />
-              <stop offset="100%" stopColor="#ff00aa" />
-            </linearGradient>
-          </defs>
-          {/* 7 colonnes de barres segmentées */}
-          {[
-            { x: 0, bars: 2 },
-            { x: 6, bars: 3 },
-            { x: 12, bars: 5 },
-            { x: 18, bars: 7 },
-            { x: 24, bars: 4 },
-            { x: 30, bars: 6 },
-            { x: 36, bars: 2 },
-          ].map((col, colIdx) =>
-            Array.from({ length: col.bars }).map((_, barIdx) => (
-              <rect
-                key={`${colIdx}-${barIdx}`}
-                x={col.x}
-                y={28 - barIdx * 4.5}
-                width="4.5"
-                height="2.8"
-                rx="0.5"
-                fill="url(#neonEqualizer)"
-              />
-            ))
-          )}
-        </svg>
+  // Raccourci clavier Ctrl+K / Cmd+K pour focus la recherche
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
 
-        {/* Titre & Sous-titre */}
-        <div className="flex flex-col">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-[0.18em] leading-none flex items-center">
-            <span className="text-[#00f0ff] drop-shadow-[0_0_10px_rgba(0,240,255,0.8)]">
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  return (
+    <header className="h-16 w-full bg-[#090516]/95 backdrop-blur-md border-b border-[#00f0ff]/25 px-6 flex items-center justify-between gap-4 select-none z-20">
+      {/* Gauche : Logo + Navigation Historique */}
+      <div className="flex items-center gap-5 shrink-0">
+        <div className="flex items-center gap-3">
+          {/* Icône Égaliseur Néon */}
+          <svg
+            width="34"
+            height="26"
+            viewBox="0 0 42 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="drop-shadow-[0_0_8px_rgba(0,240,255,0.45)]"
+          >
+            <defs>
+              <linearGradient
+                id="desktopNeonWave"
+                x1="0%"
+                y1="0%"
+                x2="0%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#00f0ff" />
+                <stop offset="100%" stopColor="#ff00aa" />
+              </linearGradient>
+            </defs>
+            {[
+              { x: 0, bars: 2 },
+              { x: 6, bars: 4 },
+              { x: 12, bars: 6 },
+              { x: 18, bars: 7 },
+              { x: 24, bars: 5 },
+              { x: 30, bars: 6 },
+              { x: 36, bars: 3 },
+            ].map((col, colIdx) =>
+              Array.from({ length: col.bars }).map((_, barIdx) => (
+                <rect
+                  key={`${colIdx}-${barIdx}`}
+                  x={col.x}
+                  y={28 - barIdx * 4.5}
+                  width="4.5"
+                  height="2.8"
+                  rx="0.6"
+                  fill="url(#desktopNeonWave)"
+                />
+              ))
+            )}
+          </svg>
+
+          <span className="text-xl font-extrabold tracking-[0.16em] flex items-center">
+            <span className="text-[#00f0ff] drop-shadow-[0_0_8px_rgba(0,240,255,0.6)]">
               NEON
             </span>
-            <span className="text-[#ff00aa] drop-shadow-[0_0_10px_rgba(255,0,170,0.8)]">
+            <span className="text-[#ff00aa] drop-shadow-[0_0_8px_rgba(255,0,170,0.6)]">
               //WAVE
             </span>
-          </h1>
-          <span className="text-[11px] tracking-[0.22em] text-cyan-200/80 mt-1">
-            TERMINAL AUDIO PLAYER • v1.0
           </span>
+        </div>
+
+        {/* Boutons Précédent / Suivant */}
+        <div className="hidden md:flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onGoBack}
+            disabled={!canGoBack}
+            className="w-8 h-8 rounded-full bg-[#120b29] border border-white/10 flex items-center justify-center text-cyan-100/80 hover:text-[#00f0ff] hover:border-[#00f0ff]/40 disabled:opacity-35 disabled:pointer-events-none transition-all cursor-pointer"
+            title="Précédent"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onGoForward}
+            disabled={!canGoForward}
+            className="w-8 h-8 rounded-full bg-[#120b29] border border-white/10 flex items-center justify-center text-cyan-100/80 hover:text-[#00f0ff] hover:border-[#00f0ff]/40 disabled:opacity-35 disabled:pointer-events-none transition-all cursor-pointer"
+            title="Suivant"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
-      {/* Bloc Droit : Statut, Contrôles & Horloge */}
-      <div className="flex items-center text-xs md:text-sm tracking-widest">
-        {/* Séparateur vertical */}
-        <div className="h-7 w-[1px] bg-[#00f0ff]/60 mx-5 hidden sm:block" />
+      {/* Centre : Barre de recherche Desktop */}
+      <div className="flex-1 max-w-lg">
+        <div className="relative flex items-center">
+          <Search className="w-4 h-4 text-cyan-200/50 absolute left-3.5 pointer-events-none" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Rechercher un titre, artiste ou album..."
+            className="w-full h-10 bg-[#120b29] border border-[#00f0ff]/25 focus:border-[#00f0ff] focus:shadow-[0_0_14px_rgba(0,240,255,0.25)] rounded-full pl-10 pr-20 text-xs sm:text-sm text-white placeholder:text-cyan-200/40 outline-none transition-all"
+          />
 
-        {/* Statut Système */}
-        <div className="flex items-center gap-2.5">
+          {searchQuery ? (
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              className="absolute right-3 text-cyan-200/60 hover:text-[#ff00aa] transition-colors cursor-pointer"
+              title="Effacer la recherche"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          ) : (
+            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-cyan-200/50 bg-[#090516] border border-white/10 rounded-md absolute right-3 pointer-events-none">
+              Ctrl K
+            </kbd>
+          )}
+        </div>
+      </div>
+
+      {/* Droite : Statut & Horloge */}
+      <div className="flex items-center gap-4 shrink-0 text-xs">
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff66]/10 border border-[#00ff66]/30">
           <span
-            className={`w-2.5 h-2.5 rounded-full ${
+            className={`w-2 h-2 rounded-full ${
               isOnline
-                ? "bg-[#00ff66] shadow-[0_0_8px_#00ff66] animate-pulse"
-                : "bg-red-500 shadow-[0_0_8px_#ef4444]"
+                ? "bg-[#00ff66] shadow-[0_0_8px_#00ff66]"
+                : "bg-rose-500 shadow-[0_0_8px_#f43f5e]"
             }`}
           />
-          <span className="text-[#00ff66] font-semibold">
-            {isOnline ? "SYSTEM ONLINE" : "SYSTEM OFFLINE"}
+          <span
+            className={`font-semibold tracking-wider ${
+              isOnline ? "text-[#00ff66]" : "text-rose-400"
+            }`}
+          >
+            {isOnline ? "ONLINE" : "OFFLINE"}
           </span>
         </div>
 
-        {/* Séparateur vertical */}
-        <div className="h-7 w-[1px] bg-[#00f0ff]/60 mx-5 hidden md:block" />
-
-        {/* Bouton Shuffle */}
-        <button
-          onClick={onToggleShuffle}
-          className={`hidden md:flex items-center gap-2 transition-all cursor-pointer hover:brightness-125 ${
-            shuffle
-              ? "text-[#00f0ff] drop-shadow-[0_0_6px_rgba(0,240,255,0.7)]"
-              : "text-cyan-100/75"
-          }`}
-        >
-          <Shuffle className="w-4 h-4 text-[#00f0ff]" />
-          <span>SHUFFLE: {shuffle ? "ON" : "OFF"}</span>
-        </button>
-
-        {/* Séparateur vertical */}
-        <div className="h-7 w-[1px] bg-[#00f0ff]/60 mx-5 hidden lg:block" />
-
-        {/* Bouton Repeat */}
-        <button
-          onClick={onCycleRepeat}
-          className={`hidden lg:flex items-center gap-2 transition-all cursor-pointer hover:brightness-125 ${
-            repeatMode !== "OFF"
-              ? "text-[#ff00aa] drop-shadow-[0_0_6px_rgba(255,0,170,0.7)]"
-              : "text-fuchsia-200/70"
-          }`}
-        >
-          <Repeat className="w-4 h-4 text-[#ff00aa]" />
-          <span>REPEAT: {repeatMode}</span>
-        </button>
-
-        {/* Séparateur vertical */}
-        <div className="h-7 w-[1px] bg-[#00f0ff]/60 mx-5" />
-
-        {/* Horloge */}
-        <div className="flex items-center gap-2 text-cyan-100 font-semibold">
-          <Clock className="w-4 h-4 text-[#00f0ff]" />
-          <span>{time || "23:48"}</span>
+        <div className="flex items-center gap-1.5 text-cyan-100/80 font-mono tabular-nums">
+          <Clock className="w-3.5 h-3.5 text-[#00f0ff]" />
+          <span>{time || "00:00"}</span>
         </div>
       </div>
     </header>
