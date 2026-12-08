@@ -57,7 +57,7 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   return (
-    <header className="h-16 w-full bg-[#090516]/95 backdrop-blur-md border-b border-[#00f0ff]/25 px-6 flex items-center justify-between gap-4 select-none z-20">
+    <header className="app-header h-16 w-full bg-[#090516]/95 backdrop-blur-md border-b border-[#00f0ff]/25 px-6 flex items-center justify-between gap-4 select-none z-20">
       {/* Gauche : Logo + Navigation Historique */}
       <div className="flex items-center gap-5 shrink-0">
         <div className="flex items-center gap-3">
@@ -139,7 +139,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Centre : Barre de recherche Desktop */}
-      <div className="flex-1 max-w-lg">
+      <div className="app-search flex-1 max-w-lg">
         <div className="relative flex items-center">
           <Search className="w-4 h-4 text-cyan-200/50 absolute left-3.5 pointer-events-none" />
           <input
