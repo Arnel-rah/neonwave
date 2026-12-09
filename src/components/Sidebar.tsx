@@ -46,19 +46,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   avatarUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=80",
 }) => {
   return (
-    <aside className="w-52 shrink-0 bg-transparent px-6 py-6 flex flex-col gap-6 select-none">
+    <aside className="w-52 shrink-0 bg-transparent px-6 py-6 flex flex-col items-center gap-6 select-none">
       {/* Bouton loupe carré arrondi en haut à gauche */}
-      <button
-        type="button"
-        onClick={onFocusSearch}
-        aria-label="Search music"
-        className="w-8 h-8 rounded-lg bg-[#2a2a2a] hover:bg-[#333333] flex items-center justify-center text-neutral-200 transition-colors cursor-pointer"
-      >
-        <Search className="w-3.5 h-3.5" />
-      </button>
+      <div className="w-full flex items-center justify-start">
+        <button
+          type="button"
+          onClick={onFocusSearch}
+          aria-label="Search music"
+          className="w-8 h-8 rounded-lg bg-[#2a2a2a] hover:bg-[#333333] flex items-center justify-center text-neutral-200 transition-colors cursor-pointer"
+        >
+          <Search className="w-3.5 h-3.5" />
+        </button>
+      </div>
 
-      {/* Profil utilisateur */}
-      <div className="flex flex-col items-start gap-2.5 pt-1">
+      {/* Profil utilisateur centré */}
+      <div className="flex flex-col items-center text-center gap-2 pt-1">
         <img
           src={avatarUrl}
           alt={userName}
@@ -68,14 +70,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <p className="text-[13px] font-semibold text-neutral-100 leading-snug">
             {userName}
           </p>
-          <p className="text-[10px] text-neutral-500 leading-tight">
+          <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
             {userLocation}
           </p>
         </div>
       </div>
 
-      {/* Navigation principale */}
-      <nav aria-label="Main navigation" className="space-y-2.5">
+      {/* Navigation principale centrée */}
+      <nav aria-label="Main navigation" className="w-full flex flex-col items-center space-y-2.5">
         {MAIN_ITEMS.map((item) => {
           const isActive = activeSection === item.id;
           return (
@@ -83,7 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`w-full flex items-center gap-3 text-[12.5px] transition-colors cursor-pointer text-left ${
+              className={`w-32 flex items-center justify-center gap-3 text-[12.5px] transition-colors cursor-pointer ${
                 isActive
                   ? "text-[#4ade80] font-medium"
                   : "text-neutral-400 hover:text-neutral-200"
@@ -92,18 +94,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <span className={isActive ? "text-[#4ade80]" : "text-neutral-500"}>
                 {item.icon}
               </span>
-              <span>{item.label}</span>
+              <span className="w-16 text-left">{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* MY LIBRARY */}
-      <div className="space-y-2.5 pt-2">
-        <p className="text-[9.5px] font-semibold tracking-[0.14em] text-neutral-500 uppercase">
+      {/* MY LIBRARY centré */}
+      <div className="w-full flex flex-col items-center space-y-2.5 pt-2">
+        <p className="text-[9.5px] font-semibold tracking-[0.14em] text-neutral-500 uppercase text-center">
           MY LIBRARY
         </p>
-        <nav aria-label="Library navigation" className="space-y-2.5">
+        <nav aria-label="Library navigation" className="w-full flex flex-col items-center space-y-2.5">
           {LIBRARY_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -111,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSection(item.id)}
-                className={`w-full flex items-center gap-3 text-[12.5px] transition-colors cursor-pointer text-left ${
+                className={`w-32 flex items-center justify-center gap-3 text-[12.5px] transition-colors cursor-pointer ${
                   isActive
                     ? "text-[#4ade80] font-medium"
                     : "text-neutral-400 hover:text-neutral-200"
@@ -120,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span className={isActive ? "text-[#4ade80]" : "text-neutral-500"}>
                   {item.icon}
                 </span>
-                <span>{item.label}</span>
+                <span className="w-16 text-left">{item.label}</span>
               </button>
             );
           })}
