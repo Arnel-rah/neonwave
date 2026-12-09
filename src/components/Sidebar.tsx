@@ -1,219 +1,130 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import {
-  Compass,
-  Headphones,
-  House,
-  Radio,
-  Star,
   Search,
-  Wifi,
-  WifiOff,
-  X,
+  Home,
+  LayoutGrid,
   ListMusic,
-  Plus,
-  Volume2,
-  VolumeX,
+  Megaphone,
+  Users,
+  Clock,
+  Download,
+  Disc,
+  User,
 } from "lucide-react";
-import { NavSection, Track } from "../types/music";
+import { NavSection } from "../types/music";
 
 interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
-  likedCount: number;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  tracks: Track[];
-  currentTrack: Track;
-  volume: number;
-  showQueue: boolean;
-  onSelectTrack: (track: Track) => void;
-  onChangeVolume: (volume: number) => void;
-  onToggleQueue: () => void;
+  onFocusSearch: () => void;
+  userName?: string;
+  userLocation?: string;
+  avatarUrl?: string;
 }
 
-const MENU_ITEMS: {
-  label: string;
-  section: NavSection;
-  icon: React.ReactNode;
-}[] = [
-  { label: "Your zone", section: "HOME", icon: <House /> },
-  { label: "Browse", section: "EXPLORE", icon: <Compass /> },
-  { label: "Radio FM", section: "RECENT", icon: <Radio /> },
-  { label: "Playlists", section: "PLAYLISTS", icon: <ListMusic /> },
-  { label: "Featured", section: "FAVORITES", icon: <Star /> },
+const MAIN_ITEMS: { id: NavSection; label: string; icon: React.ReactNode }[] = [
+  { id: "HOME", label: "Home", icon: <Home className="w-4 h-4" /> },
+  { id: "BROWSE", label: "Browse", icon: <LayoutGrid className="w-4 h-4" /> },
+  { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="w-4 h-4" /> },
+  { id: "LIVE", label: "Live!", icon: <Megaphone className="w-4 h-4" /> },
+  { id: "FRIENDS", label: "Friends", icon: <Users className="w-4 h-4" /> },
+];
+
+const LIBRARY_ITEMS: { id: NavSection; label: string; icon: React.ReactNode }[] = [
+  { id: "RECENT", label: "Recent", icon: <Clock className="w-4 h-4" /> },
+  { id: "SAVED", label: "Saved", icon: <Download className="w-4 h-4" /> },
+  { id: "ALBUM", label: "Album", icon: <Disc className="w-4 h-4" /> },
+  { id: "ARTISTS", label: "Artists", icon: <User className="w-4 h-4" /> },
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
-  likedCount,
-  searchQuery,
-  onSearchChange,
-  tracks,
-  currentTrack,
-  volume,
-  showQueue,
-  onSelectTrack,
-  onChangeVolume,
-  onToggleQueue,
+  onFocusSearch,
+  userName = "Taz Noten",
+  userLocation = "Toronto, ON",
+  avatarUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=80",
 }) => {
-  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-  const [time, setTime] = useState("");
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const updateConnectionStatus = () => setIsOnline(navigator.onLine);
-
-    window.addEventListener("online", updateConnectionStatus);
-    window.addEventListener("offline", updateConnectionStatus);
-    return () => {
-      window.removeEventListener("online", updateConnectionStatus);
-      window.removeEventListener("offline", updateConnectionStatus);
-    };
-  }, []);
-
-  useEffect(() => {
-    const updateClock = () => {
-      const now = new Date();
-      setTime(
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`
-      );
-    };
-
-    updateClock();
-    const interval = setInterval(updateClock, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  const ConnectionIcon = isOnline ? Wifi : WifiOff;
-
   return (
-    <aside className="library-sidebar">
-      <div className="sidebar-profile">
-        <div className="sidebar-avatar">
-          <Headphones aria-hidden="true" />
-        </div>
-        <div className="sidebar-profile-copy">
-          <strong>VETSO</strong>
-          <span>PREMIUM</span>
-        </div>
-      </div>
+    <aside className="w-52 shrink-0 bg-transparent px-6 py-6 flex flex-col gap-6 select-none">
+      {/* Bouton loupe carré arrondi en haut à gauche */}
+      <button
+        type="button"
+        onClick={onFocusSearch}
+        aria-label="Search music"
+        className="w-8 h-8 rounded-lg bg-[#2a2a2a] hover:bg-[#333333] flex items-center justify-center text-neutral-200 transition-colors cursor-pointer"
+      >
+        <Search className="w-3.5 h-3.5" />
+      </button>
 
-      <div className="sidebar-search" role="search">
-        <label className="sr-only" htmlFor="music-search">
-          Search your music
-        </label>
-        <Search aria-hidden="true" />
-        <input
-          id="music-search"
-          ref={searchInputRef}
-          type="search"
-          value={searchQuery}
-          aria-keyshortcuts="Control+K Meta+K"
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder="Search tracks, artists..."
+      {/* Profil utilisateur */}
+      <div className="flex flex-col items-start gap-2.5 pt-1">
+        <img
+          src={avatarUrl}
+          alt={userName}
+          className="w-16 h-16 rounded-full object-cover grayscale contrast-125"
         />
-        {searchQuery ? (
-          <button
-            type="button"
-            onClick={() => onSearchChange("")}
-            aria-label="Clear search"
-          >
-            <X aria-hidden="true" />
-          </button>
-        ) : (
-          <kbd>Ctrl K</kbd>
-        )}
+        <div>
+          <p className="text-[13px] font-semibold text-neutral-100 leading-snug">
+            {userName}
+          </p>
+          <p className="text-[10px] text-neutral-500 leading-tight">
+            {userLocation}
+          </p>
+        </div>
       </div>
 
-      <nav className="library-nav" aria-label="Library navigation">
-        {MENU_ITEMS.map(({ label, section, icon }) => {
-          const isActive = activeSection === section;
+      {/* Navigation principale */}
+      <nav aria-label="Main navigation" className="space-y-2.5">
+        {MAIN_ITEMS.map((item) => {
+          const isActive = activeSection === item.id;
           return (
             <button
-              key={section}
+              key={item.id}
               type="button"
-              onClick={() => onSelectSection(section)}
-              className={`library-nav-item${isActive ? " is-active" : ""}`}
-              aria-current={isActive ? "page" : undefined}
+              onClick={() => onSelectSection(item.id)}
+              className={`w-full flex items-center gap-3 text-[12.5px] transition-colors cursor-pointer text-left ${
+                isActive
+                  ? "text-[#4ade80] font-medium"
+                  : "text-neutral-400 hover:text-neutral-200"
+              }`}
             >
-              {icon}
-              <span>{label}</span>
-              {section === "FAVORITES" && (
-                <span className="library-count">{likedCount}</span>
-              )}
+              <span className={isActive ? "text-[#4ade80]" : "text-neutral-500"}>
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="queue-heading">
-        <span>Queue</span>
-        <button
-          type="button"
-          onClick={onToggleQueue}
-          aria-label="Toggle queue"
-          aria-pressed={showQueue}
-        >
-          <Plus aria-hidden="true" />
-        </button>
-      </div>
-      <div className="sidebar-queue-list">
-        {tracks.slice(0, 4).map((track) => (
-          <button
-            type="button"
-            className={`sidebar-queue-track${track.id === currentTrack.id ? " is-current" : ""}`}
-            key={track.id}
-            onClick={() => onSelectTrack(track)}
-          >
-            <span className="sidebar-queue-dot" />
-            <span className="sidebar-queue-copy">
-              <strong>{track.title}</strong>
-              <span>{track.artist}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div className="sidebar-footer">
-        <div
-          className={`sidebar-system-status${isOnline ? " is-online" : " is-offline"}`}
-          role="status"
-          aria-live="polite"
-        >
-          <ConnectionIcon aria-hidden="true" />
-          <span>{isOnline ? "ONLINE" : "OFFLINE"}</span>
-          <time>{time || "00:00"}</time>
-        </div>
-        <div className="sidebar-volume">
-          <button
-            type="button"
-            onClick={() => onChangeVolume(volume === 0 ? 75 : 0)}
-            aria-label={volume === 0 ? "Unmute" : "Mute"}
-          >
-            {volume === 0 ? <VolumeX /> : <Volume2 />}
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={volume}
-            onChange={(event) => onChangeVolume(Number(event.target.value))}
-            aria-label="Volume"
-          />
-        </div>
+      {/* MY LIBRARY */}
+      <div className="space-y-2.5 pt-2">
+        <p className="text-[9.5px] font-semibold tracking-[0.14em] text-neutral-500 uppercase">
+          MY LIBRARY
+        </p>
+        <nav aria-label="Library navigation" className="space-y-2.5">
+          {LIBRARY_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectSection(item.id)}
+                className={`w-full flex items-center gap-3 text-[12.5px] transition-colors cursor-pointer text-left ${
+                  isActive
+                    ? "text-[#4ade80] font-medium"
+                    : "text-neutral-400 hover:text-neutral-200"
+                }`}
+              >
+                <span className={isActive ? "text-[#4ade80]" : "text-neutral-500"}>
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </aside>
   );
