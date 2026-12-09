@@ -1,6 +1,5 @@
-import React from "react";
+import type { FC, KeyboardEvent, MouseEvent } from "react";
 import {
-  ExternalLink,
   Shuffle,
   SkipBack,
   Play,
@@ -8,7 +7,9 @@ import {
   SkipForward,
   Repeat,
 } from "lucide-react";
-import { Track } from "../types/music";
+import type { Track } from "../types/music";
+
+type RepeatMode = "OFF" | "ALL" | "ONE";
 
 interface PlayerPanelProps {
   currentTrack: Track;
@@ -16,7 +17,7 @@ interface PlayerPanelProps {
   isPlaying: boolean;
   currentTime: number;
   shuffle: boolean;
-  repeatMode: "OFF" | "ALL" | "ONE";
+  repeatMode: RepeatMode;
   onTogglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -24,7 +25,6 @@ interface PlayerPanelProps {
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onSelectTrack: (track: Track) => void;
-  onExpandPlayer?: () => void;
 }
 
 const WAVE_BARS = [
@@ -39,34 +39,55 @@ function formatDuration(seconds: number): string {
   return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
 interface WaveformScrubberProps {
   currentTime: number;
   duration: number;
   onSeek: (time: number) => void;
 }
 
-const WaveformScrubber: React.FC<WaveformScrubberProps> = ({
+const WaveformScrubber: FC<WaveformScrubberProps> = ({
   currentTime,
   duration,
   onSeek,
 }) => {
-  const safeDuration = Math.max(1, duration);
-  const progressRatio = Math.min(1, Math.max(0, currentTime / safeDuration));
+  const safeDuration = Math.max(1, Math.floor(duration));
+  const safeCurrentTime = clamp(Math.floor(currentTime), 0, safeDuration);
+  const progressRatio = safeCurrentTime / safeDuration;
 
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    if (rect.width === 0) return;
+
+    const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
     onSeek(Math.round(ratio * safeDuration));
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      onSeek(Math.min(safeDuration, currentTime + 5));
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      onSeek(Math.max(0, currentTime - 5));
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    let nextTime: number;
+
+    switch (e.key) {
+      case "ArrowRight":
+        nextTime = safeCurrentTime + 5;
+        break;
+      case "ArrowLeft":
+        nextTime = safeCurrentTime - 5;
+        break;
+      case "Home":
+        nextTime = 0;
+        break;
+      case "End":
+        nextTime = safeDuration;
+        break;
+      default:
+        return;
     }
+
+    e.preventDefault();
+    onSeek(clamp(nextTime, 0, safeDuration));
   };
 
   return (
@@ -77,10 +98,12 @@ const WaveformScrubber: React.FC<WaveformScrubberProps> = ({
         role="slider"
         tabIndex={0}
         aria-label="Seek track position"
+        aria-orientation="horizontal"
         aria-valuemin={0}
         aria-valuemax={safeDuration}
-        aria-valuenow={Math.min(safeDuration, Math.floor(currentTime))}
-        className="h-6 flex items-center gap-[2px] cursor-pointer focus:outline-none"
+        aria-valuenow={safeCurrentTime}
+        aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
+        className="h-6 flex items-center gap-[2px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]"
       >
         {WAVE_BARS.map((height, idx) => {
           const barRatio = idx / WAVE_BARS.length;
@@ -117,7 +140,7 @@ interface TransportControlsProps {
   onCycleRepeat: () => void;
 }
 
-const TransportControls: React.FC<TransportControlsProps> = ({
+const TransportControls: FC<TransportControlsProps> = ({
   isPlaying,
   shuffle,
   repeatMode,
@@ -200,7 +223,7 @@ interface NextSongsListProps {
   onSelectTrack: (track: Track) => void;
 }
 
-const NextSongsList: React.FC<NextSongsListProps> = ({
+const NextSongsList: FC<NextSongsListProps> = ({
   tracks,
   currentTrackId,
   onSelectTrack,
@@ -255,7 +278,7 @@ const NextSongsList: React.FC<NextSongsListProps> = ({
   );
 };
 
-export const PlayerPanel: React.FC<PlayerPanelProps> = ({
+export const PlayerPanel: FC<PlayerPanelProps> = ({
   currentTrack,
   nextSongs,
   isPlaying,
@@ -269,7 +292,6 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
   onToggleShuffle,
   onCycleRepeat,
   onSelectTrack,
-  onExpandPlayer,
 }) => {
   return (
     <aside
@@ -277,22 +299,12 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
       className="w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col justify-between overflow-y-auto select-none font-sans"
     >
       <div className="space-y-3.5">
-        {/* En-tête Now Playing */}
         <div className="flex items-center justify-between">
           <h2 className="text-[13px] font-semibold text-neutral-100">
             Now Playing
           </h2>
-          <button
-            type="button"
-            onClick={onExpandPlayer}
-            className="p-1 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
-            aria-label="Expand now playing view"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </button>
         </div>
 
-        {/* Pochette */}
         <div className="px-2">
           <div className="aspect-square w-full rounded-2xl overflow-hidden bg-[#292929]">
             <img
@@ -303,7 +315,6 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
           </div>
         </div>
 
-        {/* Titre & Artiste */}
         <div className="text-center pt-0.5">
           <h3 className="text-[15px] font-bold text-white truncate">
             {currentTrack.title}
