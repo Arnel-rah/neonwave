@@ -59,7 +59,7 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative pb-1.5 text-[13px] transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`relative pb-1.5 text-[14px] transition-colors cursor-pointer flex items-center gap-1.5 ${
                   active
                     ? "text-white font-semibold"
                     : "text-neutral-400 hover:text-neutral-200"
@@ -86,7 +86,7 @@ export const MainView: React.FC<MainViewProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search..."
-              className="bg-transparent text-xs text-white placeholder:text-neutral-500 outline-none flex-1 min-w-0"
+              className="bg-transparent text-[13px] text-white placeholder:text-neutral-500 outline-none flex-1 min-w-0"
             />
             <button
               type="button"
@@ -143,10 +143,9 @@ export const MainView: React.FC<MainViewProps> = ({
           </span>
         </div>
 
-        {/* Texte en bas à gauche + bouton Listen Now en bas à droite */}
         <div className="absolute inset-x-7 bottom-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs text-white/85 font-medium">Our Now</p>
+            <p className="text-[13px] text-white/85 font-medium">Our Now</p>
             <h1 className="text-xl sm:text-2xl font-bold text-white leading-snug mt-0.5">
               {heroTrack.artist} - {heroTrack.title}
             </h1>
@@ -155,7 +154,7 @@ export const MainView: React.FC<MainViewProps> = ({
           <button
             type="button"
             onClick={onPlayHero}
-            className="px-6 py-2 rounded-full border border-white/85 bg-black/25 hover:bg-black/45 hover:border-white text-xs font-medium text-white transition-colors cursor-pointer shrink-0"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-full border border-[#bbf7d0]/80 bg-linear-to-br from-[#4ade80] to-[#22c55e] px-6 text-[13px] font-semibold text-[#07120b] shadow-[0_7px_20px_rgba(34,197,94,0.24),inset_0_1px_rgba(255,255,255,0.28)] transition-[transform,box-shadow,filter] duration-150 ease-out hover:-translate-y-px hover:brightness-[1.02] hover:shadow-[0_8px_21px_rgba(34,197,94,0.28),inset_0_1px_rgba(255,255,255,0.3)] active:translate-y-0 active:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#bbf7d0] cursor-pointer"
           >
             {currentTrack.id === heroTrack.id && isPlaying
               ? "Playing"
@@ -166,7 +165,7 @@ export const MainView: React.FC<MainViewProps> = ({
 
       {/* Hottest releases this week : pleine largeur sur 4 colonnes */}
       <section className="space-y-3.5">
-        <h2 className="text-[15px] font-bold text-white">
+        <h2 className="text-base font-bold text-white">
           Hottest releases this week
         </h2>
 
@@ -192,13 +191,13 @@ export const MainView: React.FC<MainViewProps> = ({
                   />
                 </div>
                 <p
-                  className={`mt-2.5 text-[13px] font-semibold truncate ${
+                  className={`mt-2.5 text-[14px] font-semibold truncate ${
                     isActive ? "text-[#4ade80]" : "text-white"
                   }`}
                 >
                   {track.artist}
                 </p>
-                <p className="text-[11px] text-neutral-400 truncate mt-0.5">
+                <p className="text-xs text-neutral-400 truncate mt-0.5">
                   {track.subtitle ?? track.title}
                 </p>
               </button>
@@ -209,7 +208,7 @@ export const MainView: React.FC<MainViewProps> = ({
 
       {/* Most Popular : pleine largeur sur 4 colonnes */}
       <section className="space-y-3.5 pb-4">
-        <h2 className="text-[15px] font-bold text-white">Most Popular</h2>
+        <h2 className="text-base font-bold text-white">Most Popular</h2>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
           {popularTracks.map((track) => {
@@ -233,13 +232,13 @@ export const MainView: React.FC<MainViewProps> = ({
                   />
                 </div>
                 <p
-                  className={`mt-2.5 text-[13px] font-semibold truncate ${
+                  className={`mt-2.5 text-[14px] font-semibold truncate ${
                     isActive ? "text-[#4ade80]" : "text-white"
                   }`}
                 >
                   {track.title}
                 </p>
-                <p className="text-[11px] text-neutral-400 truncate mt-0.5">
+                <p className="text-xs text-neutral-400 truncate mt-0.5">
                   {track.artist}
                 </p>
               </button>

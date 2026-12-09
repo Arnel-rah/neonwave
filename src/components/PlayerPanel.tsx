@@ -121,7 +121,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         })}
       </div>
 
-      <div className="flex items-center justify-between text-[10px] font-mono text-neutral-500 tabular-nums">
+      <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 tabular-nums">
         <span>{formatDuration(currentTime)}</span>
         <span>{formatDuration(safeDuration)}</span>
       </div>
@@ -208,7 +208,7 @@ const TransportControls: FC<TransportControlsProps> = ({
       >
         <Repeat className="w-3.5 h-3.5" />
         {repeatMode === "ONE" && (
-          <span className="absolute -top-1 -right-1 text-[9px] font-bold leading-none text-[#4ade80]">
+          <span className="absolute -top-1 -right-1 text-[10px] font-bold leading-none text-[#4ade80]">
             1
           </span>
         )}
@@ -229,8 +229,8 @@ const NextSongsList: FC<NextSongsListProps> = ({
   onSelectTrack,
 }) => {
   return (
-    <section aria-label="Next songs" className="pt-5 space-y-3">
-      <h3 className="text-[12.5px] font-semibold text-neutral-100">
+    <section aria-label="Next songs" className="space-y-3">
+      <h3 className="text-sm font-semibold text-neutral-100">
         Next Songs
       </h3>
 
@@ -255,19 +255,19 @@ const NextSongsList: FC<NextSongsListProps> = ({
                 />
                 <div className="min-w-0">
                   <p
-                    className={`text-[11.5px] font-semibold truncate leading-snug ${
+                    className={`text-[13px] font-semibold truncate leading-snug ${
                       isCurrent ? "text-[#4ade80]" : "text-neutral-100"
                     }`}
                   >
                     {track.title}
                   </p>
-                  <p className="text-[10.5px] text-neutral-500 truncate leading-snug">
+                  <p className="text-xs text-neutral-500 truncate leading-snug">
                     {track.artist}
                   </p>
                 </div>
               </div>
 
-              <span className="text-[10.5px] font-mono text-neutral-500 tabular-nums shrink-0">
+              <span className="text-xs font-mono text-neutral-500 tabular-nums shrink-0">
                 {formatDuration(track.duration)}
               </span>
             </button>
@@ -296,15 +296,10 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
   return (
     <aside
       aria-label="Now playing and queue"
-      className="w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col justify-between overflow-y-auto select-none font-sans"
+      className="w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col gap-6 overflow-y-auto select-none font-sans"
     >
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[13px] font-semibold text-neutral-100">
-            Now Playing
-          </h2>
-        </div>
-
+      <div className="space-y-4">
+        <h2 className="text-sm font-semibold text-neutral-100">Now Playing</h2>
         <div className="px-2">
           <div className="aspect-square w-full rounded-2xl overflow-hidden bg-[#292929]">
             <img
@@ -316,10 +311,10 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         </div>
 
         <div className="text-center pt-0.5">
-          <h3 className="text-[15px] font-bold text-white truncate">
+          <h3 className="text-base font-bold text-white truncate">
             {currentTrack.title}
           </h3>
-          <p className="text-[11px] text-neutral-400 truncate mt-0.5">
+          <p className="text-xs text-neutral-400 truncate mt-0.5">
             {currentTrack.artist}
           </p>
         </div>
