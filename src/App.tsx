@@ -1,120 +1,169 @@
 import { useState, useEffect, useMemo } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { MainView } from "./components/MainView";
-import { QueueDrawer } from "./components/QueueDrawer";
-import { PlayerBar } from "./components/PlayerBar";
-import { NavSection, Track } from "./types/music";
+import { PlayerPanel } from "./components/PlayerPanel";
+import { FeedTab, NavSection, Track } from "./types/music";
 
-const MOCK_TRACKS: Track[] = [
+const HERO_TRACK: Track = {
+  id: "hero-changes",
+  number: "00",
+  title: "Changes",
+  artist: "Justin Bieber",
+  album: "CHANGES",
+  year: "2020",
+  duration: 214,
+  coverUrl:
+    "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1000&q=80",
+};
+
+const HOTTEST_TRACKS: Track[] = [
   {
-    id: "1",
+    id: "hot-1",
     number: "01",
-    title: "Neon Skyline",
-    artist: "SYNTH//GHOST",
-    album: "After Dark",
-    year: "2089",
-    duration: 252,
-    coverUrl:
-      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&q=80",
-  },
-  {
-    id: "2",
-    number: "02",
-    title: "Digital Hearts",
-    artist: "SYNTH//GHOST",
-    album: "After Dark",
-    year: "2089",
-    duration: 228,
-    coverUrl:
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=500&q=80",
-  },
-  {
-    id: "3",
-    number: "03",
-    title: "Midnight Circuit",
-    artist: "SYNTH//GHOST",
-    album: "After Dark",
-    year: "2089",
-    duration: 272,
+    title: "Don't Start Now",
+    artist: "Dua Lipa",
+    subtitle: "Don't Start Now",
+    album: "Future Nostalgia",
+    year: "2020",
+    duration: 183,
     coverUrl:
       "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80",
   },
   {
-    id: "4",
+    id: "hot-2",
+    number: "02",
+    title: "HIGHEST IN THE ROOM",
+    artist: "Travis Scott",
+    subtitle: "HIGHEST IN THE MOON",
+    album: "JACKBOYS",
+    year: "2019",
+    duration: 175,
+    coverUrl:
+      "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
+  },
+  {
+    id: "hot-3",
+    number: "03",
+    title: "After Hours",
+    artist: "The Weeknd",
+    subtitle: "After Hours",
+    album: "After Hours",
+    year: "2020",
+    duration: 201,
+    coverUrl:
+      "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&q=80",
+  },
+  {
+    id: "hot-4",
     number: "04",
-    title: "Ghost in the Signal",
-    artist: "SYNTH//GHOST",
-    album: "After Dark",
-    year: "2089",
-    duration: 301,
+    title: "Ylang Ylang",
+    artist: "FKJ",
+    subtitle: "Ylang Ylang",
+    album: "Ylang Ylang",
+    year: "2019",
+    duration: 248,
+    coverUrl:
+      "https://images.unsplash.com/photo-1507874457470-277b37f47f21?w=500&q=80",
+  },
+];
+
+const POPULAR_TRACKS: Track[] = [
+  {
+    id: "pop-1",
+    number: "01",
+    title: "Medicine",
+    artist: "Bring Me The Horizon",
+    album: "amo",
+    year: "2019",
+    duration: 227,
     coverUrl:
       "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&q=80",
   },
   {
-    id: "5",
-    number: "05",
-    title: "Last Train to Neo Tokyo",
-    artist: "SYNTH//GHOST",
-    album: "After Dark",
-    year: "2089",
-    duration: 246,
+    id: "pop-2",
+    number: "02",
+    title: "Intentions ft. Quavo",
+    artist: "Justin Bieber",
+    album: "Changes",
+    year: "2020",
+    duration: 213,
+    coverUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&q=80",
+  },
+  {
+    id: "pop-3",
+    number: "03",
+    title: "Happier",
+    artist: "Marshmello, Bastille",
+    album: "Happier",
+    year: "2018",
+    duration: 216,
+    coverUrl:
+      "https://images.unsplash.com/photo-1563089145-599997674d42?w=500&q=80",
+  },
+  {
+    id: "pop-4",
+    number: "04",
+    title: "Takeaway",
+    artist: "The Chainsmokers, ILLENIUM, Len...",
+    album: "World War Joy",
+    year: "2019",
+    duration: 227,
     coverUrl:
       "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=500&q=80",
   },
   {
-    id: "6",
-    number: "06",
-    title: "Last Light",
-    artist: "SYNTH//GHOST",
-    album: "After Dark",
-    year: "2089",
-    duration: 240,
+    id: "pop-5",
+    number: "05",
+    title: "It Ain't Me",
+    artist: "Kygo, Selena Gomez",
+    album: "Stargazing",
+    year: "2017",
+    duration: 220,
     coverUrl:
-      "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&q=80",
+      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80",
   },
 ];
 
+const ALL_TRACKS: Track[] = [HERO_TRACK, ...HOTTEST_TRACKS, ...POPULAR_TRACKS];
+
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>("HOME");
+  const [activeTab, setActiveTab] = useState<FeedTab>("TRENDS");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentTrackId, setCurrentTrackId] = useState("3"); // Midnight Circuit
+  const [currentTrackId, setCurrentTrackId] = useState("pop-1");
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(134);
-  const [volume, setVolume] = useState(75);
+  const [currentTime, setCurrentTime] = useState(114);
   const [shuffle, setShuffle] = useState(false);
-  const [repeatMode, setRepeatMode] = useState<"OFF" | "ALL" | "ONE">("ALL");
-  const [likedIds, setLikedIds] = useState<string[]>(["3", "5"]);
-  const [showQueue, setShowQueue] = useState(false);
+  const [repeatMode, setRepeatMode] = useState<"OFF" | "ALL" | "ONE">("OFF");
 
   const currentTrack = useMemo(
-    () =>
-      MOCK_TRACKS.find((t) => t.id === currentTrackId) ?? MOCK_TRACKS[0],
+    () => ALL_TRACKS.find((t) => t.id === currentTrackId) ?? POPULAR_TRACKS[0],
     [currentTrackId]
   );
-  const nextTrack =
-    MOCK_TRACKS[
-      (MOCK_TRACKS.findIndex((track) => track.id === currentTrackId) + 1) %
-        MOCK_TRACKS.length
-    ];
 
-  // Filtrage des pistes selon la section active + barre de recherche
-  const displayedTracks = useMemo(() => {
-    let list = MOCK_TRACKS;
+  const nextSongs = useMemo(() => POPULAR_TRACKS.slice(1, 5), []);
 
-    if (activeSection === "FAVORITES") {
-      list = list.filter((t) => likedIds.includes(t.id));
-    }
-
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return list;
-
-    return list.filter(
+  const filteredHottest = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return HOTTEST_TRACKS;
+    return HOTTEST_TRACKS.filter(
       (t) =>
         t.title.toLowerCase().includes(q) ||
-        t.artist.toLowerCase().includes(q) ||
-        t.album.toLowerCase().includes(q)
+        t.artist.toLowerCase().includes(q)
     );
-  }, [activeSection, searchQuery, likedIds]);
+  }, [searchQuery]);
+
+  const filteredPopular = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return POPULAR_TRACKS.slice(0, 4);
+    return POPULAR_TRACKS.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.artist.toLowerCase().includes(q)
+    );
+  }, [searchQuery]);
 
   const handleSelectTrack = (track: Track) => {
     setCurrentTrackId(track.id);
@@ -123,13 +172,14 @@ export default function App() {
   };
 
   const handleNext = () => {
-    const idx = MOCK_TRACKS.findIndex((t) => t.id === currentTrack.id);
-    if (shuffle) {
-      const nextIdx = Math.floor(Math.random() * MOCK_TRACKS.length);
-      setCurrentTrackId(MOCK_TRACKS[nextIdx].id);
+    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrack.id);
+    if (shuffle && ALL_TRACKS.length > 1) {
+      let nextIdx = Math.floor(Math.random() * ALL_TRACKS.length);
+      if (nextIdx === idx) nextIdx = (idx + 1) % ALL_TRACKS.length;
+      setCurrentTrackId(ALL_TRACKS[nextIdx].id);
     } else {
-      const nextIdx = (idx + 1) % MOCK_TRACKS.length;
-      setCurrentTrackId(MOCK_TRACKS[nextIdx].id);
+      const nextIdx = (idx + 1) % ALL_TRACKS.length;
+      setCurrentTrackId(ALL_TRACKS[nextIdx].id);
     }
     setCurrentTime(0);
   };
@@ -139,16 +189,10 @@ export default function App() {
       setCurrentTime(0);
       return;
     }
-    const idx = MOCK_TRACKS.findIndex((t) => t.id === currentTrack.id);
-    const prevIdx = idx === 0 ? MOCK_TRACKS.length - 1 : idx - 1;
-    setCurrentTrackId(MOCK_TRACKS[prevIdx].id);
+    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrack.id);
+    const prevIdx = idx === 0 ? ALL_TRACKS.length - 1 : idx - 1;
+    setCurrentTrackId(ALL_TRACKS[prevIdx].id);
     setCurrentTime(0);
-  };
-
-  const toggleLike = (id: string) => {
-    setLikedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
   };
 
   const cycleRepeat = () => {
@@ -157,7 +201,6 @@ export default function App() {
     );
   };
 
-  // Progression simulée de la piste
   useEffect(() => {
     if (!isPlaying) return;
     const timer = setInterval(() => {
@@ -171,14 +214,16 @@ export default function App() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [isPlaying, currentTrack.duration, repeatMode, shuffle]);
+  }, [isPlaying, currentTrack.duration, repeatMode, shuffle, currentTrack.id]);
 
-  // Raccourci clavier Espace (hors champ texte)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (e.code === "Space") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.code === "Space") {
         e.preventDefault();
         setIsPlaying((prev) => !prev);
       }
@@ -188,63 +233,49 @@ export default function App() {
   }, []);
 
   return (
-    <div className="music-app">
-      {/* Zone centrale : Sidebar + Contenu Principal + File d'attente */}
-      <div className="music-workspace">
-        <Sidebar
-          activeSection={activeSection}
-          onSelectSection={setActiveSection}
-          likedCount={likedIds.length}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          tracks={MOCK_TRACKS}
-          currentTrack={currentTrack}
-          volume={volume}
-          showQueue={showQueue}
-          onSelectTrack={handleSelectTrack}
-          onChangeVolume={setVolume}
-          onToggleQueue={() => setShowQueue((prev) => !prev)}
-        />
+    <div className="h-screen w-screen overflow-hidden bg-[#1e1e1e] text-white flex">
+      <Sidebar
+        activeSection={activeSection}
+        onSelectSection={setActiveSection}
+        onFocusSearch={() => setSearchOpen(true)}
+      />
 
-        <MainView
-          tracks={displayedTracks}
-          recentTracks={MOCK_TRACKS}
-          currentTrack={currentTrack}
-          nextTrack={nextTrack}
-          isPlaying={isPlaying}
-          likedIds={likedIds}
-          onSelectTrack={handleSelectTrack}
-          onTogglePlay={() => setIsPlaying((prev) => !prev)}
-          onToggleLike={toggleLike}
-        />
-
-        {showQueue && (
-          <QueueDrawer
-            tracks={MOCK_TRACKS}
-            currentTrack={currentTrack}
-            isPlaying={isPlaying}
-            onSelectTrack={handleSelectTrack}
-            onClose={() => setShowQueue(false)}
-          />
-        )}
-      </div>
-
-      {/* Barre de lecture persistante en bas */}
-      <PlayerBar
-        track={currentTrack}
+      <MainView
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        searchOpen={searchOpen}
+        onToggleSearch={setSearchOpen}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        heroTrack={HERO_TRACK}
+        hottestTracks={filteredHottest}
+        popularTracks={filteredPopular}
+        currentTrack={currentTrack}
         isPlaying={isPlaying}
-        isLiked={likedIds.includes(currentTrack.id)}
+        onSelectTrack={handleSelectTrack}
+        onPlayHero={() => {
+          if (currentTrack.id === HERO_TRACK.id) {
+            setIsPlaying((prev) => !prev);
+          } else {
+            handleSelectTrack(HERO_TRACK);
+          }
+        }}
+      />
+
+      <PlayerPanel
+        currentTrack={currentTrack}
+        nextSongs={nextSongs}
+        isPlaying={isPlaying}
         currentTime={currentTime}
-        nextTrack={nextTrack}
         shuffle={shuffle}
         repeatMode={repeatMode}
         onTogglePlay={() => setIsPlaying((prev) => !prev)}
-        onToggleLike={() => toggleLike(currentTrack.id)}
         onPrev={handlePrev}
         onNext={handleNext}
         onSeek={setCurrentTime}
         onToggleShuffle={() => setShuffle((prev) => !prev)}
         onCycleRepeat={cycleRepeat}
+        onSelectTrack={handleSelectTrack}
       />
     </div>
   );

@@ -7,18 +7,18 @@ export interface Track {
   year: string;
   duration: number; // en secondes
   coverUrl: string;
+  subtitle?: string;
 }
 
 export type NavSection =
   | "HOME"
-  | "EXPLORE"
-  | "FAVORITES"
+  | "BROWSE"
+  | "PLAYLISTS"
+  | "LIVE"
+  | "FRIENDS"
   | "RECENT"
-  | "PLAYLISTS";
+  | "SAVED"
+  | "ALBUM"
+  | "ARTISTS";
 
-export interface Playlist {
-  id: string;
-  name: string;
-  trackCount: number;
-  coverUrl: string;
-}
+export type FeedTab = "TRENDS" | "CHARTS" | "NEWS";
