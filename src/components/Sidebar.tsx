@@ -30,18 +30,18 @@ interface NavItemConfig {
 }
 
 const MAIN_ITEMS: NavItemConfig[] = [
-  { id: "HOME", label: "Home", icon: <Home className="w-4 h-4" /> },
-  { id: "BROWSE", label: "Browse", icon: <LayoutGrid className="w-4 h-4" /> },
-  { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="w-4 h-4" /> },
-  { id: "LIVE", label: "Live!", icon: <Megaphone className="w-4 h-4" /> },
-  { id: "FRIENDS", label: "Friends", icon: <Users className="w-4 h-4" /> },
+  { id: "HOME", label: "Home", icon: <Home className="w-4.5 h-4.5" /> },
+  { id: "BROWSE", label: "Browse", icon: <LayoutGrid className="w-4.5 h-4.5" /> },
+  { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="w-4.5 h-4.5" /> },
+  { id: "LIVE", label: "Live!", icon: <Megaphone className="w-4.5 h-4.5" /> },
+  { id: "FRIENDS", label: "Friends", icon: <Users className="w-4.5 h-4.5" /> },
 ];
 
 const LIBRARY_ITEMS: NavItemConfig[] = [
-  { id: "RECENT", label: "Recent", icon: <Clock className="w-4 h-4" /> },
-  { id: "SAVED", label: "Saved", icon: <Download className="w-4 h-4" /> },
-  { id: "ALBUM", label: "Album", icon: <Disc className="w-4 h-4" /> },
-  { id: "ARTISTS", label: "Artists", icon: <User className="w-4 h-4" /> },
+  { id: "RECENT", label: "Recent", icon: <Clock className="w-4.5 h-4.5" /> },
+  { id: "SAVED", label: "Saved", icon: <Download className="w-4.5 h-4.5" /> },
+  { id: "ALBUM", label: "Album", icon: <Disc className="w-4.5 h-4.5" /> },
+  { id: "ARTISTS", label: "Artists", icon: <User className="w-4.5 h-4.5" /> },
 ];
 
 interface NavGroupProps {
@@ -62,7 +62,7 @@ const NavGroup: FC<NavGroupProps> = ({
   return (
     <div className={`w-full flex flex-col items-center space-y-2.5 ${title ? "pt-2" : ""}`}>
       {title && (
-        <p className="text-[11px] font-semibold tracking-[0.14em] text-neutral-500 uppercase text-center">
+        <p className="text-xs font-semibold tracking-[0.14em] text-neutral-500 uppercase text-center">
           {title}
         </p>
       )}
@@ -74,7 +74,7 @@ const NavGroup: FC<NavGroupProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`w-32 flex items-center justify-center gap-3 text-[14px] transition-colors cursor-pointer ${
+              className={`w-36 flex items-center justify-center gap-3 text-[15px] transition-colors cursor-pointer ${
                 isActive
                   ? "text-[#4ade80] font-medium"
                   : "text-neutral-400 hover:text-neutral-200"
@@ -83,7 +83,7 @@ const NavGroup: FC<NavGroupProps> = ({
               <span className={isActive ? "text-[#4ade80]" : "text-neutral-500"}>
                 {item.icon}
               </span>
-              <span className="w-16 text-left">{item.label}</span>
+              <span className="w-18 text-left">{item.label}</span>
             </button>
           );
         })}
@@ -118,13 +118,13 @@ export const Sidebar: FC<SidebarProps> = ({
         <img
           src={avatarUrl}
           alt={userName}
-          className="w-16 h-16 rounded-full object-cover grayscale contrast-125"
+          className="w-18 h-18 rounded-full object-cover grayscale contrast-125"
         />
         <div>
-          <p className="text-[14px] font-semibold text-neutral-100 leading-snug">
+          <p className="text-base font-semibold text-neutral-100 leading-snug">
             {userName}
           </p>
-          <p className="text-[11px] text-neutral-500 leading-tight mt-0.5">
+          <p className="text-xs text-neutral-400 leading-tight mt-1">
             {userLocation}
           </p>
         </div>
