@@ -5,7 +5,7 @@ export interface Track {
   artist: string;
   album: string;
   year: string;
-  duration: number; // en secondes
+  duration: number;
   coverUrl: string;
   subtitle?: string;
 }
