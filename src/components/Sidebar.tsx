@@ -67,10 +67,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="w-16 h-16 rounded-full object-cover grayscale contrast-125"
         />
         <div>
-          <p className="text-[13px] font-semibold text-neutral-100 leading-snug">
+          <p className="text-[14px] font-semibold text-neutral-100 leading-snug">
             {userName}
           </p>
-          <p className="text-[10px] text-neutral-500 leading-tight mt-0.5">
+          <p className="text-[11px] text-neutral-500 leading-tight mt-0.5">
             {userLocation}
           </p>
         </div>
@@ -85,7 +85,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`w-32 flex items-center justify-center gap-3 text-[12.5px] transition-colors cursor-pointer ${
+              className={`w-32 flex items-center justify-center gap-3 text-[14px] transition-colors cursor-pointer ${
                 isActive
                   ? "text-[#4ade80] font-medium"
                   : "text-neutral-400 hover:text-neutral-200"
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* MY LIBRARY centré */}
       <div className="w-full flex flex-col items-center space-y-2.5 pt-2">
-        <p className="text-[9.5px] font-semibold tracking-[0.14em] text-neutral-500 uppercase text-center">
+        <p className="text-[11px] font-semibold tracking-[0.14em] text-neutral-500 uppercase text-center">
           MY LIBRARY
         </p>
         <nav aria-label="Library navigation" className="w-full flex flex-col items-center space-y-2.5">
@@ -113,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSection(item.id)}
-                className={`w-32 flex items-center justify-center gap-3 text-[12.5px] transition-colors cursor-pointer ${
+                className={`w-32 flex items-center justify-center gap-3 text-[14px] transition-colors cursor-pointer ${
                   isActive
                     ? "text-[#4ade80] font-medium"
                     : "text-neutral-400 hover:text-neutral-200"
