@@ -24,18 +24,236 @@ interface PlayerPanelProps {
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onSelectTrack: (track: Track) => void;
+  onExpandPlayer?: () => void;
 }
 
-const formatTime = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
+const WAVE_BARS = [
+  24, 44, 30, 60, 84, 50, 38, 72, 94, 58, 34, 52, 78, 66, 44, 30, 48, 68, 40,
+  26, 36, 58, 44, 30, 52, 38, 24, 62, 48, 30, 44, 34, 20, 38, 30, 20,
+];
+
+function formatDuration(seconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safeSeconds / 60);
+  const remainingSeconds = safeSeconds % 60;
+  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+interface WaveformScrubberProps {
+  currentTime: number;
+  duration: number;
+  onSeek: (time: number) => void;
+}
+
+const WaveformScrubber: React.FC<WaveformScrubberProps> = ({
+  currentTime,
+  duration,
+  onSeek,
+}) => {
+  const safeDuration = Math.max(1, duration);
+  const progressRatio = Math.min(1, Math.max(0, currentTime / safeDuration));
+
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    onSeek(Math.round(ratio * safeDuration));
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      onSeek(Math.min(safeDuration, currentTime + 5));
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      onSeek(Math.max(0, currentTime - 5));
+    }
+  };
+
+  return (
+    <div className="space-y-1.5 pt-1">
+      <div
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        role="slider"
+        tabIndex={0}
+        aria-label="Seek track position"
+        aria-valuemin={0}
+        aria-valuemax={safeDuration}
+        aria-valuenow={Math.min(safeDuration, Math.floor(currentTime))}
+        className="h-6 flex items-center gap-[2px] cursor-pointer focus:outline-none"
+      >
+        {WAVE_BARS.map((height, idx) => {
+          const barRatio = idx / WAVE_BARS.length;
+          const isPlayed = barRatio <= progressRatio;
+
+          return (
+            <span
+              key={idx}
+              style={{ height: `${height}%` }}
+              className={`flex-1 rounded-full transition-colors duration-150 ${
+                isPlayed ? "bg-[#4ade80]" : "bg-neutral-600/50"
+              }`}
+            />
+          );
+        })}
+      </div>
+
+      <div className="flex items-center justify-between text-[10px] font-mono text-neutral-500 tabular-nums">
+        <span>{formatDuration(currentTime)}</span>
+        <span>{formatDuration(safeDuration)}</span>
+      </div>
+    </div>
+  );
 };
 
-const WAVE_BARS = [
-  22, 42, 28, 58, 82, 48, 36, 70, 92, 55, 32, 50, 76, 65, 42, 28, 46, 66, 38,
-  24, 34, 56, 42, 28, 50, 36, 22, 60, 46, 28, 42, 32, 18, 36, 28, 18,
-];
+interface TransportControlsProps {
+  isPlaying: boolean;
+  shuffle: boolean;
+  repeatMode: "OFF" | "ALL" | "ONE";
+  onTogglePlay: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onToggleShuffle: () => void;
+  onCycleRepeat: () => void;
+}
+
+const TransportControls: React.FC<TransportControlsProps> = ({
+  isPlaying,
+  shuffle,
+  repeatMode,
+  onTogglePlay,
+  onPrev,
+  onNext,
+  onToggleShuffle,
+  onCycleRepeat,
+}) => {
+  return (
+    <div className="flex items-center justify-between px-4 pt-1">
+      <button
+        type="button"
+        onClick={onToggleShuffle}
+        aria-label="Toggle shuffle"
+        aria-pressed={shuffle}
+        className={`p-1 transition-colors cursor-pointer ${
+          shuffle ? "text-[#4ade80]" : "text-neutral-400 hover:text-neutral-200"
+        }`}
+      >
+        <Shuffle className="w-3.5 h-3.5" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onPrev}
+        aria-label="Previous track"
+        className="p-1 text-neutral-200 hover:text-white transition-colors cursor-pointer"
+      >
+        <SkipBack className="w-3.5 h-3.5 fill-current" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onTogglePlay}
+        aria-label={isPlaying ? "Pause track" : "Play track"}
+        className="w-8 h-8 rounded-lg bg-[#2a2a2a] hover:bg-[#333333] text-white flex items-center justify-center transition-colors cursor-pointer"
+      >
+        {isPlaying ? (
+          <Pause className="w-3.5 h-3.5 fill-current" />
+        ) : (
+          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+        )}
+      </button>
+
+      <button
+        type="button"
+        onClick={onNext}
+        aria-label="Next track"
+        className="p-1 text-neutral-200 hover:text-white transition-colors cursor-pointer"
+      >
+        <SkipForward className="w-3.5 h-3.5 fill-current" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onCycleRepeat}
+        aria-label={`Repeat mode: ${repeatMode.toLowerCase()}`}
+        aria-pressed={repeatMode !== "OFF"}
+        className={`relative p-1 transition-colors cursor-pointer ${
+          repeatMode !== "OFF"
+            ? "text-[#4ade80]"
+            : "text-neutral-400 hover:text-neutral-200"
+        }`}
+      >
+        <Repeat className="w-3.5 h-3.5" />
+        {repeatMode === "ONE" && (
+          <span className="absolute -top-1 -right-1 text-[9px] font-bold leading-none text-[#4ade80]">
+            1
+          </span>
+        )}
+      </button>
+    </div>
+  );
+};
+
+interface NextSongsListProps {
+  tracks: Track[];
+  currentTrackId: string;
+  onSelectTrack: (track: Track) => void;
+}
+
+const NextSongsList: React.FC<NextSongsListProps> = ({
+  tracks,
+  currentTrackId,
+  onSelectTrack,
+}) => {
+  return (
+    <section aria-label="Next songs" className="pt-5 space-y-3">
+      <h3 className="text-[12.5px] font-semibold text-neutral-100">
+        Next Songs
+      </h3>
+
+      <div className="space-y-2.5">
+        {tracks.map((track) => {
+          const isCurrent = track.id === currentTrackId;
+
+          return (
+            <button
+              key={track.id}
+              type="button"
+              onClick={() => onSelectTrack(track)}
+              className={`w-full flex items-center justify-between gap-3 py-1 px-1.5 rounded-xl text-left transition-colors cursor-pointer ${
+                isCurrent ? "bg-white/[0.05]" : "hover:bg-white/[0.03]"
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={track.coverUrl}
+                  alt={track.title}
+                  className="w-10 h-10 rounded-lg object-cover bg-[#292929] shrink-0"
+                />
+                <div className="min-w-0">
+                  <p
+                    className={`text-[11.5px] font-semibold truncate leading-snug ${
+                      isCurrent ? "text-[#4ade80]" : "text-neutral-100"
+                    }`}
+                  >
+                    {track.title}
+                  </p>
+                  <p className="text-[10.5px] text-neutral-500 truncate leading-snug">
+                    {track.artist}
+                  </p>
+                </div>
+              </div>
+
+              <span className="text-[10.5px] font-mono text-neutral-500 tabular-nums shrink-0">
+                {formatDuration(track.duration)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 
 export const PlayerPanel: React.FC<PlayerPanelProps> = ({
   currentTrack,
@@ -51,48 +269,41 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
   onToggleShuffle,
   onCycleRepeat,
   onSelectTrack,
+  onExpandPlayer,
 }) => {
-  const progressRatio = Math.min(
-    1,
-    Math.max(0, currentTime / Math.max(1, currentTrack.duration))
-  );
-
-  const handleWaveClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    onSeek(Math.round(ratio * currentTrack.duration));
-  };
-
   return (
     <aside
       aria-label="Now playing and queue"
-      className="w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col justify-between overflow-y-auto select-none"
+      className="w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col justify-between overflow-y-auto select-none font-sans"
     >
-      {/* Bloc Now Playing */}
       <div className="space-y-3.5">
+        {/* En-tête Now Playing */}
         <div className="flex items-center justify-between">
           <h2 className="text-[13px] font-semibold text-neutral-100">
             Now Playing
           </h2>
           <button
             type="button"
-            className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
-            aria-label="Expand player"
+            onClick={onExpandPlayer}
+            className="p-1 text-neutral-400 hover:text-neutral-200 transition-colors cursor-pointer"
+            aria-label="Expand now playing view"
           >
             <ExternalLink className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Pochette carrée */}
-        <div className="w-full aspect-square rounded-2xl overflow-hidden bg-[#292929]">
-          <img
-            src={currentTrack.coverUrl}
-            alt={currentTrack.title}
-            className="w-full h-full object-cover"
-          />
+        {/* Pochette */}
+        <div className="px-2">
+          <div className="aspect-square w-full rounded-2xl overflow-hidden bg-[#292929]">
+            <img
+              src={currentTrack.coverUrl}
+              alt={currentTrack.title}
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
 
-        {/* Titre & Artiste centrés */}
+        {/* Titre & Artiste */}
         <div className="text-center pt-0.5">
           <h3 className="text-[15px] font-bold text-white truncate">
             {currentTrack.title}
@@ -102,149 +313,29 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
           </p>
         </div>
 
-        {/* Waveform + temps */}
-        <div className="space-y-1 pt-0.5">
-          <div
-            onClick={handleWaveClick}
-            role="slider"
-            aria-label="Seek track"
-            aria-valuemin={0}
-            aria-valuemax={currentTrack.duration}
-            aria-valuenow={currentTime}
-            tabIndex={0}
-            className="h-6 flex items-center gap-[2px] cursor-pointer"
-          >
-            {WAVE_BARS.map((height, idx) => {
-              const isPlayed = idx / WAVE_BARS.length <= progressRatio;
-              return (
-                <span
-                  key={idx}
-                  style={{ height: `${height}%` }}
-                  className={`flex-1 rounded-full transition-colors ${
-                    isPlayed ? "bg-[#4ade80]" : "bg-neutral-600/50"
-                  }`}
-                />
-              );
-            })}
-          </div>
+        <WaveformScrubber
+          currentTime={currentTime}
+          duration={currentTrack.duration}
+          onSeek={onSeek}
+        />
 
-          <div className="flex items-center justify-between text-[9.5px] font-mono text-neutral-500 tabular-nums">
-            <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(currentTrack.duration)}</span>
-          </div>
-        </div>
-
-        {/* Contrôles */}
-        <div className="flex items-center justify-between px-3 pt-1">
-          <button
-            type="button"
-            onClick={onToggleShuffle}
-            aria-label="Shuffle"
-            aria-pressed={shuffle}
-            className={`cursor-pointer transition-colors ${
-              shuffle ? "text-[#4ade80]" : "text-neutral-400 hover:text-white"
-            }`}
-          >
-            <Shuffle className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onPrev}
-            aria-label="Previous track"
-            className="text-neutral-200 hover:text-white transition-colors cursor-pointer"
-          >
-            <SkipBack className="w-3.5 h-3.5 fill-current" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onTogglePlay}
-            aria-label={isPlaying ? "Pause" : "Play"}
-            className="w-9 h-9 rounded-lg bg-[#2a2a2a] hover:bg-[#343434] text-white flex items-center justify-center transition-colors cursor-pointer"
-          >
-            {isPlaying ? (
-              <Pause className="w-3.5 h-3.5 fill-current" />
-            ) : (
-              <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={onNext}
-            aria-label="Next track"
-            className="text-neutral-200 hover:text-white transition-colors cursor-pointer"
-          >
-            <SkipForward className="w-3.5 h-3.5 fill-current" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onCycleRepeat}
-            aria-label={`Repeat ${repeatMode}`}
-            aria-pressed={repeatMode !== "OFF"}
-            className={`relative cursor-pointer transition-colors ${
-              repeatMode !== "OFF"
-                ? "text-[#4ade80]"
-                : "text-neutral-400 hover:text-white"
-            }`}
-          >
-            <Repeat className="w-3.5 h-3.5" />
-            {repeatMode === "ONE" && (
-              <span className="absolute -top-1.5 -right-1.5 text-[9px] font-bold text-[#4ade80]">
-                1
-              </span>
-            )}
-          </button>
-        </div>
+        <TransportControls
+          isPlaying={isPlaying}
+          shuffle={shuffle}
+          repeatMode={repeatMode}
+          onTogglePlay={onTogglePlay}
+          onPrev={onPrev}
+          onNext={onNext}
+          onToggleShuffle={onToggleShuffle}
+          onCycleRepeat={onCycleRepeat}
+        />
       </div>
 
-      {/* Bloc Next Songs */}
-      <div className="pt-5 space-y-2.5">
-        <h3 className="text-[12px] font-semibold text-neutral-100">
-          Next Songs
-        </h3>
-
-        <div className="space-y-2">
-          {nextSongs.map((track) => {
-            const isCurrent = track.id === currentTrack.id;
-            return (
-              <button
-                key={track.id}
-                type="button"
-                onClick={() => onSelectTrack(track)}
-                className={`w-full flex items-center justify-between gap-2.5 p-1 rounded-xl text-left transition-colors cursor-pointer ${
-                  isCurrent ? "bg-white/[0.06]" : "hover:bg-white/[0.03]"
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <img
-                    src={track.coverUrl}
-                    alt={track.title}
-                    className="w-9 h-9 rounded-lg object-cover shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p
-                      className={`text-[11.5px] font-semibold truncate ${
-                        isCurrent ? "text-[#4ade80]" : "text-neutral-100"
-                      }`}
-                    >
-                      {track.title}
-                    </p>
-                    <p className="text-[10px] text-neutral-500 truncate">
-                      {track.artist}
-                    </p>
-                  </div>
-                </div>
-                <span className="text-[10.5px] font-mono text-neutral-500 tabular-nums shrink-0">
-                  {formatTime(track.duration)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <NextSongsList
+        tracks={nextSongs}
+        currentTrackId={currentTrack.id}
+        onSelectTrack={onSelectTrack}
+      />
     </aside>
   );
 };
