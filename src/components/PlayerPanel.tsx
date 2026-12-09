@@ -7,15 +7,16 @@ import {
   SkipForward,
   Repeat,
 } from "lucide-react";
-import type { Track } from "../types/music";
-
-type RepeatMode = "OFF" | "ALL" | "ONE";
+import type { RepeatMode, Track } from "../types/music";
+import { Button } from "./ui/Button";
+import { IconButton } from "./ui/IconButton";
 
 interface PlayerPanelProps {
   currentTrack: Track;
   nextSongs: Track[];
   isPlaying: boolean;
   currentTime: number;
+  duration?: number;
   shuffle: boolean;
   repeatMode: RepeatMode;
   onTogglePlay: () => void;
@@ -103,7 +104,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         aria-valuemax={safeDuration}
         aria-valuenow={safeCurrentTime}
         aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
-        className="h-6 flex items-center gap-[2px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]"
+        className="h-6 flex items-center gap-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]"
       >
         {WAVE_BARS.map((height, idx) => {
           const barRatio = idx / WAVE_BARS.length;
@@ -132,7 +133,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
 interface TransportControlsProps {
   isPlaying: boolean;
   shuffle: boolean;
-  repeatMode: "OFF" | "ALL" | "ONE";
+  repeatMode: RepeatMode;
   onTogglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -152,59 +153,50 @@ const TransportControls: FC<TransportControlsProps> = ({
 }) => {
   return (
     <div className="flex items-center justify-between px-4 pt-1">
-      <button
-        type="button"
-        onClick={onToggleShuffle}
+      <IconButton
+        active={shuffle}
         aria-label="Toggle shuffle"
-        aria-pressed={shuffle}
-        className={`p-1 transition-colors cursor-pointer ${
-          shuffle ? "text-[#4ade80]" : "text-neutral-400 hover:text-neutral-200"
-        }`}
+        className="p-1"
+        onClick={onToggleShuffle}
       >
         <Shuffle className="w-3.5 h-3.5" />
-      </button>
+      </IconButton>
 
-      <button
-        type="button"
-        onClick={onPrev}
+      <IconButton
         aria-label="Previous track"
-        className="p-1 text-neutral-200 hover:text-white transition-colors cursor-pointer"
+        className="p-1 text-neutral-200"
+        onClick={onPrev}
       >
         <SkipBack className="w-3.5 h-3.5 fill-current" />
-      </button>
+      </IconButton>
 
-      <button
-        type="button"
-        onClick={onTogglePlay}
+      <Button
+        variant="surface"
+        size="sm"
         aria-label={isPlaying ? "Pause track" : "Play track"}
-        className="w-8 h-8 rounded-lg bg-[#2a2a2a] hover:bg-[#333333] text-white flex items-center justify-center transition-colors cursor-pointer"
+        className="w-8 h-8 px-0! rounded-lg"
+        onClick={onTogglePlay}
       >
         {isPlaying ? (
           <Pause className="w-3.5 h-3.5 fill-current" />
         ) : (
           <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
         )}
-      </button>
+      </Button>
 
-      <button
-        type="button"
-        onClick={onNext}
+      <IconButton
         aria-label="Next track"
-        className="p-1 text-neutral-200 hover:text-white transition-colors cursor-pointer"
+        className="p-1 text-neutral-200"
+        onClick={onNext}
       >
         <SkipForward className="w-3.5 h-3.5 fill-current" />
-      </button>
+      </IconButton>
 
-      <button
-        type="button"
-        onClick={onCycleRepeat}
+      <IconButton
+        active={repeatMode !== "OFF"}
         aria-label={`Repeat mode: ${repeatMode.toLowerCase()}`}
-        aria-pressed={repeatMode !== "OFF"}
-        className={`relative p-1 transition-colors cursor-pointer ${
-          repeatMode !== "OFF"
-            ? "text-[#4ade80]"
-            : "text-neutral-400 hover:text-neutral-200"
-        }`}
+        className="relative p-1"
+        onClick={onCycleRepeat}
       >
         <Repeat className="w-3.5 h-3.5" />
         {repeatMode === "ONE" && (
@@ -212,7 +204,7 @@ const TransportControls: FC<TransportControlsProps> = ({
             1
           </span>
         )}
-      </button>
+      </IconButton>
     </div>
   );
 };
@@ -230,9 +222,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
 }) => {
   return (
     <section aria-label="Next songs" className="space-y-3">
-      <h3 className="text-sm font-semibold text-neutral-100">
-        Next Songs
-      </h3>
+      <h3 className="text-sm font-semibold text-neutral-100">Next Songs</h3>
 
       <div className="space-y-2.5">
         {tracks.map((track) => {
@@ -244,7 +234,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
               type="button"
               onClick={() => onSelectTrack(track)}
               className={`w-full flex items-center justify-between gap-3 py-1 px-1.5 rounded-xl text-left transition-colors cursor-pointer ${
-                isCurrent ? "bg-white/[0.05]" : "hover:bg-white/[0.03]"
+                isCurrent ? "bg-white/5" : "hover:bg-white/3"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -283,6 +273,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
   nextSongs,
   isPlaying,
   currentTime,
+  duration,
   shuffle,
   repeatMode,
   onTogglePlay,
@@ -293,6 +284,8 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
   onCycleRepeat,
   onSelectTrack,
 }) => {
+  const effectiveDuration = duration ?? currentTrack.duration;
+
   return (
     <aside
       aria-label="Now playing and queue"
@@ -300,6 +293,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
     >
       <div className="space-y-4">
         <h2 className="text-sm font-semibold text-neutral-100">Now Playing</h2>
+
         <div className="px-2">
           <div className="aspect-square w-full rounded-2xl overflow-hidden bg-[#292929]">
             <img
@@ -321,7 +315,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
 
         <WaveformScrubber
           currentTime={currentTime}
-          duration={currentTrack.duration}
+          duration={effectiveDuration}
           onSeek={onSeek}
         />
 

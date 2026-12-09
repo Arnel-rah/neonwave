@@ -1,15 +1,3 @@
-export interface Track {
-  id: string;
-  number: string;
-  title: string;
-  artist: string;
-  album: string;
-  year: string;
-  duration: number;
-  coverUrl: string;
-  subtitle?: string;
-}
-
 export type NavSection =
   | "HOME"
   | "BROWSE"
@@ -22,3 +10,18 @@ export type NavSection =
   | "ARTISTS";
 
 export type FeedTab = "TRENDS" | "CHARTS" | "NEWS";
+
+export type RepeatMode = "OFF" | "ALL" | "ONE";
+
+export interface Track {
+  id: string;
+  number: string;
+  title: string;
+  artist: string;
+  subtitle?: string;
+  album: string;
+  year: string;
+  duration: number;
+  coverUrl: string;
+  audioUrl?: string;
+}
