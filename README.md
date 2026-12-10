@@ -17,3 +17,22 @@ builds the frontend; `pnpm tauri build` packages the desktop application.
 
 On Linux, Tauri requires WebKitGTK and librsvg development packages. See the
 [Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+## API service
+
+The Axum API is a separate Rust service in `api/`; the existing `src-tauri/`
+backend remains responsible for native desktop commands.
+
+Copy `api/.env.example` to `api/.env`, then start PostgreSQL and the API:
+
+```sh
+cp api/.env.example api/.env
+docker compose -f api/docker-compose.yml up -d
+cargo run --manifest-path api/Cargo.toml
+```
+
+The API listens on `127.0.0.1:8080`. `GET /healthz` checks the database
+connection and returns the service status.
+
+The API currently provides the database-backed `/healthz` route. Authentication
+and application routes for tracks and listening history remain to be implemented.
