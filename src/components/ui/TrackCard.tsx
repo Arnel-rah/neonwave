@@ -23,8 +23,8 @@ export const TrackCard: FC<TrackCardProps> = ({
       className="w-full min-w-0 text-left cursor-pointer focus:outline-none"
     >
       <div
-        className={`aspect-square w-full rounded-2xl overflow-hidden bg-[#292929] ${
-          isActive ? "ring-2 ring-[#4ade80]" : ""
+        className={`aspect-square w-full rounded-2xl overflow-hidden bg-[#22222c] ${
+          isActive ? "ring-2 ring-[#5eead4]/80" : ""
         }`}
       >
         <img
@@ -35,12 +35,12 @@ export const TrackCard: FC<TrackCardProps> = ({
       </div>
       <p
         className={`mt-2.5 text-[14px] font-semibold truncate ${
-          isActive ? "text-[#4ade80]" : "text-white"
+          isActive ? "text-[#5eead4]" : "text-slate-100"
         }`}
       >
         {titleText}
       </p>
-      <p className="text-xs text-neutral-400 truncate mt-0.5">{subtitleText}</p>
+      <p className="text-xs text-slate-400 truncate mt-0.5">{subtitleText}</p>
     </button>
   );
 };
