@@ -74,7 +74,7 @@ const NavGroup: FC<NavGroupProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`w-36 flex items-center justify-center gap-3 text-[15px] transition-colors cursor-pointer ${
+              className={`w-36 flex items-center justify-center gap-3 text-base transition-colors cursor-pointer ${
                 isActive
                   ? "text-[#38bdf8] font-medium"
                   : "text-slate-400 hover:text-slate-200"

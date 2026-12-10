@@ -20,7 +20,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "min-h-8 px-3.5 text-xs rounded-lg",
-  md: "min-h-10 px-6 text-[13px] rounded-full",
+  md: "min-h-10 px-6 text-sm rounded-full",
 };
 
 export const Button: FC<ButtonProps> = ({
