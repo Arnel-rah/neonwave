@@ -69,7 +69,7 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative pb-1.5 text-[14px] transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`relative pb-1.5 text-[15px] transition-colors cursor-pointer flex items-center gap-1.5 ${
                   active
                     ? "text-slate-100 font-semibold"
                     : "text-slate-400 hover:text-slate-200"
@@ -96,7 +96,7 @@ export const MainView: React.FC<MainViewProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search..."
-              className="bg-transparent text-[13px] text-slate-100 placeholder:text-slate-500 outline-none flex-1 min-w-0"
+              className="bg-transparent text-sm text-slate-100 placeholder:text-slate-500 outline-none flex-1 min-w-0"
             />
             <IconButton
               aria-label="Close search"
@@ -140,8 +140,8 @@ export const MainView: React.FC<MainViewProps> = ({
 
         <div className="absolute inset-x-7 bottom-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[13px] text-[#38bdf8] font-medium">Our Now</p>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-100 leading-snug mt-0.5">
+            <p className="text-sm text-[#38bdf8] font-medium">Our Now</p>
+            <h1 className="text-[22px] sm:text-[26px] font-bold text-slate-100 leading-snug mt-0.5">
               {heroTrack.artist} - {heroTrack.title}
             </h1>
           </div>
@@ -153,7 +153,7 @@ export const MainView: React.FC<MainViewProps> = ({
       </section>
 
       <section className="space-y-3.5">
-        <h2 className="text-base font-bold text-slate-100">
+        <h2 className="text-[17px] font-bold text-slate-100">
           Hottest releases this week
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
@@ -171,7 +171,7 @@ export const MainView: React.FC<MainViewProps> = ({
       </section>
 
       <section className="space-y-3.5 pb-4">
-        <h2 className="text-base font-bold text-slate-100">Most Popular</h2>
+        <h2 className="text-[17px] font-bold text-slate-100">Most Popular</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
           {popularTracks.map((track) => (
             <TrackCard
