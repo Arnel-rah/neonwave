@@ -76,11 +76,11 @@ const NavGroup: FC<NavGroupProps> = ({
               onClick={() => onSelectSection(item.id)}
               className={`w-36 flex items-center justify-center gap-3 text-[15px] transition-colors cursor-pointer ${
                 isActive
-                  ? "text-[#5eead4] font-medium"
+                  ? "text-[#38bdf8] font-medium"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              <span className={isActive ? "text-[#5eead4]" : "text-slate-500"}>
+              <span className={isActive ? "text-[#38bdf8]" : "text-slate-500"}>
                 {item.icon}
               </span>
               <span className="w-18 text-left">{item.label}</span>
