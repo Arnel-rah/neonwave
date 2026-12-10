@@ -11,11 +11,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border border-[#bbf7d0]/80 bg-linear-to-br from-[#4ade80] to-[#22c55e] text-[#07120b] font-semibold shadow-[0_7px_20px_rgba(34,197,94,0.24),inset_0_1px_rgba(255,255,255,0.28)] hover:-translate-y-px hover:brightness-[1.02] hover:shadow-[0_8px_21px_rgba(34,197,94,0.28),inset_0_1px_rgba(255,255,255,0.3)] active:translate-y-0 active:brightness-[0.98] focus-visible:outline-[#bbf7d0]",
+    "border border-[#99f6e4]/70 bg-linear-to-br from-[#5eead4] to-[#2dd4bf] text-[#081c1a] font-semibold shadow-[0_7px_22px_rgba(45,212,191,0.22),inset_0_1px_rgba(255,255,255,0.35)] hover:-translate-y-px hover:brightness-[1.03] hover:shadow-[0_9px_24px_rgba(45,212,191,0.28),inset_0_1px_rgba(255,255,255,0.4)] active:translate-y-0 active:brightness-[0.98] focus-visible:outline-[#99f6e4]",
   ghost:
-    "border border-transparent bg-transparent text-neutral-400 hover:text-neutral-200 focus-visible:outline-[#4ade80]",
+    "border border-transparent bg-transparent text-slate-400 hover:text-slate-200 focus-visible:outline-[#5eead4]",
   surface:
-    "border border-transparent bg-[#2a2a2a] text-white hover:bg-[#333333] focus-visible:outline-[#4ade80]",
+    "border border-transparent bg-[#22222c] text-slate-100 hover:bg-[#2a2a36] focus-visible:outline-[#5eead4]",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
