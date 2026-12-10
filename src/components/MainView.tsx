@@ -76,11 +76,11 @@ export const MainView: React.FC<MainViewProps> = ({
                 }`}
               >
                 {active && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#5eead4]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
                 )}
                 <span>{tab.label}</span>
                 {active && (
-                  <span className="absolute left-3.5 right-0 bottom-0 h-0.5 rounded-full bg-[#5eead4]" />
+                  <span className="absolute left-3.5 right-0 bottom-0 h-0.5 rounded-full bg-[#38bdf8]" />
                 )}
               </button>
             );
@@ -88,7 +88,7 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
 
         {searchOpen && (
-          <div className="flex items-center gap-2 bg-[#22222c] rounded-full px-3.5 py-1.5 w-60">
+          <div className="flex items-center gap-2 bg-[#1c192b] rounded-full px-3.5 py-1.5 w-60">
             <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <input
               ref={inputRef}
@@ -124,23 +124,23 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
       </header>
 
-      <section className="relative h-60 sm:h-64 w-full shrink-0 rounded-2xl overflow-hidden bg-[#2b1d3a]">
+      <section className="relative h-60 sm:h-64 w-full shrink-0 rounded-2xl overflow-hidden bg-[#1e1035]">
         <img
           src={heroTrack.coverUrl}
           alt={heroTrack.album}
           className="w-full h-full object-cover object-center mix-blend-luminosity opacity-75"
         />
-        <div className="absolute inset-0 bg-linear-to-tr from-[#231633]/90 via-[#4c2459]/55 to-[#1e3a4c]/45" />
+        <div className="absolute inset-0 bg-linear-to-tr from-[#140b24]/95 via-[#701a75]/55 to-[#0e7490]/45" />
 
         <div className="absolute top-5 left-7">
-          <span className="block text-3xl sm:text-4xl font-black tracking-wider text-slate-100 uppercase italic drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
+          <span className="block text-3xl sm:text-4xl font-black tracking-wider text-slate-100 uppercase italic drop-shadow-[0_2px_14px_rgba(232,121,249,0.25)]">
             {heroTrack.album}
           </span>
         </div>
 
         <div className="absolute inset-x-7 bottom-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[13px] text-[#99f6e4]/90 font-medium">Our Now</p>
+            <p className="text-[13px] text-[#38bdf8] font-medium">Our Now</p>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-100 leading-snug mt-0.5">
               {heroTrack.artist} - {heroTrack.title}
             </h1>
