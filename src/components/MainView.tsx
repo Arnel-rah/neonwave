@@ -71,16 +71,16 @@ export const MainView: React.FC<MainViewProps> = ({
                 onClick={() => onSelectTab(tab.id)}
                 className={`relative pb-1.5 text-[14px] transition-colors cursor-pointer flex items-center gap-1.5 ${
                   active
-                    ? "text-white font-semibold"
-                    : "text-neutral-400 hover:text-neutral-200"
+                    ? "text-slate-100 font-semibold"
+                    : "text-slate-400 hover:text-slate-200"
                 }`}
               >
                 {active && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#5eead4]" />
                 )}
                 <span>{tab.label}</span>
                 {active && (
-                  <span className="absolute left-3.5 right-0 bottom-0 h-0.5 rounded-full bg-[#4ade80]" />
+                  <span className="absolute left-3.5 right-0 bottom-0 h-0.5 rounded-full bg-[#5eead4]" />
                 )}
               </button>
             );
@@ -88,15 +88,15 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
 
         {searchOpen && (
-          <div className="flex items-center gap-2 bg-[#2a2a2a] rounded-full px-3.5 py-1.5 w-60">
-            <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+          <div className="flex items-center gap-2 bg-[#22222c] rounded-full px-3.5 py-1.5 w-60">
+            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <input
               ref={inputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search..."
-              className="bg-transparent text-[13px] text-white placeholder:text-neutral-500 outline-none flex-1 min-w-0"
+              className="bg-transparent text-[13px] text-slate-100 placeholder:text-slate-500 outline-none flex-1 min-w-0"
             />
             <IconButton
               aria-label="Close search"
@@ -124,24 +124,24 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
       </header>
 
-      <section className="relative h-60 sm:h-64 w-full shrink-0 rounded-2xl overflow-hidden bg-[#b8291e]">
+      <section className="relative h-60 sm:h-64 w-full shrink-0 rounded-2xl overflow-hidden bg-[#2b1d3a]">
         <img
           src={heroTrack.coverUrl}
           alt={heroTrack.album}
-          className="w-full h-full object-cover object-center mix-blend-luminosity opacity-80"
+          className="w-full h-full object-cover object-center mix-blend-luminosity opacity-75"
         />
-        <div className="absolute inset-0 bg-linear-to-tr from-[#9e1b12]/85 via-[#c92a1d]/45 to-[#d93829]/30" />
+        <div className="absolute inset-0 bg-linear-to-tr from-[#231633]/90 via-[#4c2459]/55 to-[#1e3a4c]/45" />
 
         <div className="absolute top-5 left-7">
-          <span className="block text-3xl sm:text-4xl font-black tracking-wider text-white uppercase italic drop-shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
+          <span className="block text-3xl sm:text-4xl font-black tracking-wider text-slate-100 uppercase italic drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]">
             {heroTrack.album}
           </span>
         </div>
 
         <div className="absolute inset-x-7 bottom-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-[13px] text-white/85 font-medium">Our Now</p>
-            <h1 className="text-xl sm:text-2xl font-bold text-white leading-snug mt-0.5">
+            <p className="text-[13px] text-[#99f6e4]/90 font-medium">Our Now</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-100 leading-snug mt-0.5">
               {heroTrack.artist} - {heroTrack.title}
             </h1>
           </div>
@@ -153,7 +153,7 @@ export const MainView: React.FC<MainViewProps> = ({
       </section>
 
       <section className="space-y-3.5">
-        <h2 className="text-base font-bold text-white">
+        <h2 className="text-base font-bold text-slate-100">
           Hottest releases this week
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
@@ -171,7 +171,7 @@ export const MainView: React.FC<MainViewProps> = ({
       </section>
 
       <section className="space-y-3.5 pb-4">
-        <h2 className="text-base font-bold text-white">Most Popular</h2>
+        <h2 className="text-base font-bold text-slate-100">Most Popular</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
           {popularTracks.map((track) => (
             <TrackCard

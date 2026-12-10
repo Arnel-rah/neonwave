@@ -62,7 +62,7 @@ const NavGroup: FC<NavGroupProps> = ({
   return (
     <div className={`w-full flex flex-col items-center space-y-2.5 ${title ? "pt-2" : ""}`}>
       {title && (
-        <p className="text-xs font-semibold tracking-[0.14em] text-neutral-500 uppercase text-center">
+        <p className="text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase text-center">
           {title}
         </p>
       )}
@@ -76,11 +76,11 @@ const NavGroup: FC<NavGroupProps> = ({
               onClick={() => onSelectSection(item.id)}
               className={`w-36 flex items-center justify-center gap-3 text-[15px] transition-colors cursor-pointer ${
                 isActive
-                  ? "text-[#4ade80] font-medium"
-                  : "text-neutral-400 hover:text-neutral-200"
+                  ? "text-[#5eead4] font-medium"
+                  : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              <span className={isActive ? "text-[#4ade80]" : "text-neutral-500"}>
+              <span className={isActive ? "text-[#5eead4]" : "text-slate-500"}>
                 {item.icon}
               </span>
               <span className="w-18 text-left">{item.label}</span>
@@ -107,7 +107,7 @@ export const Sidebar: FC<SidebarProps> = ({
           variant="surface"
           size="sm"
           aria-label="Search music"
-          className="w-8 h-8 px-0! rounded-lg text-neutral-200"
+          className="w-8 h-8 px-0! rounded-lg text-slate-200"
           onClick={onFocusSearch}
         >
           <Search className="w-3.5 h-3.5" />
@@ -118,13 +118,13 @@ export const Sidebar: FC<SidebarProps> = ({
         <img
           src={avatarUrl}
           alt={userName}
-          className="w-18 h-18 rounded-full object-cover grayscale contrast-125"
+          className="w-18 h-18 rounded-full object-cover grayscale contrast-115"
         />
         <div>
-          <p className="text-base font-semibold text-neutral-100 leading-snug">
+          <p className="text-base font-semibold text-slate-100 leading-snug">
             {userName}
           </p>
-          <p className="text-xs text-neutral-400 leading-tight mt-1">
+          <p className="text-xs text-slate-400 leading-tight mt-1">
             {userLocation}
           </p>
         </div>
