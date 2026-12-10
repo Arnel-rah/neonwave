@@ -137,7 +137,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         aria-valuemax={safeDuration}
         aria-valuenow={safeCurrentTime}
         aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
-        className="h-10 flex items-center gap-[3px] cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+        className="h-8 flex items-center gap-[3px] cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 [@media(max-height:600px)]:h-5"
       >
         {WAVE_BARS.map((height, idx) => {
           const barRatio = idx / WAVE_BARS.length;
@@ -179,7 +179,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         })}
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-medium font-mono text-slate-500 tabular-nums">
+      <div className="flex items-center justify-between text-xs font-medium font-mono text-slate-500 tabular-nums">
         <span className="text-[#38bdf8]">{formatDuration(currentTime)}</span>
         <span>{formatDuration(safeDuration)}</span>
       </div>
@@ -295,7 +295,7 @@ const TransportControls: FC<TransportControlsProps> = ({
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 transition={SPRING}
-                className="absolute top-0.5 right-0.5 flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#38bdf8] text-[9px] font-bold leading-none text-[#07131f]"
+                className="absolute top-0.5 right-0.5 flex items-center justify-center w-4 h-4 rounded-full bg-[#38bdf8] text-[10px] font-bold leading-none text-[#07131f]"
               >
                 1
               </motion.span>
@@ -340,15 +340,15 @@ const NextSongsList: FC<NextSongsListProps> = ({
   onSelectTrack,
 }) => {
   return (
-    <section aria-label="Next songs" className="space-y-3">
+    <section aria-label="Next songs" className="min-h-0 space-y-3 [@media(max-height:600px)]:space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-slate-100">Next Songs</h3>
-          <span className="text-[10px] font-mono tracking-[0.18em] text-[#e879f9]/85 uppercase">
+          <h3 className="text-[15px] font-semibold text-slate-100">Next Songs</h3>
+          <span className="text-[11px] font-mono tracking-[0.18em] text-[#e879f9]/85 uppercase">
             // QUEUE
           </span>
         </div>
-        <span className="text-[11px] font-mono font-medium text-slate-500 tabular-nums">
+        <span className="text-xs font-mono font-medium text-slate-500 tabular-nums">
           0{tracks.length}
         </span>
       </div>
@@ -369,7 +369,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                 exit={{ opacity: 0, x: -16 }}
                 transition={{ ...SPRING, delay: idx * 0.04 }}
                 whileTap={{ scale: 0.98 }}
-                className={`w-full flex items-center justify-between gap-2.5 p-2 rounded-xl text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60 ${
+                className={`w-full flex items-center justify-between gap-2.5 p-1.5 rounded-xl text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60 [@media(max-height:600px)]:p-1 ${
                   isCurrent
                     ? "bg-[#1c192b]/95 shadow-[inset_2px_0_0_#38bdf8]"
                     : "hover:bg-[#1c192b]/50"
@@ -377,14 +377,14 @@ const NextSongsList: FC<NextSongsListProps> = ({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
-                    className={`w-4 text-[10px] font-mono tabular-nums shrink-0 ${
+                    className={`w-4 text-[11px] font-mono tabular-nums shrink-0 ${
                       isCurrent ? "text-[#38bdf8]" : "text-slate-600"
                     }`}
                   >
                     {String(idx + 1).padStart(2, "0")}
                   </span>
 
-                  <div className="w-11 h-11 shrink-0 rounded-lg overflow-hidden bg-[#1c192b]">
+                  <div className="w-9 h-9 shrink-0 rounded-lg overflow-hidden bg-[#1c192b] [@media(max-height:600px)]:w-6 [@media(max-height:600px)]:h-6">
                     <img
                       src={track.coverUrl}
                       alt={track.title}
@@ -394,13 +394,13 @@ const NextSongsList: FC<NextSongsListProps> = ({
 
                   <div className="min-w-0">
                     <p
-                      className={`text-[13px] font-semibold truncate leading-snug ${
+                      className={`text-sm font-semibold truncate leading-snug [@media(max-height:600px)]:text-xs ${
                         isCurrent ? "text-[#38bdf8]" : "text-slate-100"
                       }`}
                     >
                       {track.title}
                     </p>
-                    <p className="text-xs text-slate-400 truncate leading-snug">
+                    <p className="text-xs text-slate-400 truncate leading-snug [@media(max-height:600px)]:text-[11px]">
                       {track.artist}
                     </p>
                   </div>
@@ -409,7 +409,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                 {isCurrent && isPlaying ? (
                   <EqualizerIcon />
                 ) : (
-                  <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
+                  <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0 [@media(max-height:600px)]:text-[11px]">
                     {formatDuration(track.duration)}
                   </span>
                 )}
@@ -447,18 +447,18 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         variants={container}
         initial="hidden"
         animate="show"
-        className="w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col gap-7 overflow-y-auto select-none font-sans"
+        className="h-full min-h-0 w-76 xl:w-84 shrink-0 bg-transparent px-6 py-6 flex flex-col gap-5 overflow-hidden select-none font-sans [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
       >
-        <div className="space-y-5">
+        <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div
             variants={item}
             className="flex items-center justify-between"
           >
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-slate-100">
+              <h2 className="text-[15px] font-semibold text-slate-100">
                 Now Playing
               </h2>
-              <span className="text-[10px] font-mono tracking-[0.2em] text-[#38bdf8]/80 uppercase">
+              <span className="text-[11px] font-mono tracking-[0.2em] text-[#38bdf8]/80 uppercase">
                 // DECK
               </span>
             </div>
@@ -482,7 +482,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
             />
           </motion.div>
 
-          <motion.div variants={item} className="relative px-1">
+          <motion.div variants={item} className="relative flex justify-center px-1">
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute -inset-1 rounded-3xl blur-2xl transition-opacity duration-500 ${
@@ -497,7 +497,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
             <motion.div
               animate={{ scale: isPlaying ? 1 : 0.94 }}
               transition={{ type: "spring", stiffness: 180, damping: 20 }}
-              className="relative aspect-square w-full rounded-2xl overflow-hidden bg-[#1c192b] shadow-[0_24px_48px_-16px_rgba(7,6,14,0.9)]"
+              className="relative aspect-square w-full max-w-[min(100%,28vh)] rounded-2xl overflow-hidden bg-[#1c192b] shadow-[0_24px_48px_-16px_rgba(7,6,14,0.9)] [@media(max-height:600px)]:max-w-[16vh]"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
@@ -532,10 +532,10 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.22 }}
               >
-                <h3 className="text-lg font-bold tracking-tight text-slate-100 truncate">
+                <h3 className="text-[19px] font-bold tracking-tight text-slate-100 truncate">
                   {currentTrack.title}
                 </h3>
-                <p className="text-sm text-slate-400 truncate mt-0.5">
+                <p className="text-[15px] text-slate-400 truncate mt-0.5">
                   {currentTrack.artist}
                 </p>
               </motion.div>

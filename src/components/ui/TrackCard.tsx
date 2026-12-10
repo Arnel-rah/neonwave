@@ -36,7 +36,7 @@ export const TrackCard: FC<TrackCardProps> = ({
         />
       </div>
       <p
-        className={`mt-2.5 text-[14px] font-semibold truncate ${
+        className={`mt-2.5 text-[15px] font-semibold truncate ${
           isActive ? "text-[#38bdf8]" : "text-slate-100"
         }`}
       >
