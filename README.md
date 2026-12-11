@@ -1,4 +1,4 @@
-# NEON//WAVE
+# Auralus
 
 Desktop audio-player UI built with Tauri 2, React, and TypeScript. The native
 Rust backend exposes Tauri commands; the responsive interface lives in `src/`.
