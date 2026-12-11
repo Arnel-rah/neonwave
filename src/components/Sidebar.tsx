@@ -30,18 +30,18 @@ interface NavItemConfig {
 }
 
 const MAIN_ITEMS: NavItemConfig[] = [
-  { id: "HOME", label: "Home", icon: <Home className="w-4.5 h-4.5" /> },
-  { id: "BROWSE", label: "Browse", icon: <LayoutGrid className="w-4.5 h-4.5" /> },
-  { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="w-4.5 h-4.5" /> },
-  { id: "LIVE", label: "Live!", icon: <Megaphone className="w-4.5 h-4.5" /> },
-  { id: "FRIENDS", label: "Friends", icon: <Users className="w-4.5 h-4.5" /> },
+  { id: "HOME", label: "Home", icon: <Home className="h-4.5 w-4.5" /> },
+  { id: "BROWSE", label: "Browse", icon: <LayoutGrid className="h-4.5 w-4.5" /> },
+  { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="h-4.5 w-4.5" /> },
+  { id: "LIVE", label: "Live!", icon: <Megaphone className="h-4.5 w-4.5" /> },
+  { id: "FRIENDS", label: "Friends", icon: <Users className="h-4.5 w-4.5" /> },
 ];
 
 const LIBRARY_ITEMS: NavItemConfig[] = [
-  { id: "RECENT", label: "Recent", icon: <Clock className="w-4.5 h-4.5" /> },
-  { id: "SAVED", label: "Saved", icon: <Download className="w-4.5 h-4.5" /> },
-  { id: "ALBUM", label: "Album", icon: <Disc className="w-4.5 h-4.5" /> },
-  { id: "ARTISTS", label: "Artists", icon: <User className="w-4.5 h-4.5" /> },
+  { id: "RECENT", label: "Recent", icon: <Clock className="h-4.5 w-4.5" /> },
+  { id: "SAVED", label: "Saved", icon: <Download className="h-4.5 w-4.5" /> },
+  { id: "ALBUM", label: "Album", icon: <Disc className="h-4.5 w-4.5" /> },
+  { id: "ARTISTS", label: "Artists", icon: <User className="h-4.5 w-4.5" /> },
 ];
 
 interface NavGroupProps {
@@ -60,13 +60,13 @@ const NavGroup: FC<NavGroupProps> = ({
   onSelectSection,
 }) => {
   return (
-    <div className={`w-full flex flex-col items-center space-y-2.5 ${title ? "pt-2" : ""}`}>
+    <div className={`flex w-full flex-col items-center space-y-2.5 ${title ? "pt-2" : ""}`}>
       {title && (
-        <p className="text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase text-center">
+        <p className="text-center text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase">
           {title}
         </p>
       )}
-      <nav aria-label={ariaLabel} className="w-full flex flex-col items-center space-y-2.5">
+      <nav aria-label={ariaLabel} className="flex w-full flex-col items-center space-y-2.5">
         {items.map((item) => {
           const isActive = activeSection === item.id;
           return (
@@ -74,15 +74,11 @@ const NavGroup: FC<NavGroupProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`w-36 flex items-center justify-center gap-3 text-base transition-colors cursor-pointer ${
-                isActive
-                  ? "text-[#38bdf8] font-medium"
-                  : "text-slate-400 hover:text-slate-200"
+              className={`flex w-36 cursor-pointer items-center justify-center gap-3 text-base transition-colors ${
+                isActive ? "font-medium text-[#38bdf8]" : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              <span className={isActive ? "text-[#38bdf8]" : "text-slate-500"}>
-                {item.icon}
-              </span>
+              <span className={isActive ? "text-[#38bdf8]" : "text-slate-500"}>{item.icon}</span>
               <span className="w-18 text-left">{item.label}</span>
             </button>
           );
@@ -101,32 +97,28 @@ export const Sidebar: FC<SidebarProps> = ({
   avatarUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=80",
 }) => {
   return (
-    <aside className="w-52 shrink-0 bg-transparent px-6 py-6 flex flex-col items-center gap-6 select-none">
-      <div className="w-full flex items-center justify-start">
+    <aside className="flex w-52 shrink-0 flex-col items-center gap-6 bg-transparent px-6 py-6 select-none">
+      <div className="flex w-full items-center justify-start">
         <Button
           variant="surface"
           size="sm"
           aria-label="Search music"
-          className="w-8 h-8 px-0! rounded-lg text-slate-200"
+          className="h-8 w-8 rounded-lg px-0! text-slate-200"
           onClick={onFocusSearch}
         >
-          <Search className="w-3.5 h-3.5" />
+          <Search className="h-3.5 w-3.5" />
         </Button>
       </div>
 
-      <div className="flex flex-col items-center text-center gap-2 pt-1">
+      <div className="flex flex-col items-center gap-2 pt-1 text-center">
         <img
           src={avatarUrl}
           alt={userName}
-          className="w-18 h-18 rounded-full object-cover grayscale contrast-115"
+          className="h-18 w-18 rounded-full object-cover contrast-115 grayscale"
         />
         <div>
-          <p className="text-base font-semibold text-slate-100 leading-snug">
-            {userName}
-          </p>
-          <p className="text-xs text-slate-400 leading-tight mt-1">
-            {userLocation}
-          </p>
+          <p className="text-base leading-snug font-semibold text-slate-100">{userName}</p>
+          <p className="mt-1 text-xs leading-tight text-slate-400">{userLocation}</p>
         </div>
       </div>
 

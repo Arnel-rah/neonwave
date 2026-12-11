@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
@@ -12,8 +12,7 @@ const HERO_TRACK: Track = {
   album: "CHANGES",
   year: "2020",
   duration: 214,
-  coverUrl:
-    "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1000&q=80",
+  coverUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1000&q=80",
 };
 
 const HOTTEST_TRACKS: Track[] = [
@@ -26,8 +25,7 @@ const HOTTEST_TRACKS: Track[] = [
     album: "Future Nostalgia",
     year: "2020",
     duration: 183,
-    coverUrl:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80",
   },
   {
     id: "hot-2",
@@ -38,8 +36,7 @@ const HOTTEST_TRACKS: Track[] = [
     album: "JACKBOYS",
     year: "2019",
     duration: 175,
-    coverUrl:
-      "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=500&q=80",
   },
   {
     id: "hot-3",
@@ -50,8 +47,7 @@ const HOTTEST_TRACKS: Track[] = [
     album: "After Hours",
     year: "2020",
     duration: 201,
-    coverUrl:
-      "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&q=80",
   },
   {
     id: "hot-4",
@@ -62,8 +58,7 @@ const HOTTEST_TRACKS: Track[] = [
     album: "Ylang Ylang",
     year: "2019",
     duration: 248,
-    coverUrl:
-      "https://images.unsplash.com/photo-1507874457470-277b37f47f21?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1507874457470-277b37f47f21?w=500&q=80",
   },
 ];
 
@@ -76,8 +71,7 @@ const POPULAR_TRACKS: Track[] = [
     album: "amo",
     year: "2019",
     duration: 227,
-    coverUrl:
-      "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=500&q=80",
   },
   {
     id: "pop-2",
@@ -87,8 +81,7 @@ const POPULAR_TRACKS: Track[] = [
     album: "Changes",
     year: "2020",
     duration: 213,
-    coverUrl:
-      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&q=80",
   },
   {
     id: "pop-3",
@@ -98,8 +91,7 @@ const POPULAR_TRACKS: Track[] = [
     album: "Happier",
     year: "2018",
     duration: 216,
-    coverUrl:
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1563089145-599997674d42?w=500&q=80",
   },
   {
     id: "pop-4",
@@ -109,8 +101,7 @@ const POPULAR_TRACKS: Track[] = [
     album: "World War Joy",
     year: "2019",
     duration: 227,
-    coverUrl:
-      "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=500&q=80",
   },
   {
     id: "pop-5",
@@ -120,8 +111,7 @@ const POPULAR_TRACKS: Track[] = [
     album: "Stargazing",
     year: "2017",
     duration: 220,
-    coverUrl:
-      "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80",
+    coverUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&q=80",
   },
 ];
 
@@ -140,7 +130,7 @@ export default function App() {
 
   const currentTrack = useMemo(
     () => ALL_TRACKS.find((t) => t.id === currentTrackId) ?? POPULAR_TRACKS[0],
-    [currentTrackId]
+    [currentTrackId],
   );
 
   const nextSongs = useMemo(() => POPULAR_TRACKS.slice(1, 5), []);
@@ -149,9 +139,7 @@ export default function App() {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return HOTTEST_TRACKS;
     return HOTTEST_TRACKS.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.artist.toLowerCase().includes(q)
+      (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
     );
   }, [searchQuery]);
 
@@ -159,9 +147,7 @@ export default function App() {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return POPULAR_TRACKS.slice(0, 4);
     return POPULAR_TRACKS.filter(
-      (t) =>
-        t.title.toLowerCase().includes(q) ||
-        t.artist.toLowerCase().includes(q)
+      (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
     );
   }, [searchQuery]);
 
@@ -171,8 +157,8 @@ export default function App() {
     setIsPlaying(true);
   };
 
-  const handleNext = () => {
-    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrack.id);
+  const handleNext = useCallback(() => {
+    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrackId);
     if (shuffle && ALL_TRACKS.length > 1) {
       let nextIdx = Math.floor(Math.random() * ALL_TRACKS.length);
       if (nextIdx === idx) nextIdx = (idx + 1) % ALL_TRACKS.length;
@@ -182,7 +168,7 @@ export default function App() {
       setCurrentTrackId(ALL_TRACKS[nextIdx].id);
     }
     setCurrentTime(0);
-  };
+  }, [currentTrackId, shuffle]);
 
   const handlePrev = () => {
     if (currentTime > 3) {
@@ -196,25 +182,23 @@ export default function App() {
   };
 
   const cycleRepeat = () => {
-    setRepeatMode((prev) =>
-      prev === "OFF" ? "ALL" : prev === "ALL" ? "ONE" : "OFF"
-    );
+    setRepeatMode((prev) => (prev === "OFF" ? "ALL" : prev === "ALL" ? "ONE" : "OFF"));
   };
 
   useEffect(() => {
     if (!isPlaying) return;
-    const timer = setInterval(() => {
-      setCurrentTime((prev) => {
-        if (prev + 1 >= currentTrack.duration) {
-          if (repeatMode === "ONE") return 0;
-          handleNext();
-          return 0;
-        }
-        return prev + 1;
-      });
+    const timer = setTimeout(() => {
+      const next = currentTime + 1;
+      if (next < currentTrack.duration) {
+        setCurrentTime(next);
+      } else if (repeatMode === "ONE") {
+        setCurrentTime(0);
+      } else {
+        handleNext();
+      }
     }, 1000);
-    return () => clearInterval(timer);
-  }, [isPlaying, currentTrack.duration, repeatMode, shuffle, currentTrack.id]);
+    return () => clearTimeout(timer);
+  }, [isPlaying, currentTime, currentTrack.duration, repeatMode, handleNext]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -233,7 +217,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#12101c] text-slate-100 flex">
+    <div className="flex h-screen w-screen overflow-hidden bg-[#12101c] text-slate-100">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
