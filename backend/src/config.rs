@@ -11,7 +11,7 @@ pub struct Config {
 
 #[derive(Debug, Error)]
 pub enum ConfigError {
-    #[error("failed to read api/.env: {0}")]
+    #[error("failed to read backend/.env: {0}")]
     Dotenv(#[from] dotenvy::Error),
     #[error("missing required environment variable {0}")]
     Missing(&'static str),
