@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { RepeatMode, Track } from "../types/music";
 import { IconButton } from "./ui/IconButton";
+import { clamp, formatDuration } from "../utils/player";
 
 interface PlayerPanelProps {
   currentTrack: Track;
@@ -54,17 +55,6 @@ const item: Variants = {
     transition: { type: "spring", stiffness: 260, damping: 26 },
   },
 };
-
-function formatDuration(seconds: number): string {
-  const safeSeconds = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(safeSeconds / 60);
-  const remainingSeconds = safeSeconds % 60;
-  return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
 
 interface WaveformScrubberProps {
   currentTime: number;
