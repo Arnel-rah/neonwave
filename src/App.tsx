@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
@@ -171,8 +171,8 @@ export default function App() {
     setIsPlaying(true);
   };
 
-  const handleNext = () => {
-    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrack.id);
+  const handleNext = useCallback(() => {
+    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrackId);
     if (shuffle && ALL_TRACKS.length > 1) {
       let nextIdx = Math.floor(Math.random() * ALL_TRACKS.length);
       if (nextIdx === idx) nextIdx = (idx + 1) % ALL_TRACKS.length;
@@ -182,7 +182,7 @@ export default function App() {
       setCurrentTrackId(ALL_TRACKS[nextIdx].id);
     }
     setCurrentTime(0);
-  };
+  }, [currentTrackId, shuffle]);
 
   const handlePrev = () => {
     if (currentTime > 3) {
@@ -203,18 +203,18 @@ export default function App() {
 
   useEffect(() => {
     if (!isPlaying) return;
-    const timer = setInterval(() => {
-      setCurrentTime((prev) => {
-        if (prev + 1 >= currentTrack.duration) {
-          if (repeatMode === "ONE") return 0;
-          handleNext();
-          return 0;
-        }
-        return prev + 1;
-      });
+    const timer = setTimeout(() => {
+      const next = currentTime + 1;
+      if (next < currentTrack.duration) {
+        setCurrentTime(next);
+      } else if (repeatMode === "ONE") {
+        setCurrentTime(0);
+      } else {
+        handleNext();
+      }
     }, 1000);
-    return () => clearInterval(timer);
-  }, [isPlaying, currentTrack.duration, repeatMode, shuffle, currentTrack.id]);
+    return () => clearTimeout(timer);
+  }, [isPlaying, currentTime, currentTrack.duration, repeatMode, handleNext]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
