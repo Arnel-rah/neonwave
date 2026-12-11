@@ -34,7 +34,7 @@ export const Button: FC<ButtonProps> = ({
   return (
     <button
       type={type}
-      className={`inline-flex shrink-0 items-center justify-center transition-[transform,box-shadow,filter,colors] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-[3px] cursor-pointer disabled:opacity-50 disabled:pointer-events-none ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex shrink-0 cursor-pointer items-center justify-center transition-[transform,box-shadow,filter,colors] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-[3px] disabled:pointer-events-none disabled:opacity-50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...props}
     >
       {children}

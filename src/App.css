@@ -2,8 +2,8 @@
 
 @theme {
   --font-sans:
-    "Inter", "Segoe UI Variable", "SF Pro Text", "Helvetica Neue",
-    ui-sans-serif, system-ui, sans-serif;
+    "Inter", "Segoe UI Variable", "SF Pro Text", "Helvetica Neue", ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 :root {
