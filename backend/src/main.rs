@@ -6,11 +6,11 @@ use std::net::SocketAddr;
 
 use axum::{
     Router,
-    http::{HeaderValue, Method},
+    http::{HeaderValue, Method, header},
 };
 use config::Config;
 use sqlx::postgres::PgPoolOptions;
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+use tower_http::{cors::CorsLayer, limit::RequestBodyLimitLayer, trace::TraceLayer};
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
@@ -38,9 +38,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .layer(
             CorsLayer::new()
                 .allow_origin(allowed_origin)
-                .allow_methods([Method::GET])
-                .allow_headers([axum::http::header::CONTENT_TYPE]),
+                .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
+                .allow_headers([header::CONTENT_TYPE])
+                .allow_credentials(true),
         )
+        .layer(RequestBodyLimitLayer::new(16 * 1024))
         .layer(TraceLayer::new_for_http());
 
     let address = SocketAddr::from(([127, 0, 0, 1], config.port));
