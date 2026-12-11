@@ -28,9 +28,9 @@ const TABS: { id: FeedTab; label: string }[] = [
 ];
 
 const HEADER_ACTIONS = [
-  { id: "notifications", label: "Notifications", icon: <Bell className="w-4 h-4" /> },
-  { id: "settings", label: "Settings", icon: <Settings className="w-4 h-4" /> },
-  { id: "logout", label: "Logout", icon: <LogOut className="w-4 h-4" /> },
+  { id: "notifications", label: "Notifications", icon: <Bell className="h-4 w-4" /> },
+  { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
+  { id: "logout", label: "Logout", icon: <LogOut className="h-4 w-4" /> },
 ];
 
 export const MainView: React.FC<MainViewProps> = ({
@@ -59,7 +59,7 @@ export const MainView: React.FC<MainViewProps> = ({
   const isHeroPlaying = currentTrack.id === heroTrack.id && isPlaying;
 
   return (
-    <main className="flex-1 min-w-0 h-full overflow-y-auto px-7 py-6 space-y-6 font-sans">
+    <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto px-7 py-6 font-sans">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-7">
           {TABS.map((tab) => {
@@ -69,18 +69,16 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative pb-1.5 text-[15px] transition-colors cursor-pointer flex items-center gap-1.5 ${
-                  active
-                    ? "text-slate-100 font-semibold"
-                    : "text-slate-400 hover:text-slate-200"
+                className={`relative flex cursor-pointer items-center gap-1.5 pb-1.5 text-[15px] transition-colors ${
+                  active ? "font-semibold text-slate-100" : "text-slate-400 hover:text-slate-200"
                 }`}
               >
                 {active && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
                 )}
                 <span>{tab.label}</span>
                 {active && (
-                  <span className="absolute left-3.5 right-0 bottom-0 h-0.5 rounded-full bg-[#38bdf8]" />
+                  <span className="absolute right-0 bottom-0 left-3.5 h-0.5 rounded-full bg-[#38bdf8]" />
                 )}
               </button>
             );
@@ -88,15 +86,15 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
 
         {searchOpen && (
-          <div className="flex items-center gap-2 bg-[#1c192b] rounded-full px-3.5 py-1.5 w-60">
-            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <div className="flex w-60 items-center gap-2 rounded-full bg-[#1c192b] px-3.5 py-1.5">
+            <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
             <input
               ref={inputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search..."
-              className="bg-transparent text-sm text-slate-100 placeholder:text-slate-500 outline-none flex-1 min-w-0"
+              className="min-w-0 flex-1 bg-transparent text-sm text-slate-100 outline-none placeholder:text-slate-500"
             />
             <IconButton
               aria-label="Close search"
@@ -106,42 +104,38 @@ export const MainView: React.FC<MainViewProps> = ({
                 onToggleSearch(false);
               }}
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-3.5 w-3.5" />
             </IconButton>
           </div>
         )}
 
         <div className="flex items-center gap-3">
           {HEADER_ACTIONS.map((action) => (
-            <IconButton
-              key={action.id}
-              aria-label={action.label}
-              className="p-1"
-            >
+            <IconButton key={action.id} aria-label={action.label} className="p-1">
               {action.icon}
             </IconButton>
           ))}
         </div>
       </header>
 
-      <section className="relative h-60 sm:h-64 w-full shrink-0 rounded-2xl overflow-hidden bg-[#1e1035]">
+      <section className="relative h-60 w-full shrink-0 overflow-hidden rounded-2xl bg-[#1e1035] sm:h-64">
         <img
           src={heroTrack.coverUrl}
           alt={heroTrack.album}
-          className="w-full h-full object-cover object-center mix-blend-luminosity opacity-75"
+          className="h-full w-full object-cover object-center opacity-75 mix-blend-luminosity"
         />
         <div className="absolute inset-0 bg-linear-to-tr from-[#140b24]/95 via-[#701a75]/55 to-[#0e7490]/45" />
 
         <div className="absolute top-5 left-7">
-          <span className="block text-3xl sm:text-4xl font-black tracking-wider text-slate-100 uppercase italic drop-shadow-[0_2px_14px_rgba(232,121,249,0.25)]">
+          <span className="block text-3xl font-black tracking-wider text-slate-100 uppercase italic drop-shadow-[0_2px_14px_rgba(232,121,249,0.25)] sm:text-4xl">
             {heroTrack.album}
           </span>
         </div>
 
         <div className="absolute inset-x-7 bottom-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm text-[#38bdf8] font-medium">Our Now</p>
-            <h1 className="text-[22px] sm:text-[26px] font-bold text-slate-100 leading-snug mt-0.5">
+            <p className="text-sm font-medium text-[#38bdf8]">Our Now</p>
+            <h1 className="mt-0.5 text-[22px] leading-snug font-bold text-slate-100 sm:text-[26px]">
               {heroTrack.artist} - {heroTrack.title}
             </h1>
           </div>
@@ -153,10 +147,8 @@ export const MainView: React.FC<MainViewProps> = ({
       </section>
 
       <section className="space-y-3.5">
-        <h2 className="text-[17px] font-bold text-slate-100">
-          Hottest releases this week
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
+        <h2 className="text-[17px] font-bold text-slate-100">Hottest releases this week</h2>
+        <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
           {hottestTracks.map((track) => (
             <TrackCard
               key={track.id}
@@ -172,7 +164,7 @@ export const MainView: React.FC<MainViewProps> = ({
 
       <section className="space-y-3.5 pb-4">
         <h2 className="text-[17px] font-bold text-slate-100">Most Popular</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
+        <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
           {popularTracks.map((track) => (
             <TrackCard
               key={track.id}
