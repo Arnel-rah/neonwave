@@ -20,15 +20,15 @@ On Linux, Tauri requires WebKitGTK and librsvg development packages. See the
 
 ## API service
 
-The Axum API is a separate Rust service in `api/`; the existing `src-tauri/`
+The Axum API is a separate Rust service in `backend/`; the existing `src-tauri/`
 backend remains responsible for native desktop commands.
 
-Copy `api/.env.example` to `api/.env`, then start PostgreSQL and the API:
+Copy `backend/.env.example` to `backend/.env`, then start PostgreSQL and the API:
 
 ```sh
-cp api/.env.example api/.env
-docker compose -f api/docker-compose.yml up -d
-cargo run --manifest-path api/Cargo.toml
+cp backend/.env.example backend/.env
+docker compose -f backend/docker-compose.yml up -d
+cargo run --manifest-path backend/Cargo.toml
 ```
 
 The API listens on `127.0.0.1:8080`. `GET /healthz` checks the database
