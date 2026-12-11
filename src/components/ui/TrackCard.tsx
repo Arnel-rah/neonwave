@@ -20,29 +20,23 @@ export const TrackCard: FC<TrackCardProps> = ({
     <button
       type="button"
       onClick={() => onSelect(track)}
-      className="w-full min-w-0 text-left cursor-pointer focus:outline-none"
+      className="w-full min-w-0 cursor-pointer text-left focus:outline-none"
     >
       <div
-        className={`aspect-square w-full rounded-2xl overflow-hidden bg-[#1c192b] ${
-          isActive
-            ? "ring-2 ring-[#38bdf8] shadow-[0_0_20px_rgba(56,189,248,0.22)]"
-            : ""
+        className={`aspect-square w-full overflow-hidden rounded-2xl bg-[#1c192b] ${
+          isActive ? "shadow-[0_0_20px_rgba(56,189,248,0.22)] ring-2 ring-[#38bdf8]" : ""
         }`}
       >
-        <img
-          src={track.coverUrl}
-          alt={track.title}
-          className="w-full h-full object-cover"
-        />
+        <img src={track.coverUrl} alt={track.title} className="h-full w-full object-cover" />
       </div>
       <p
-        className={`mt-2.5 text-[15px] font-semibold truncate ${
+        className={`mt-2.5 truncate text-[15px] font-semibold ${
           isActive ? "text-[#38bdf8]" : "text-slate-100"
         }`}
       >
         {titleText}
       </p>
-      <p className="text-xs text-slate-400 truncate mt-0.5">{subtitleText}</p>
+      <p className="mt-0.5 truncate text-xs text-slate-400">{subtitleText}</p>
     </button>
   );
 };
