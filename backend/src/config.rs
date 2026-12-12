@@ -1,4 +1,4 @@
-use std::{env, path::Path};
+use std::{env, net::IpAddr, path::Path};
 
 use thiserror::Error;
 
@@ -6,6 +6,7 @@ use thiserror::Error;
 pub struct Config {
     pub database_url: String,
     pub allowed_origin: String,
+    pub host: IpAddr,
     pub port: u16,
     pub github_client_id: String,
     pub github_client_secret: String,
@@ -21,6 +22,8 @@ pub enum ConfigError {
     Missing(&'static str),
     #[error("PORT must be a valid port number: {0}")]
     InvalidPort(#[from] std::num::ParseIntError),
+    #[error("HOST must be a valid IP address: {0}")]
+    InvalidHost(#[from] std::net::AddrParseError),
 }
 
 fn required(name: &'static str) -> Result<String, ConfigError> {
@@ -34,6 +37,9 @@ impl Config {
             dotenvy::from_path(env_path)?;
         }
 
+        let host: IpAddr = env::var("HOST")
+            .unwrap_or_else(|_| "127.0.0.1".to_owned())
+            .parse()?;
         let port: u16 = env::var("PORT")
             .unwrap_or_else(|_| "8080".to_owned())
             .parse()?;
@@ -41,6 +47,7 @@ impl Config {
         Ok(Self {
             database_url: required("DATABASE_URL")?,
             allowed_origin: required("ALLOWED_ORIGIN")?,
+            host,
             port,
             github_client_id: required("GITHUB_CLIENT_ID")?,
             github_client_secret: required("GITHUB_CLIENT_SECRET")?,
