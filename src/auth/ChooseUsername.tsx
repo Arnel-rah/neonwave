@@ -14,7 +14,6 @@ export function ChooseUsername() {
 
   const valid = USERNAME_RE.test(username);
 
-  // Compte déjà connecté (ou inscription réussie) : retour au lecteur.
   useEffect(() => {
     if (status === "authenticated") window.location.replace("/");
   }, [status]);
@@ -32,70 +31,107 @@ export function ChooseUsername() {
       } else if (caught instanceof ApiError) {
         setError(caught.message);
       } else {
-        setError("Impossible de joindre le serveur. Réessaie dans un instant.");
+        setError("Unable to reach the server. Please try again shortly.");
       }
       setSubmitting(false);
     }
   }
 
   return (
-    <main className="flex h-screen w-screen items-center justify-center bg-[#12101c] p-6 text-slate-100">
+    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#12101c] p-6 font-sans text-slate-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute h-80 w-80 rounded-full blur-3xl opacity-25"
+        style={{
+          background:
+            "radial-gradient(circle at 25% 25%, rgba(56,189,248,0.45), transparent 60%), radial-gradient(circle at 80% 80%, rgba(232,121,249,0.4), transparent 60%)",
+        }}
+      />
+
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-5 rounded-2xl border border-white/10 bg-white/5 p-6"
+        className="relative w-full max-w-sm space-y-5 rounded-2xl bg-[#1c192b]/90 p-6 shadow-[0_24px_48px_-16px_rgba(7,6,14,0.9),inset_0_1px_rgba(255,255,255,0.06)]"
       >
-        <header className="space-y-1">
-          <h1 className="text-xl font-semibold">Choisis ton pseudo</h1>
-          <p className="text-sm text-slate-400">
-            Il apparaîtra sur ton profil public. 3 à 30 caractères : minuscules, chiffres, « _ » et
-            « - ».
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 rounded-tl-xs border-t-2 border-l-2 border-[#38bdf8]/70"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2.5 bottom-2.5 h-3 w-3 rounded-br-xs border-r-2 border-b-2 border-[#e879f9]/70"
+        />
+
+        <header className="space-y-1.5">
+          <p className="font-mono text-[10px] tracking-[0.2em] text-[#38bdf8]/85 uppercase">
+            // AUTH // HANDLE
+          </p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-100">Choose your username</h1>
+          <p className="text-xs leading-relaxed text-slate-400">
+            It will appear on your public profile. 3 to 30 characters: lowercase letters, numbers,
+            "_" and "-".
           </p>
         </header>
 
         <div className="space-y-2">
-          <label htmlFor="username" className="text-sm font-medium">
-            Pseudo
-          </label>
-          <input
-            id="username"
-            name="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value.toLowerCase())}
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={30}
-            aria-invalid={username.length > 0 && !valid}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm outline-none focus:border-white/40"
-          />
+          <div className="flex items-center justify-between">
+            <label htmlFor="username" className="text-xs font-medium text-slate-300">
+              Username
+            </label>
+            <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+              {username.length}/30
+            </span>
+          </div>
+
+          <div className="flex items-center rounded-xl bg-[#12101c]/85 px-3 py-2 shadow-[inset_0_1px_rgba(255,255,255,0.04)] transition focus-within:ring-2 focus-within:ring-[#38bdf8]/70">
+            <span className="mr-1.5 font-mono text-sm text-[#e879f9]/85 select-none">@</span>
+            <input
+              id="username"
+              name="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value.toLowerCase())}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={30}
+              placeholder="your_username"
+              aria-invalid={username.length > 0 && !valid}
+              className="w-full bg-transparent font-mono text-sm text-slate-100 placeholder:text-slate-600 outline-none"
+            />
+          </div>
+
           {username.length > 0 && !valid && (
-            <p className="text-xs text-amber-300">Format invalide.</p>
+            <p className="font-mono text-xs text-amber-300/90">
+              Invalid format ([a-z0-9_-], 3-30 chars).
+            </p>
           )}
         </div>
 
         {error && (
-          <p role="alert" className="text-sm text-red-400">
+          <p
+            role="alert"
+            className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+          >
             {error}
           </p>
         )}
 
         {expired ? (
           <div role="alert" className="space-y-3 text-sm">
-            <p className="text-amber-300">Ta session d'inscription a expiré.</p>
+            <p className="text-xs text-amber-300/90">Your signup session has expired.</p>
             <a
               href={loginUrl}
-              className="block w-full rounded-lg bg-white/10 px-3 py-2 text-center font-medium transition hover:bg-white/20"
+              className="block w-full rounded-xl bg-[#26223b] px-3.5 py-2.5 text-center text-xs font-semibold text-[#38bdf8] shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition hover:bg-[#2f2a48]"
             >
-              Se reconnecter avec GitHub
+              Sign in again with GitHub
             </a>
           </div>
         ) : (
           <button
             type="submit"
             disabled={!valid || submitting}
-            className="w-full rounded-lg bg-white/90 px-3 py-2 text-sm font-medium text-black transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full cursor-pointer rounded-xl border border-[#f5d0fe]/60 bg-linear-to-br from-[#e879f9] via-[#d946ef] to-[#a21caf] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_7px_22px_rgba(217,70,239,0.28),inset_0_1px_rgba(255,255,255,0.32)] transition duration-150 hover:-translate-y-px hover:brightness-[1.04] hover:shadow-[0_9px_26px_rgba(217,70,239,0.36)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
           >
-            {submitting ? "Création du compte…" : "Créer mon compte"}
+            {submitting ? "Creating account…" : "Create my account"}
           </button>
         )}
       </form>
