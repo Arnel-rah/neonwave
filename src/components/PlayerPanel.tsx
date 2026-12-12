@@ -115,7 +115,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         aria-valuemax={safeDuration}
         aria-valuenow={safeCurrentTime}
         aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
-        className="flex h-8 cursor-pointer items-center gap-[3px] rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 [@media(max-height:600px)]:h-5"
+        className="flex h-8 cursor-pointer items-center gap-0.75 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 [@media(max-height:600px)]:h-5"
       >
         {WAVE_BARS.map((height, idx) => {
           const barRatio = idx / WAVE_BARS.length;
@@ -285,11 +285,11 @@ const TransportControls: FC<TransportControlsProps> = ({
 };
 
 const EqualizerIcon: FC = () => (
-  <span aria-hidden="true" className="flex h-3.5 shrink-0 items-end gap-[2px]">
+  <span aria-hidden="true" className="flex h-3.5 shrink-0 items-end gap-0.5">
     {[0, 1, 2].map((i) => (
       <motion.span
         key={i}
-        className="w-[3px] rounded-full bg-[#38bdf8]"
+        className="w-0.75 rounded-full bg-[#38bdf8]"
         style={{ height: "100%", originY: 1 }}
         animate={{ scaleY: [0.3, 1, 0.5, 0.9, 0.3] }}
         transition={{
