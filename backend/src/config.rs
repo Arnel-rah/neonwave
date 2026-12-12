@@ -7,6 +7,10 @@ pub struct Config {
     pub database_url: String,
     pub allowed_origin: String,
     pub port: u16,
+    pub github_client_id: String,
+    pub github_client_secret: String,
+    pub api_base_url: String,
+    pub cookie_secure: bool,
 }
 
 #[derive(Debug, Error)]
@@ -19,6 +23,10 @@ pub enum ConfigError {
     InvalidPort(#[from] std::num::ParseIntError),
 }
 
+fn required(name: &'static str) -> Result<String, ConfigError> {
+    env::var(name).map_err(|_| ConfigError::Missing(name))
+}
+
 impl Config {
     pub fn from_env() -> Result<Self, ConfigError> {
         let env_path = Path::new(env!("CARGO_MANIFEST_DIR")).join(".env");
@@ -26,18 +34,19 @@ impl Config {
             dotenvy::from_path(env_path)?;
         }
 
-        let database_url =
-            env::var("DATABASE_URL").map_err(|_| ConfigError::Missing("DATABASE_URL"))?;
-        let allowed_origin =
-            env::var("ALLOWED_ORIGIN").map_err(|_| ConfigError::Missing("ALLOWED_ORIGIN"))?;
-        let port = env::var("PORT")
+        let port: u16 = env::var("PORT")
             .unwrap_or_else(|_| "8080".to_owned())
             .parse()?;
 
         Ok(Self {
-            database_url,
-            allowed_origin,
+            database_url: required("DATABASE_URL")?,
+            allowed_origin: required("ALLOWED_ORIGIN")?,
             port,
+            github_client_id: required("GITHUB_CLIENT_ID")?,
+            github_client_secret: required("GITHUB_CLIENT_SECRET")?,
+            api_base_url: env::var("API_BASE_URL")
+                .unwrap_or_else(|_| format!("http://localhost:{port}")),
+            cookie_secure: env::var("COOKIE_SECURE").is_ok_and(|v| v == "true"),
         })
     }
 }
