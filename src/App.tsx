@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
+import { useAuth } from "./auth/AuthContext";
+import { loginUrl } from "./lib/api";
 import { FeedTab, NavSection, Track } from "./types/music";
 
 const HERO_TRACK: Track = {
@@ -118,6 +120,8 @@ const POPULAR_TRACKS: Track[] = [
 const ALL_TRACKS: Track[] = [HERO_TRACK, ...HOTTEST_TRACKS, ...POPULAR_TRACKS];
 
 export default function App() {
+  const { user, status: authStatus, logout } = useAuth();
+
   const [activeSection, setActiveSection] = useState<NavSection>("HOME");
   const [activeTab, setActiveTab] = useState<FeedTab>("TRENDS");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -222,6 +226,9 @@ export default function App() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
         onFocusSearch={() => setSearchOpen(true)}
+        user={user}
+        authStatus={authStatus}
+        onLogin={() => window.location.assign(loginUrl)}
       />
 
       <MainView
@@ -244,6 +251,8 @@ export default function App() {
             handleSelectTrack(HERO_TRACK);
           }
         }}
+        isAuthenticated={user !== null}
+        onLogout={() => void logout()}
       />
 
       <PlayerPanel
