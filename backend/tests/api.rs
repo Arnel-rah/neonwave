@@ -12,6 +12,7 @@ fn test_app(pool: PgPool) -> Router {
     let config = Config {
         database_url: String::new(),
         allowed_origin: "http://localhost:1420".to_owned(),
+        host: "127.0.0.1".parse().unwrap(),
         port: 0,
         github_client_id: "test".to_owned(),
         github_client_secret: "test".to_owned(),
@@ -287,4 +288,14 @@ async fn preflight_allows_only_the_configured_origin(pool: PgPool) {
     if let Some(value) = denied.headers().get("access-control-allow-origin") {
         assert_eq!(*value, "http://localhost:1420");
     }
+}
+
+#[sqlx::test]
+async fn livez_answers_without_touching_the_database(pool: PgPool) {
+    let response = test_app(pool)
+        .oneshot(request("GET", "/livez", None, None))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
 }

@@ -19,20 +19,20 @@ jobs:
         working-directory: backend
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
-          POSTGRES_USER: auralis
-          POSTGRES_PASSWORD: auralis
-          POSTGRES_DB: auralis_test
+          POSTGRES_USER: auralus
+          POSTGRES_PASSWORD: auralus
+          POSTGRES_DB: auralus_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U auralis"
+          --health-cmd "pg_isready -U auralus"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://auralis:auralis@localhost:5432/auralis_test
+      DATABASE_URL: postgres://auralus:auralus@localhost:5432/auralus_test
       ALLOWED_ORIGIN: http://localhost:5173
       CARGO_TERM_COLOR: always
     steps:
@@ -46,3 +46,20 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (no push)
+        run: docker build -t auralus-api backend
+
+  deploy:
+    needs: [backend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
