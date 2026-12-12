@@ -11,6 +11,8 @@ import {
   Disc,
   User,
 } from "lucide-react";
+import type { AuthStatus } from "../auth/AuthContext";
+import type { User as AuthUser } from "../types/auth";
 import type { NavSection } from "../types/music";
 import { Button } from "./ui/Button";
 
@@ -18,9 +20,9 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
   onFocusSearch: () => void;
-  userName?: string;
-  userLocation?: string;
-  avatarUrl?: string;
+  user: AuthUser | null;
+  authStatus: AuthStatus;
+  onLogin: () => void;
 }
 
 interface NavItemConfig {
@@ -88,13 +90,71 @@ const NavGroup: FC<NavGroupProps> = ({
   );
 };
 
+interface ProfileBlockProps {
+  user: AuthUser | null;
+  authStatus: AuthStatus;
+  onLogin: () => void;
+}
+
+const AvatarPlaceholder: FC = () => (
+  <div className="flex h-18 w-18 items-center justify-center rounded-full bg-[#1c192b] text-slate-500">
+    <User className="h-8 w-8" aria-hidden="true" />
+  </div>
+);
+
+const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
+  if (authStatus === "loading") {
+    return (
+      <div aria-hidden="true" className="flex flex-col items-center gap-2 pt-1">
+        <div className="h-18 w-18 animate-pulse rounded-full bg-[#1c192b]" />
+        <div className="h-4 w-24 animate-pulse rounded bg-[#1c192b]" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center gap-3 pt-1 text-center">
+        <AvatarPlaceholder />
+        <div>
+          <p className="text-base leading-snug font-semibold text-slate-100">Guest</p>
+          <p className="mt-1 text-xs leading-tight text-slate-400">Sign in to track your plays</p>
+        </div>
+        <Button variant="primary" size="sm" onClick={onLogin}>
+          Sign in with GitHub
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-2 pt-1 text-center">
+      {user.avatar_url ? (
+        <img
+          src={user.avatar_url}
+          alt={user.display_name ?? user.username}
+          className="h-18 w-18 rounded-full object-cover contrast-115 grayscale"
+        />
+      ) : (
+        <AvatarPlaceholder />
+      )}
+      <div className="max-w-full">
+        <p className="truncate text-base leading-snug font-semibold text-slate-100">
+          {user.display_name ?? user.username}
+        </p>
+        <p className="mt-1 truncate text-xs leading-tight text-slate-400">@{user.username}</p>
+      </div>
+    </div>
+  );
+};
+
 export const Sidebar: FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
   onFocusSearch,
-  userName = "Taz Noten",
-  userLocation = "Toronto, ON",
-  avatarUrl = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=80",
+  user,
+  authStatus,
+  onLogin,
 }) => {
   return (
     <aside className="flex w-52 shrink-0 flex-col items-center gap-6 bg-transparent px-6 py-6 select-none">
@@ -110,17 +170,7 @@ export const Sidebar: FC<SidebarProps> = ({
         </Button>
       </div>
 
-      <div className="flex flex-col items-center gap-2 pt-1 text-center">
-        <img
-          src={avatarUrl}
-          alt={userName}
-          className="h-18 w-18 rounded-full object-cover contrast-115 grayscale"
-        />
-        <div>
-          <p className="text-base leading-snug font-semibold text-slate-100">{userName}</p>
-          <p className="mt-1 text-xs leading-tight text-slate-400">{userLocation}</p>
-        </div>
-      </div>
+      <ProfileBlock user={user} authStatus={authStatus} onLogin={onLogin} />
 
       <NavGroup
         ariaLabel="Main navigation"
