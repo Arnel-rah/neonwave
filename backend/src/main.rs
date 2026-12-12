@@ -1,35 +1,9 @@
-mod auth;
-mod config;
-mod domain;
-mod error;
-mod routes;
-mod state;
-
 use std::net::SocketAddr;
 
-use axum::{
-    Router,
-    http::{HeaderValue, Method, header},
-};
-use config::Config;
+use auralus_api::{build_app, config::Config, state::AppState};
+use axum::http::HeaderValue;
 use sqlx::postgres::PgPoolOptions;
-use state::AppState;
-use tower_http::{cors::CorsLayer, limit::RequestBodyLimitLayer, trace::TraceLayer};
 use tracing_subscriber::EnvFilter;
-
-fn build_app(state: AppState, allowed_origin: HeaderValue) -> Router {
-    Router::new()
-        .merge(routes::router(state))
-        .layer(
-            CorsLayer::new()
-                .allow_origin(allowed_origin)
-                .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE])
-                .allow_headers([header::CONTENT_TYPE])
-                .allow_credentials(true),
-        )
-        .layer(RequestBodyLimitLayer::new(16 * 1024))
-        .layer(TraceLayer::new_for_http())
-}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
