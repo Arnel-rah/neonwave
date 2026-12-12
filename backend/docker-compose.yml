@@ -2,15 +2,15 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_USER: neonwave
-      POSTGRES_PASSWORD: neonwave_dev
-      POSTGRES_DB: neonwave
+      POSTGRES_USER: auralus
+      POSTGRES_PASSWORD: auralus_dev
+      POSTGRES_DB: auralus
     ports:
       - "5433:5432"
     volumes:
       - auralus_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U neonwave -d neonwave"]
+      test: ["CMD-SHELL", "pg_isready -U auralus -d auralus"]
       interval: 5s
       timeout: 5s
       retries: 5

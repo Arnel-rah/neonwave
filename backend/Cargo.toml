@@ -2,6 +2,11 @@
 name = "neonwave-api"
 version = "0.1.0"
 edition = "2024"
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
 
 [dependencies]
 axum = { version = "0.8", features = ["json", "macros"] }
