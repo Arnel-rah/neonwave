@@ -1,9 +1,32 @@
-use std::net::SocketAddr;
+use std::{net::SocketAddr, time::Duration};
 
 use auralus_api::{build_app, config::Config, state::AppState};
 use axum::http::HeaderValue;
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::EnvFilter;
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        tokio::signal::ctrl_c()
+            .await
+            .expect("failed to install Ctrl+C handler");
+    };
+
+    #[cfg(unix)]
+    let terminate = async {
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .expect("failed to install SIGTERM handler")
+            .recv()
+            .await;
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        _ = ctrl_c => {},
+        _ = terminate => {},
+    }
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -18,21 +41,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .init();
 
     let pool = PgPoolOptions::new()
-        .max_connections(10)
+        .max_connections(5)
+        .acquire_timeout(Duration::from_secs(30))
         .connect(&config.database_url)
         .await?;
 
     sqlx::migrate!("./migrations").run(&pool).await?;
 
     let allowed_origin = config.allowed_origin.parse::<HeaderValue>()?;
-    let port = config.port;
+    let address = SocketAddr::new(config.host, config.port);
     let state = AppState::new(pool, config)?;
     let app = build_app(state, allowed_origin);
 
-    let address = SocketAddr::from(([127, 0, 0, 1], port));
     let listener = tokio::net::TcpListener::bind(address).await?;
     tracing::info!(%address, "Auralus API listening");
-    axum::serve(listener, app).await?;
+    axum::serve(listener, app)
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
 
     Ok(())
 }
