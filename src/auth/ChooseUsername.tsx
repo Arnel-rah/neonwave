@@ -41,7 +41,7 @@ export function ChooseUsername() {
     <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#12101c] p-6 font-sans text-slate-100">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-80 w-80 rounded-full blur-3xl opacity-25"
+        className="pointer-events-none absolute h-80 w-80 rounded-full opacity-25 blur-3xl"
         style={{
           background:
             "radial-gradient(circle at 25% 25%, rgba(56,189,248,0.45), transparent 60%), radial-gradient(circle at 80% 80%, rgba(232,121,249,0.4), transparent 60%)",
@@ -95,7 +95,7 @@ export function ChooseUsername() {
               maxLength={30}
               placeholder="your_username"
               aria-invalid={username.length > 0 && !valid}
-              className="w-full bg-transparent font-mono text-sm text-slate-100 placeholder:text-slate-600 outline-none"
+              className="w-full bg-transparent font-mono text-sm text-slate-100 outline-none placeholder:text-slate-600"
             />
           </div>
 
@@ -129,7 +129,7 @@ export function ChooseUsername() {
           <button
             type="submit"
             disabled={!valid || submitting}
-            className="w-full cursor-pointer rounded-xl border border-[#f5d0fe]/60 bg-linear-to-br from-[#e879f9] via-[#d946ef] to-[#a21caf] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_7px_22px_rgba(217,70,239,0.28),inset_0_1px_rgba(255,255,255,0.32)] transition duration-150 hover:-translate-y-px hover:brightness-[1.04] hover:shadow-[0_9px_26px_rgba(217,70,239,0.36)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+            className="w-full cursor-pointer rounded-xl border border-[#f5d0fe]/60 bg-linear-to-br from-[#e879f9] via-[#d946ef] to-[#a21caf] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_7px_22px_rgba(217,70,239,0.28),inset_0_1px_rgba(255,255,255,0.32)] transition duration-150 hover:-translate-y-px hover:shadow-[0_9px_26px_rgba(217,70,239,0.36)] hover:brightness-[1.04] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
           >
             {submitting ? "Creating account…" : "Create my account"}
           </button>
