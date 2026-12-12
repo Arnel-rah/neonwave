@@ -19,6 +19,8 @@ interface MainViewProps {
   isPlaying: boolean;
   onSelectTrack: (track: Track) => void;
   onPlayHero: () => void;
+  isAuthenticated: boolean;
+  onLogout: () => void;
 }
 
 const TABS: { id: FeedTab; label: string }[] = [
@@ -30,7 +32,6 @@ const TABS: { id: FeedTab; label: string }[] = [
 const HEADER_ACTIONS = [
   { id: "notifications", label: "Notifications", icon: <Bell className="h-4 w-4" /> },
   { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
-  { id: "logout", label: "Logout", icon: <LogOut className="h-4 w-4" /> },
 ];
 
 export const MainView: React.FC<MainViewProps> = ({
@@ -47,6 +48,8 @@ export const MainView: React.FC<MainViewProps> = ({
   isPlaying,
   onSelectTrack,
   onPlayHero,
+  isAuthenticated,
+  onLogout,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -115,6 +118,11 @@ export const MainView: React.FC<MainViewProps> = ({
               {action.icon}
             </IconButton>
           ))}
+          {isAuthenticated && (
+            <IconButton aria-label="Logout" className="p-1" onClick={onLogout}>
+              <LogOut className="h-4 w-4" />
+            </IconButton>
+          )}
         </div>
       </header>
 
