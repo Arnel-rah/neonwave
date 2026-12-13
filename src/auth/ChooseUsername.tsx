@@ -41,30 +41,40 @@ export function ChooseUsername() {
     <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#12101c] p-6 font-sans text-slate-100">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-80 w-80 rounded-full opacity-25 blur-3xl"
+        className="pointer-events-none absolute h-96 w-96 rounded-full opacity-25 blur-3xl"
         style={{
           background:
-            "radial-gradient(circle at 25% 25%, rgba(56,189,248,0.45), transparent 60%), radial-gradient(circle at 80% 80%, rgba(232,121,249,0.4), transparent 60%)",
+            "radial-gradient(circle at 25% 25%, rgba(56,189,248,0.48), transparent 60%), radial-gradient(circle at 80% 80%, rgba(232,121,249,0.42), transparent 60%)",
         }}
       />
 
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-sm space-y-5 rounded-2xl bg-[#1c192b]/90 p-6 shadow-[0_24px_48px_-16px_rgba(7,6,14,0.9),inset_0_1px_rgba(255,255,255,0.06)]"
+        className="relative w-full max-w-sm space-y-5 overflow-hidden rounded-2xl bg-[#1c192b]/95 p-6 shadow-[0_24px_48px_-16px_rgba(7,6,14,0.92),inset_0_1px_rgba(255,255,255,0.06)]"
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-[#38bdf8]/60 via-[#e879f9]/60 to-transparent"
+        />
+
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 rounded-tl-xs border-t-2 border-l-2 border-[#38bdf8]/70"
+          className="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 rounded-tl-xs border-t-2 border-l-2 border-[#38bdf8]/75"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 bottom-2.5 h-3 w-3 rounded-br-xs border-r-2 border-b-2 border-[#e879f9]/70"
+          className="pointer-events-none absolute right-2.5 bottom-2.5 h-3 w-3 rounded-br-xs border-r-2 border-b-2 border-[#e879f9]/75"
         />
 
         <header className="space-y-1.5">
-          <p className="font-mono text-[10px] tracking-[0.2em] text-[#38bdf8]/85 uppercase">
-            // AUTH // HANDLE
-          </p>
+          <div className="flex items-center justify-between">
+            <p className="font-mono text-[10px] tracking-[0.2em] text-[#38bdf8]/90 uppercase">
+              // AUTH // HANDLE
+            </p>
+            <span className="font-mono text-[10px] tracking-widest text-[#e879f9]/80 uppercase">
+              AURALIS
+            </span>
+          </div>
           <h1 className="text-xl font-bold tracking-tight text-slate-100">Choose your username</h1>
           <p className="text-xs leading-relaxed text-slate-400">
             It will appear on your public profile. 3 to 30 characters: lowercase letters, numbers,
@@ -77,13 +87,21 @@ export function ChooseUsername() {
             <label htmlFor="username" className="text-xs font-medium text-slate-300">
               Username
             </label>
-            <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+            <span
+              className={`font-mono text-[11px] tabular-nums transition-colors ${
+                valid ? "text-[#38bdf8]" : "text-slate-500"
+              }`}
+            >
               {username.length}/30
             </span>
           </div>
 
-          <div className="flex items-center rounded-xl bg-[#12101c]/85 px-3 py-2 shadow-[inset_0_1px_rgba(255,255,255,0.04)] transition focus-within:ring-2 focus-within:ring-[#38bdf8]/70">
-            <span className="mr-1.5 font-mono text-sm text-[#e879f9]/85 select-none">@</span>
+          <div
+            className={`flex items-center rounded-xl bg-[#12101c]/90 px-3 py-2.5 shadow-[inset_0_1px_rgba(255,255,255,0.04)] transition focus-within:ring-2 focus-within:ring-[#38bdf8]/75 ${
+              valid ? "shadow-[inset_2px_0_0_#38bdf8]" : ""
+            }`}
+          >
+            <span className="mr-1.5 font-mono text-sm text-[#e879f9]/90 select-none">@</span>
             <input
               id="username"
               name="username"
@@ -98,6 +116,13 @@ export function ChooseUsername() {
               className="w-full bg-transparent font-mono text-sm text-slate-100 outline-none placeholder:text-slate-600"
             />
           </div>
+
+          <p className="truncate font-mono text-[11px] text-slate-500">
+            profile:{" "}
+            <span className={valid ? "text-[#38bdf8]/90" : "text-slate-400"}>
+              /u/{username || "your_username"}
+            </span>
+          </p>
 
           {username.length > 0 && !valid && (
             <p className="font-mono text-xs text-amber-300/90">
