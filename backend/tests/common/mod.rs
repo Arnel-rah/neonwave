@@ -1,0 +1,62 @@
+#![allow(dead_code)]
+
+use auralus_api::{auth, build_app, config::Config, state::AppState};
+use axum::{
+    Router,
+    body::{Body, to_bytes},
+    http::{HeaderValue, Request, Response},
+};
+use sqlx::PgPool;
+
+pub fn test_app(pool: PgPool) -> Router {
+    let config = Config {
+        database_url: String::new(),
+        allowed_origin: "http://localhost:1420".to_owned(),
+        host: "127.0.0.1".parse().unwrap(),
+        port: 0,
+        github_client_id: "test".to_owned(),
+        github_client_secret: "test".to_owned(),
+        api_base_url: "http://localhost:8080".to_owned(),
+        cookie_secure: false,
+    };
+    let state = AppState::new(pool, config).unwrap();
+    build_app(state, HeaderValue::from_static("http://localhost:1420"))
+}
+
+pub fn request(
+    method: &str,
+    uri: &str,
+    cookie: Option<String>,
+    json: Option<&str>,
+) -> Request<Body> {
+    let mut builder = Request::builder().method(method).uri(uri);
+    if let Some(cookie) = cookie {
+        builder = builder.header("cookie", cookie);
+    }
+    match json {
+        Some(body) => builder
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_owned()))
+            .unwrap(),
+        None => builder.body(Body::empty()).unwrap(),
+    }
+}
+
+pub async fn body_json(response: Response<Body>) -> serde_json::Value {
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    serde_json::from_slice(&bytes).unwrap()
+}
+
+pub async fn seed_user(pool: &PgPool, github_id: i64, username: &str) -> i64 {
+    sqlx::query_scalar("INSERT INTO users (github_id, username) VALUES ($1, $2) RETURNING id")
+        .bind(github_id)
+        .bind(username)
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+pub async fn session_cookie(pool: &PgPool, user_id: i64) -> String {
+    let session = auth::create_session(pool, user_id).await.unwrap();
+    format!("{}={session}", auth::SESSION_COOKIE)
+}
