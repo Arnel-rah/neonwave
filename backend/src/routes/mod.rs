@@ -1,10 +1,12 @@
 mod auth;
 mod health;
 mod me;
+mod now_playing;
+mod scrobbles;
 
 use axum::{
     Router,
-    routing::{get, post},
+    routing::{get, post, put},
 };
 
 use crate::state::AppState;
@@ -15,7 +17,12 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/github/callback", get(auth::callback))
         .route("/auth/signup", post(auth::signup))
         .route("/auth/logout", post(auth::logout))
-        .route("/me", get(me::get_me).delete(me::delete_me));
+        .route("/me", get(me::get_me).delete(me::delete_me))
+        .route("/scrobbles", post(scrobbles::create))
+        .route(
+            "/now-playing",
+            put(now_playing::set).delete(now_playing::clear),
+        );
 
     Router::new()
         .route("/healthz", get(health::health))
