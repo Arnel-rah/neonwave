@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths: ["backend/**", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
 
 concurrency:
   group: backend-${{ github.ref }}
@@ -33,7 +35,6 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://auralus:auralus@localhost:5432/auralus_test
-      ALLOWED_ORIGIN: http://localhost:5173
       CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v4
@@ -60,6 +61,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Render deploy
-        run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL is not set, deploy skipped"
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
