@@ -1,5 +1,4 @@
-const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
-
+const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 export const loginUrl = `${API_URL}/api/v1/auth/github/login`;
 
 export class ApiError extends Error {
