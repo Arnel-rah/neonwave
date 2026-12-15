@@ -72,16 +72,13 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative flex cursor-pointer items-center gap-1.5 pb-1.5 text-[15px] transition-colors ${
+                className={`relative cursor-pointer pb-1.5 text-[15px] transition-colors ${
                   active ? "font-semibold text-slate-100" : "text-slate-400 hover:text-slate-200"
                 }`}
               >
-                {active && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
-                )}
                 <span>{tab.label}</span>
                 {active && (
-                  <span className="absolute right-0 bottom-0 left-3.5 h-0.5 rounded-full bg-[#38bdf8]" />
+                  <span className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#38bdf8]" />
                 )}
               </button>
             );

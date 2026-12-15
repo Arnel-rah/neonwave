@@ -47,7 +47,6 @@ where
     Ok(id)
 }
 
-/// Utilisateur authentifié par le cookie de session.
 pub struct AuthUser {
     pub id: i64,
 }
