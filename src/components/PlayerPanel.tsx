@@ -322,12 +322,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
       className="min-h-0 space-y-3 [@media(max-height:600px)]:space-y-2"
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h3 className="text-[15px] font-semibold text-slate-100">Next Songs</h3>
-          <span className="font-mono text-[11px] tracking-[0.18em] text-[#e879f9]/85 uppercase">
-            // QUEUE
-          </span>
-        </div>
+        <h3 className="text-[15px] font-semibold text-slate-100">Next Songs</h3>
         <span className="font-mono text-xs font-medium text-slate-500 tabular-nums">
           0{tracks.length}
         </span>
@@ -431,12 +426,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[15px] font-semibold text-slate-100">Now Playing</h2>
-              <span className="font-mono text-[11px] tracking-[0.2em] text-[#38bdf8]/80 uppercase">
-                // DECK
-              </span>
-            </div>
+            <h2 className="text-[15px] font-semibold text-slate-100">Now Playing</h2>
             <motion.span
               aria-hidden="true"
               animate={
