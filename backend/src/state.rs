@@ -25,7 +25,6 @@ impl AppState {
     }
 }
 
-// Permet à `health.rs` de continuer à extraire `State<PgPool>` sans modification.
 impl FromRef<AppState> for PgPool {
     fn from_ref(state: &AppState) -> PgPool {
         state.pool.clone()
