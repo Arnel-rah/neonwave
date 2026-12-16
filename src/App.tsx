@@ -5,6 +5,7 @@ import { PlayerPanel } from "./components/PlayerPanel";
 import { useAuth } from "./auth/AuthContext";
 import { loginUrl } from "./lib/api";
 import { FeedTab, NavSection, Track } from "./types/music";
+import { useScrobbler } from "./scrobbling/useScrobbler";
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
@@ -136,6 +137,8 @@ export default function App() {
     () => ALL_TRACKS.find((t) => t.id === currentTrackId) ?? POPULAR_TRACKS[0],
     [currentTrackId],
   );
+
+  useScrobbler(currentTrack, currentTime, isPlaying);
 
   const nextSongs = useMemo(() => POPULAR_TRACKS.slice(1, 5), []);
 
