@@ -139,7 +139,13 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2 pt-1 text-center">
+    <a
+      href={`/u/${user.username}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="View your public profile"
+      className="group flex flex-col items-center gap-2 pt-1 text-center"
+    >
       {user.avatar_url ? (
         <img
           src={user.avatar_url}
@@ -150,12 +156,12 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <AvatarPlaceholder />
       )}
       <div className="max-w-full">
-        <p className="truncate text-base leading-snug font-semibold text-slate-100">
+        <p className="truncate text-base leading-snug font-semibold text-slate-100 transition-colors group-hover:text-[#38bdf8]">
           {user.display_name ?? user.username}
         </p>
         <p className="mt-1 truncate text-xs leading-tight text-slate-400">@{user.username}</p>
       </div>
-    </div>
+    </a>
   );
 };
 
