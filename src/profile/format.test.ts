@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMinutes } from "./format";
+import { formatMinutes, parseUsername } from "./format";
 
 describe("formatMinutes", () => {
   it("shows minutes under an hour", () => {
@@ -13,5 +13,17 @@ describe("formatMinutes", () => {
 
   it("shows hours and minutes", () => {
     expect(formatMinutes(412)).toBe("6 h 52 min");
+  });
+});
+
+describe("parseUsername", () => {
+  it("normalizes case, spaces and a leading @", () => {
+    expect(parseUsername("  @Nel ")).toBe("nel");
+  });
+
+  it("rejects invalid usernames", () => {
+    expect(parseUsername("ab")).toBeNull();
+    expect(parseUsername("nel rah")).toBeNull();
+    expect(parseUsername("")).toBeNull();
   });
 });

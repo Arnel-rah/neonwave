@@ -7,6 +7,7 @@ import { loginUrl } from "./lib/api";
 import { useScrobbler } from "./scrobbling/useScrobbler";
 import { FeedTab, NavSection, Track } from "./types/music";
 import { RecentView } from "./profile/RecentView";
+import { FriendsView } from "./profile/FriendsView";
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
@@ -239,6 +240,12 @@ export default function App() {
         <RecentView
           username={user?.username ?? null}
           authStatus={authStatus}
+          onLogin={() => window.location.assign(loginUrl)}
+        />
+      ) : activeSection === "FRIENDS" ? (
+        <FriendsView
+          authStatus={authStatus}
+          signedIn={user !== null}
           onLogin={() => window.location.assign(loginUrl)}
         />
       ) : (

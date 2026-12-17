@@ -9,6 +9,7 @@ export interface AuthContextValue {
   status: AuthStatus;
   signup: (username: string) => Promise<void>;
   logout: () => Promise<void>;
+  setPublic: (isPublic: boolean) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
