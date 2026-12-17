@@ -47,6 +47,21 @@ where
     Ok(id)
 }
 
+async fn session_user(parts: &Parts, state: &AppState) -> Result<Option<i64>, sqlx::Error> {
+    let jar = CookieJar::from_headers(&parts.headers);
+    let Some(session_id) = jar
+        .get(SESSION_COOKIE)
+        .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
+    else {
+        return Ok(None);
+    };
+
+    sqlx::query_scalar("SELECT user_id FROM sessions WHERE id = $1 AND expires_at > now()")
+        .bind(session_id)
+        .fetch_optional(&state.pool)
+        .await
+}
+
 pub struct AuthUser {
     pub id: i64,
 }
@@ -58,20 +73,22 @@ impl FromRequestParts<AppState> for AuthUser {
         parts: &mut Parts,
         state: &AppState,
     ) -> Result<Self, Self::Rejection> {
-        let jar = CookieJar::from_headers(&parts.headers);
-        let session_id = jar
-            .get(SESSION_COOKIE)
-            .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
-            .ok_or(AppError::Unauthorized)?;
-
-        let user_id: Option<i64> =
-            sqlx::query_scalar("SELECT user_id FROM sessions WHERE id = $1 AND expires_at > now()")
-                .bind(session_id)
-                .fetch_optional(&state.pool)
-                .await?;
-
-        user_id
+        session_user(parts, state)
+            .await?
             .map(|id| AuthUser { id })
             .ok_or(AppError::Unauthorized)
+    }
+}
+
+pub struct OptionalAuthUser(pub Option<i64>);
+
+impl FromRequestParts<AppState> for OptionalAuthUser {
+    type Rejection = AppError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        Ok(Self(session_user(parts, state).await?))
     }
 }

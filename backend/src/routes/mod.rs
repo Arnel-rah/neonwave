@@ -3,6 +3,7 @@ mod health;
 mod me;
 mod now_playing;
 mod scrobbles;
+mod users;
 
 use axum::{
     Router,
@@ -22,7 +23,11 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/now-playing",
             put(now_playing::set).delete(now_playing::clear),
-        );
+        )
+        .route("/users/{pseudo}", get(users::profile))
+        .route("/users/{pseudo}/recent", get(users::recent))
+        .route("/users/{pseudo}/stats", get(users::stats))
+        .route("/users/{pseudo}/nowplaying", get(users::now_playing));
 
     Router::new()
         .route("/healthz", get(health::health))
