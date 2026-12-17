@@ -5,11 +5,22 @@ import App from "./App";
 import "./App.css";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ChooseUsername } from "./auth/ChooseUsername";
+import { ProfilePage } from "./profile/ProfilePage";
 
-const isChooseUsername = window.location.pathname === "/choose-username";
+const PROFILE_PATH = /^\/u\/([A-Za-z0-9_-]+)\/?$/;
+const { pathname } = window.location;
+const profileMatch = PROFILE_PATH.exec(pathname);
+
+function Page() {
+  if (pathname === "/choose-username") return <ChooseUsername />;
+  if (profileMatch) return <ProfilePage username={profileMatch[1].toLowerCase()} />;
+  return <App />;
+}
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <AuthProvider>{isChooseUsername ? <ChooseUsername /> : <App />}</AuthProvider>
+    <AuthProvider>
+      <Page />
+    </AuthProvider>
   </StrictMode>,
 );
