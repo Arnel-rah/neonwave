@@ -1,10 +1,11 @@
 use axum::{Json, extract::State, http::StatusCode};
 use axum_extra::extract::cookie::CookieJar;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::{
     auth::{AuthUser, SESSION_COOKIE, clear_cookie},
     error::AppError,
+    extract::ApiJson,
     state::AppState,
 };
 
@@ -25,6 +26,28 @@ pub async fn get_me(
         "SELECT id, username, display_name, avatar_url, is_public FROM users WHERE id = $1",
     )
     .bind(user.id)
+    .fetch_optional(&state.pool)
+    .await?
+    .map(Json)
+    .ok_or(AppError::Unauthorized)
+}
+
+#[derive(Deserialize)]
+pub struct UpdateMe {
+    is_public: bool,
+}
+
+pub async fn update_me(
+    State(state): State<AppState>,
+    user: AuthUser,
+    ApiJson(body): ApiJson<UpdateMe>,
+) -> Result<Json<UserResponse>, AppError> {
+    sqlx::query_as::<_, UserResponse>(
+        "UPDATE users SET is_public = $2 WHERE id = $1 \
+         RETURNING id, username, display_name, avatar_url, is_public",
+    )
+    .bind(user.id)
+    .bind(body.is_public)
     .fetch_optional(&state.pool)
     .await?
     .map(Json)
