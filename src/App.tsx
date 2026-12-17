@@ -4,8 +4,8 @@ import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
 import { useAuth } from "./auth/AuthContext";
 import { loginUrl } from "./lib/api";
-import { FeedTab, NavSection, Track } from "./types/music";
 import { useScrobbler } from "./scrobbling/useScrobbler";
+import { FeedTab, NavSection, Track } from "./types/music";
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
