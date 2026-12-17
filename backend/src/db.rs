@@ -1,4 +1,5 @@
 use chrono::{DateTime, Utc};
+use serde::Serialize;
 use sqlx::PgPool;
 
 use crate::domain::track::TrackInput;
@@ -85,4 +86,165 @@ pub async fn clear_now_playing(pool: &PgPool, user_id: i64) -> Result<(), sqlx::
         .execute(pool)
         .await?;
     Ok(())
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct Profile {
+    #[serde(skip_serializing)]
+    pub id: i64,
+    pub username: String,
+    pub display_name: Option<String>,
+    pub avatar_url: Option<String>,
+    pub is_public: bool,
+}
+
+pub async fn find_profile(pool: &PgPool, username: &str) -> Result<Option<Profile>, sqlx::Error> {
+    sqlx::query_as::<_, Profile>(
+        "SELECT id, username, display_name, avatar_url, is_public FROM users WHERE username = $1",
+    )
+    .bind(username)
+    .fetch_optional(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct RecentItem {
+    pub id: i64,
+    pub played_at: DateTime<Utc>,
+    pub listened_s: i32,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+}
+
+pub async fn recent_scrobbles(
+    pool: &PgPool,
+    user_id: i64,
+    before: Option<(DateTime<Utc>, i64)>,
+    limit: i64,
+) -> Result<Vec<RecentItem>, sqlx::Error> {
+    let (before_at, before_id) = match before {
+        Some((at, id)) => (Some(at), Some(id)),
+        None => (None, None),
+    };
+
+    sqlx::query_as::<_, RecentItem>(
+        "SELECT s.id, s.played_at, s.listened_s, t.title, t.artist, t.album, \
+                t.duration_s, t.cover_url \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         WHERE s.user_id = $1 \
+           AND ($2::timestamptz IS NULL \
+                OR (s.played_at, s.id) < ($2::timestamptz, $3::bigint)) \
+         ORDER BY s.played_at DESC, s.id DESC \
+         LIMIT $4",
+    )
+    .bind(user_id)
+    .bind(before_at)
+    .bind(before_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn stats_totals(
+    pool: &PgPool,
+    user_id: i64,
+    since: Option<DateTime<Utc>>,
+) -> Result<(i64, i64), sqlx::Error> {
+    sqlx::query_as::<_, (i64, i64)>(
+        "SELECT count(*), COALESCE(sum(listened_s), 0)::bigint \
+         FROM scrobbles \
+         WHERE user_id = $1 AND ($2::timestamptz IS NULL OR played_at >= $2::timestamptz)",
+    )
+    .bind(user_id)
+    .bind(since)
+    .fetch_one(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TopArtist {
+    pub artist: String,
+    pub plays: i64,
+    pub minutes: i64,
+}
+
+pub async fn top_artists(
+    pool: &PgPool,
+    user_id: i64,
+    since: Option<DateTime<Utc>>,
+) -> Result<Vec<TopArtist>, sqlx::Error> {
+    sqlx::query_as::<_, TopArtist>(
+        "SELECT t.artist, count(*) AS plays, \
+                (COALESCE(sum(s.listened_s), 0) / 60)::bigint AS minutes \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         WHERE s.user_id = $1 \
+           AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
+         GROUP BY t.artist \
+         ORDER BY plays DESC, t.artist ASC \
+         LIMIT 10",
+    )
+    .bind(user_id)
+    .bind(since)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TopTrack {
+    pub title: String,
+    pub artist: String,
+    pub plays: i64,
+}
+
+pub async fn top_tracks(
+    pool: &PgPool,
+    user_id: i64,
+    since: Option<DateTime<Utc>>,
+) -> Result<Vec<TopTrack>, sqlx::Error> {
+    sqlx::query_as::<_, TopTrack>(
+        "SELECT t.title, t.artist, count(*) AS plays \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         WHERE s.user_id = $1 \
+           AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
+         GROUP BY t.id, t.title, t.artist \
+         ORDER BY plays DESC, t.title ASC \
+         LIMIT 10",
+    )
+    .bind(user_id)
+    .bind(since)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct NowPlayingRow {
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+    pub started_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
+}
+
+pub async fn now_playing(
+    pool: &PgPool,
+    user_id: i64,
+) -> Result<Option<NowPlayingRow>, sqlx::Error> {
+    sqlx::query_as::<_, NowPlayingRow>(
+        "SELECT t.title, t.artist, t.album, t.duration_s, t.cover_url, \
+                np.started_at, np.expires_at \
+         FROM now_playing np \
+         JOIN tracks t ON t.id = np.track_id \
+         WHERE np.user_id = $1 AND np.expires_at > now()",
+    )
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await
 }
