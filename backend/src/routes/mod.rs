@@ -1,4 +1,6 @@
 mod auth;
+mod feed;
+mod follows;
 mod health;
 mod me;
 mod now_playing;
@@ -18,16 +20,28 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/github/callback", get(auth::callback))
         .route("/auth/signup", post(auth::signup))
         .route("/auth/logout", post(auth::logout))
-        .route("/me", get(me::get_me).delete(me::delete_me))
+        .route(
+            "/me",
+            get(me::get_me).patch(me::update_me).delete(me::delete_me),
+        )
         .route("/scrobbles", post(scrobbles::create))
         .route(
             "/now-playing",
             put(now_playing::set).delete(now_playing::clear),
         )
+        .route(
+            "/follows/{pseudo}",
+            put(follows::follow).delete(follows::unfollow),
+        )
+        .route("/feed", get(feed::get_feed))
         .route("/users/{pseudo}", get(users::profile))
         .route("/users/{pseudo}/recent", get(users::recent))
         .route("/users/{pseudo}/stats", get(users::stats))
-        .route("/users/{pseudo}/nowplaying", get(users::now_playing));
+        .route("/users/{pseudo}/nowplaying", get(users::now_playing))
+        .route(
+            "/users/{pseudo}/nowplaying/stream",
+            get(users::now_playing_stream),
+        );
 
     Router::new()
         .route("/healthz", get(health::health))

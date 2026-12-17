@@ -1,10 +1,16 @@
+use std::{convert::Infallible, time::Duration};
+
 use axum::{
     Json,
     extract::{Path, Query, State},
     http::StatusCode,
-    response::{IntoResponse, Response},
+    response::{
+        IntoResponse, Response,
+        sse::{Event, KeepAlive, Sse},
+    },
 };
 use chrono::Utc;
+use futures_util::stream::{self, Stream};
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -17,6 +23,7 @@ use crate::{
 
 const DEFAULT_LIMIT: i64 = 20;
 const MAX_LIMIT: i64 = 100;
+const STREAM_POLL_INTERVAL: Duration = Duration::from_secs(3);
 
 async fn visible_profile(
     state: &AppState,
@@ -33,12 +40,32 @@ async fn visible_profile(
     Ok(profile)
 }
 
+#[derive(Serialize)]
+pub struct ProfileResponse {
+    #[serde(flatten)]
+    profile: Profile,
+    followers: i64,
+    following: i64,
+    is_following: bool,
+    is_me: bool,
+}
+
 pub async fn profile(
     State(state): State<AppState>,
     OptionalAuthUser(viewer): OptionalAuthUser,
     Path(pseudo): Path<String>,
-) -> Result<Json<Profile>, AppError> {
-    Ok(Json(visible_profile(&state, &pseudo, viewer).await?))
+) -> Result<Json<ProfileResponse>, AppError> {
+    let profile = visible_profile(&state, &pseudo, viewer).await?;
+    let info = db::follow_info(&state.pool, profile.id, viewer).await?;
+    let is_me = viewer == Some(profile.id);
+
+    Ok(Json(ProfileResponse {
+        followers: info.followers,
+        following: info.following,
+        is_following: info.is_following,
+        is_me,
+        profile,
+    }))
 }
 
 #[derive(Deserialize)]
@@ -136,4 +163,30 @@ pub async fn now_playing(
         Some(row) => Json(row).into_response(),
         None => StatusCode::NO_CONTENT.into_response(),
     })
+}
+
+pub async fn now_playing_stream(
+    State(state): State<AppState>,
+    OptionalAuthUser(viewer): OptionalAuthUser,
+    Path(pseudo): Path<String>,
+) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, AppError> {
+    let profile = visible_profile(&state, &pseudo, viewer).await?;
+    let user_id = profile.id;
+    let pool = state.pool.clone();
+
+    let events = stream::unfold((pool, None::<String>), move |(pool, mut last)| async move {
+        loop {
+            if let Ok(row) = db::now_playing(&pool, user_id).await {
+                let payload = serde_json::to_string(&row).unwrap_or_else(|_| "null".to_owned());
+                if last.as_deref() != Some(payload.as_str()) {
+                    last = Some(payload.clone());
+                    let event = Event::default().event("nowplaying").data(payload);
+                    return Some((Ok::<Event, Infallible>(event), (pool, last)));
+                }
+            }
+            tokio::time::sleep(STREAM_POLL_INTERVAL).await;
+        }
+    });
+
+    Ok(Sse::new(events).keep_alive(KeepAlive::default()))
 }

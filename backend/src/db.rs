@@ -248,3 +248,106 @@ pub async fn now_playing(
     .fetch_optional(pool)
     .await
 }
+
+pub async fn follow(pool: &PgPool, follower_id: i64, followed_id: i64) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO follows (follower_id, followed_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    )
+    .bind(follower_id)
+    .bind(followed_id)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub async fn unfollow_by_username(
+    pool: &PgPool,
+    follower_id: i64,
+    username: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "DELETE FROM follows \
+         WHERE follower_id = $1 AND followed_id IN (SELECT id FROM users WHERE username = $2)",
+    )
+    .bind(follower_id)
+    .bind(username)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+pub struct FollowInfo {
+    pub followers: i64,
+    pub following: i64,
+    pub is_following: bool,
+}
+
+pub async fn follow_info(
+    pool: &PgPool,
+    user_id: i64,
+    viewer: Option<i64>,
+) -> Result<FollowInfo, sqlx::Error> {
+    let (followers, following, is_following): (i64, i64, bool) = sqlx::query_as(
+        "SELECT \
+           (SELECT count(*) FROM follows WHERE followed_id = $1), \
+           (SELECT count(*) FROM follows WHERE follower_id = $1), \
+           EXISTS (SELECT 1 FROM follows WHERE follower_id = $2 AND followed_id = $1)",
+    )
+    .bind(user_id)
+    .bind(viewer)
+    .fetch_one(pool)
+    .await?;
+
+    Ok(FollowInfo {
+        followers,
+        following,
+        is_following,
+    })
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct FeedItem {
+    pub id: i64,
+    pub played_at: DateTime<Utc>,
+    pub listened_s: i32,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+    pub username: String,
+    pub display_name: Option<String>,
+    pub avatar_url: Option<String>,
+}
+
+pub async fn feed(
+    pool: &PgPool,
+    user_id: i64,
+    before: Option<(DateTime<Utc>, i64)>,
+    limit: i64,
+) -> Result<Vec<FeedItem>, sqlx::Error> {
+    let (before_at, before_id) = match before {
+        Some((at, id)) => (Some(at), Some(id)),
+        None => (None, None),
+    };
+
+    sqlx::query_as::<_, FeedItem>(
+        "SELECT s.id, s.played_at, s.listened_s, t.title, t.artist, t.album, \
+                t.duration_s, t.cover_url, u.username, u.display_name, u.avatar_url \
+         FROM scrobbles s \
+         JOIN follows f ON f.followed_id = s.user_id AND f.follower_id = $1 \
+         JOIN users u ON u.id = s.user_id \
+         JOIN tracks t ON t.id = s.track_id \
+         WHERE u.is_public \
+           AND ($2::timestamptz IS NULL \
+                OR (s.played_at, s.id) < ($2::timestamptz, $3::bigint)) \
+         ORDER BY s.played_at DESC, s.id DESC \
+         LIMIT $4",
+    )
+    .bind(user_id)
+    .bind(before_at)
+    .bind(before_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
