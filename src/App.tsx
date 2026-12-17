@@ -6,6 +6,7 @@ import { useAuth } from "./auth/AuthContext";
 import { loginUrl } from "./lib/api";
 import { useScrobbler } from "./scrobbling/useScrobbler";
 import { FeedTab, NavSection, Track } from "./types/music";
+import { RecentView } from "./profile/RecentView";
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
@@ -234,29 +235,37 @@ export default function App() {
         onLogin={() => window.location.assign(loginUrl)}
       />
 
-      <MainView
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        searchOpen={searchOpen}
-        onToggleSearch={setSearchOpen}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        heroTrack={HERO_TRACK}
-        hottestTracks={filteredHottest}
-        popularTracks={filteredPopular}
-        currentTrack={currentTrack}
-        isPlaying={isPlaying}
-        onSelectTrack={handleSelectTrack}
-        onPlayHero={() => {
-          if (currentTrack.id === HERO_TRACK.id) {
-            setIsPlaying((prev) => !prev);
-          } else {
-            handleSelectTrack(HERO_TRACK);
-          }
-        }}
-        isAuthenticated={user !== null}
-        onLogout={() => void logout()}
-      />
+      {activeSection === "RECENT" ? (
+        <RecentView
+          username={user?.username ?? null}
+          authStatus={authStatus}
+          onLogin={() => window.location.assign(loginUrl)}
+        />
+      ) : (
+        <MainView
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          searchOpen={searchOpen}
+          onToggleSearch={setSearchOpen}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          heroTrack={HERO_TRACK}
+          hottestTracks={filteredHottest}
+          popularTracks={filteredPopular}
+          currentTrack={currentTrack}
+          isPlaying={isPlaying}
+          onSelectTrack={handleSelectTrack}
+          onPlayHero={() => {
+            if (currentTrack.id === HERO_TRACK.id) {
+              setIsPlaying((prev) => !prev);
+            } else {
+              handleSelectTrack(HERO_TRACK);
+            }
+          }}
+          isAuthenticated={user !== null}
+          onLogout={() => void logout()}
+        />
+      )}
 
       <PlayerPanel
         currentTrack={currentTrack}
