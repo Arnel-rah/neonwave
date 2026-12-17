@@ -25,22 +25,22 @@ function NowPlayingCard({ username }: { username: string }) {
   return (
     <section
       aria-label="Now playing"
-      className="relative flex items-center gap-4 overflow-hidden rounded-2xl bg-[#1c192b] p-4 shadow-[0_20px_44px_-16px_rgba(7,6,14,0.92),inset_0_1px_rgba(255,255,255,0.06)]"
+      className="relative flex items-center gap-4 overflow-hidden rounded-2xl bg-[#1c192b] p-5 shadow-[0_20px_44px_-16px_rgba(7,6,14,0.92),inset_0_1px_rgba(255,255,255,0.06)]"
     >
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#38bdf8] shadow-[0_0_12px_#38bdf8]"
       />
-      <Cover url={data.cover_url} alt={data.title} className="h-16 w-16 shrink-0 rounded-xl" />
+      <Cover url={data.cover_url} alt={data.title} className="h-18 w-18 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.18em] text-[#38bdf8] uppercase">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
+        <p className="flex items-center gap-2 font-mono text-xs font-medium tracking-[0.18em] text-[#38bdf8] uppercase">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" />
           Listening now
         </p>
-        <p className="mt-1 truncate text-[17px] font-bold tracking-tight text-slate-100">
+        <p className="mt-1 truncate text-xl font-bold tracking-tight text-slate-100">
           {data.title}
         </p>
-        <p className="truncate text-sm text-slate-400">{data.artist}</p>
+        <p className="truncate text-[15px] text-slate-400">{data.artist}</p>
       </div>
     </section>
   );
@@ -58,10 +58,10 @@ function StatCard({
   const accentClasses = accent === "magenta" ? "text-[#e879f9]" : "text-[#38bdf8]";
 
   return (
-    <div className="rounded-2xl bg-[#1c192b]/90 p-4 shadow-[inset_0_1px_rgba(255,255,255,0.05),0_12px_28px_-16px_rgba(7,6,14,0.9)]">
-      <p className="text-xs font-medium text-slate-400">{label}</p>
+    <div className="rounded-2xl bg-[#1c192b]/90 p-5 shadow-[inset_0_1px_rgba(255,255,255,0.05),0_12px_28px_-16px_rgba(7,6,14,0.9)]">
+      <p className="text-sm font-medium text-slate-400">{label}</p>
       <p
-        className={`mt-1.5 font-mono text-2xl font-bold tracking-tight tabular-nums ${accentClasses}`}
+        className={`mt-1.5 font-mono text-3xl font-bold tracking-tight tabular-nums ${accentClasses}`}
       >
         {value}
       </p>
@@ -76,7 +76,7 @@ function StatsPanel({ username }: { username: string }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[17px] font-bold tracking-tight text-slate-100">Statistics</h2>
+        <h2 className="text-xl font-bold tracking-tight text-slate-100">Statistics</h2>
         <div
           role="tablist"
           aria-label="Period"
@@ -91,7 +91,7 @@ function StatsPanel({ username }: { username: string }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPeriod(option.id)}
-                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition-all ${
                   active
                     ? "bg-[#38bdf8] text-[#07131f] shadow-[0_0_14px_rgba(56,189,248,0.35)]"
                     : "text-slate-400 hover:text-slate-100"
@@ -110,7 +110,7 @@ function StatsPanel({ username }: { username: string }) {
       {error && (
         <p
           role="alert"
-          className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+          className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
         >
           {describeError(error)}
         </p>
@@ -124,23 +124,23 @@ function StatsPanel({ username }: { username: string }) {
           </div>
 
           {data.scrobbles === 0 ? (
-            <div className="rounded-2xl bg-[#1c192b]/60 px-4 py-6 text-center text-sm text-slate-400">
+            <div className="rounded-2xl bg-[#1c192b]/60 px-4 py-6 text-center text-[15px] text-slate-400">
               No listens in this period.
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2.5 rounded-2xl bg-[#1c192b]/75 p-4 shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
-                <h3 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
+              <div className="space-y-3 rounded-2xl bg-[#1c192b]/75 p-5 shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
+                <h3 className="text-sm font-semibold tracking-wider text-slate-300 uppercase">
                   Top artists
                 </h3>
                 <ol className="space-y-1.5">
                   {data.top_artists.map((entry, index) => (
                     <li
                       key={entry.artist}
-                      className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors hover:bg-[#242038]/70"
+                      className="flex items-center gap-3 rounded-xl px-2 py-2 text-[15px] transition-colors hover:bg-[#242038]/70"
                     >
                       <span
-                        className={`w-5 font-mono text-xs font-semibold tabular-nums ${
+                        className={`w-6 font-mono text-sm font-semibold tabular-nums ${
                           index === 0 ? "text-[#38bdf8]" : "text-slate-500"
                         }`}
                       >
@@ -149,7 +149,7 @@ function StatsPanel({ username }: { username: string }) {
                       <span className="min-w-0 flex-1 truncate font-medium text-slate-100">
                         {entry.artist}
                       </span>
-                      <span className="rounded-full bg-[#12101c]/80 px-2 py-0.5 font-mono text-xs text-slate-400 tabular-nums">
+                      <span className="rounded-full bg-[#12101c]/80 px-2.5 py-0.5 font-mono text-sm text-slate-400 tabular-nums">
                         {entry.plays}
                       </span>
                     </li>
@@ -157,18 +157,18 @@ function StatsPanel({ username }: { username: string }) {
                 </ol>
               </div>
 
-              <div className="space-y-2.5 rounded-2xl bg-[#1c192b]/75 p-4 shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
-                <h3 className="text-xs font-semibold tracking-wider text-slate-300 uppercase">
+              <div className="space-y-3 rounded-2xl bg-[#1c192b]/75 p-5 shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
+                <h3 className="text-sm font-semibold tracking-wider text-slate-300 uppercase">
                   Top tracks
                 </h3>
                 <ol className="space-y-1.5">
                   {data.top_tracks.map((entry, index) => (
                     <li
                       key={`${entry.title}-${entry.artist}`}
-                      className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors hover:bg-[#242038]/70"
+                      className="flex items-center gap-3 rounded-xl px-2 py-2 text-[15px] transition-colors hover:bg-[#242038]/70"
                     >
                       <span
-                        className={`w-5 font-mono text-xs font-semibold tabular-nums ${
+                        className={`w-6 font-mono text-sm font-semibold tabular-nums ${
                           index === 0 ? "text-[#e879f9]" : "text-slate-500"
                         }`}
                       >
@@ -178,11 +178,11 @@ function StatsPanel({ username }: { username: string }) {
                         <span className="block truncate font-medium text-slate-100">
                           {entry.title}
                         </span>
-                        <span className="block truncate text-xs text-slate-400">
+                        <span className="block truncate text-sm text-slate-400">
                           {entry.artist}
                         </span>
                       </span>
-                      <span className="rounded-full bg-[#12101c]/80 px-2 py-0.5 font-mono text-xs text-slate-400 tabular-nums">
+                      <span className="rounded-full bg-[#12101c]/80 px-2.5 py-0.5 font-mono text-sm text-slate-400 tabular-nums">
                         {entry.plays}
                       </span>
                     </li>
@@ -214,7 +214,7 @@ function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: ()
     return (
       <a
         href={loginUrl}
-        className="rounded-xl bg-[#26223b] px-4 py-2 text-xs font-semibold text-[#38bdf8] shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition-colors hover:bg-[#2f2a48]"
+        className="rounded-xl bg-[#26223b] px-4 py-2 text-sm font-semibold text-[#38bdf8] shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition-colors hover:bg-[#2f2a48]"
       >
         Sign in to follow
       </a>
@@ -234,10 +234,10 @@ export function ProfilePage({ username }: { username: string }) {
 
   return (
     <div className="h-screen w-screen overflow-y-auto bg-[#12101c] font-sans text-slate-100">
-      <div className="mx-auto max-w-3xl space-y-7 px-6 py-8">
+      <div className="mx-auto max-w-3xl space-y-8 px-6 py-8">
         <a
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-[#38bdf8]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-[#38bdf8]"
         >
           <span>←</span>
           <span>Back to the player</span>
@@ -250,7 +250,7 @@ export function ProfilePage({ username }: { username: string }) {
         {profile.error && (
           <p
             role="alert"
-            className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+            className="rounded-xl bg-rose-500/10 px-4 py-3 text-[15px] text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
           >
             {describeError(profile.error)}
           </p>
@@ -258,7 +258,7 @@ export function ProfilePage({ username }: { username: string }) {
 
         {profile.data && (
           <>
-            <header className="relative flex flex-wrap items-center gap-5 overflow-hidden rounded-2xl bg-[#1c192b]/90 p-5 shadow-[0_20px_48px_-16px_rgba(7,6,14,0.9),inset_0_1px_rgba(255,255,255,0.06)]">
+            <header className="relative flex flex-wrap items-center gap-5 overflow-hidden rounded-2xl bg-[#1c192b]/90 p-6 shadow-[0_20px_48px_-16px_rgba(7,6,14,0.9),inset_0_1px_rgba(255,255,255,0.06)]">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-[#38bdf8]/65 via-[#e879f9]/65 to-transparent"
@@ -267,22 +267,22 @@ export function ProfilePage({ username }: { username: string }) {
                 <img
                   src={profile.data.avatar_url}
                   alt={title ?? profile.data.username}
-                  className="h-20 w-20 shrink-0 rounded-full object-cover ring-2 ring-[#38bdf8]/40"
+                  className="h-22 w-22 shrink-0 rounded-full object-cover ring-2 ring-[#38bdf8]/40"
                 />
               ) : (
                 <div
                   aria-hidden="true"
-                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#26223b] font-mono text-xl font-bold text-[#e879f9] uppercase ring-1 ring-white/10"
+                  className="flex h-22 w-22 shrink-0 items-center justify-center rounded-full bg-[#26223b] font-mono text-2xl font-bold text-[#e879f9] uppercase ring-1 ring-white/10"
                 >
                   {profile.data.username.slice(0, 1)}
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <h1 className="truncate text-2xl font-bold tracking-tight text-slate-100">
+                <h1 className="truncate text-3xl font-bold tracking-tight text-slate-100">
                   {title}
                 </h1>
-                <p className="font-mono text-sm text-[#38bdf8]/90">@{profile.data.username}</p>
-                <p className="mt-1.5 flex items-center gap-2 text-xs text-slate-400">
+                <p className="font-mono text-[15px] text-[#38bdf8]/90">@{profile.data.username}</p>
+                <p className="mt-1.5 flex items-center gap-2 text-sm text-slate-400">
                   <span>
                     <strong className="font-semibold text-slate-100 tabular-nums">
                       {profile.data.followers}
@@ -310,9 +310,7 @@ export function ProfilePage({ username }: { username: string }) {
             <StatsPanel username={profile.data.username} />
 
             <section className="space-y-3">
-              <h2 className="text-[17px] font-bold tracking-tight text-slate-100">
-                Recent listens
-              </h2>
+              <h2 className="text-xl font-bold tracking-tight text-slate-100">Recent listens</h2>
               <RecentList username={profile.data.username} />
             </section>
           </>
