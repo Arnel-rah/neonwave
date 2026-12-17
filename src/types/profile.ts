@@ -3,6 +3,10 @@ export interface Profile {
   display_name: string | null;
   avatar_url: string | null;
   is_public: boolean;
+  followers: number;
+  following: number;
+  is_following: boolean;
+  is_me: boolean;
 }
 
 export interface RecentItem {
@@ -16,9 +20,10 @@ export interface RecentItem {
   cover_url: string | null;
 }
 
-export interface RecentPage {
-  items: RecentItem[];
-  next_cursor?: string;
+export interface FeedItem extends RecentItem {
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
 }
 
 export type Period = "week" | "month" | "year" | "all";

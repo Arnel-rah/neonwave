@@ -1,53 +1,14 @@
-import { useState } from "react";
-
-import { api } from "../lib/api";
-import type { RecentItem, RecentPage } from "../types/profile";
 import { formatDuration } from "../utils/player";
+import type { RecentItem } from "../types/profile";
 import { Cover } from "./Cover";
 import { describeError, formatDateTime } from "./format";
-import { useApi } from "./useApi";
-
-const PAGE_SIZE = 20;
-
-interface ExtraPages {
-  base: string;
-  items: RecentItem[];
-  cursor: string | null;
-}
+import { LoadMore } from "./LoadMore";
+import { usePaginated } from "./usePaginated";
 
 export function RecentList({ username }: { username: string }) {
-  const basePath = `/users/${username}/recent?limit=${PAGE_SIZE}`;
-  const first = useApi<RecentPage>(basePath);
-  const [extra, setExtra] = useState<ExtraPages | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [moreFailed, setMoreFailed] = useState(false);
+  const list = usePaginated<RecentItem>(`/users/${username}/recent?limit=20`);
 
-  const activeExtra = extra !== null && extra.base === basePath ? extra : null;
-  const items = [...(first.data?.items ?? []), ...(activeExtra?.items ?? [])];
-  const cursor = activeExtra ? activeExtra.cursor : (first.data?.next_cursor ?? null);
-
-  async function loadMore() {
-    if (cursor === null || loadingMore) return;
-    setLoadingMore(true);
-    setMoreFailed(false);
-    try {
-      const page = await api<RecentPage>(`${basePath}&before=${encodeURIComponent(cursor)}`);
-      setExtra((previous) => ({
-        base: basePath,
-        items: [
-          ...(previous !== null && previous.base === basePath ? previous.items : []),
-          ...page.items,
-        ],
-        cursor: page.next_cursor ?? null,
-      }));
-    } catch {
-      setMoreFailed(true);
-    } finally {
-      setLoadingMore(false);
-    }
-  }
-
-  if (first.loading) {
+  if (list.loading) {
     return (
       <div aria-hidden="true" className="space-y-2">
         {[0, 1, 2, 3].map((index) => (
@@ -57,18 +18,18 @@ export function RecentList({ username }: { username: string }) {
     );
   }
 
-  if (first.error) {
-    return <p className="text-sm text-slate-400">{describeError(first.error)}</p>;
+  if (list.error) {
+    return <p className="text-sm text-slate-400">{describeError(list.error)}</p>;
   }
 
-  if (items.length === 0) {
+  if (list.items.length === 0) {
     return <p className="text-sm text-slate-400">No listens yet. Play a track to get started.</p>;
   }
 
   return (
     <div className="space-y-3">
       <ul className="space-y-1">
-        {items.map((item) => (
+        {list.items.map((item) => (
           <li
             key={item.id}
             className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-[#1c192b]/60"
@@ -91,22 +52,12 @@ export function RecentList({ username }: { username: string }) {
         ))}
       </ul>
 
-      {moreFailed && (
-        <p role="alert" className="text-sm text-red-400">
-          Could not load more listens.
-        </p>
-      )}
-
-      {cursor !== null && (
-        <button
-          type="button"
-          onClick={() => void loadMore()}
-          disabled={loadingMore}
-          className="w-full cursor-pointer rounded-lg bg-[#1c192b] px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-[#26223b] hover:text-[#38bdf8] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loadingMore ? "Loading…" : "Load more"}
-        </button>
-      )}
+      <LoadMore
+        hasMore={list.hasMore}
+        loading={list.loadingMore}
+        failed={list.moreFailed}
+        onClick={() => void list.loadMore()}
+      />
     </div>
   );
 }

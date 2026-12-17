@@ -1,5 +1,8 @@
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
-export const loginUrl = `${API_URL}/api/v1/auth/github/login`;
+
+export const apiUrl = (path: string) => `${API_URL}/api/v1${path}`;
+
+export const loginUrl = apiUrl("/auth/github/login");
 
 export class ApiError extends Error {
   readonly status: number;
@@ -17,7 +20,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
 
-  const response = await fetch(`${API_URL}/api/v1${path}`, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers,
     credentials: "include",
