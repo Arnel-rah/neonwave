@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 
-import type { NowPlaying, Period, Profile, Stats } from "../types/profile";
+import { useAuth } from "../auth/AuthContext";
+import { loginUrl } from "../lib/api";
+import type { Period, Profile, Stats } from "../types/profile";
 import { Cover } from "./Cover";
+import { FollowButton } from "./FollowButton";
 import { describeError, formatMinutes } from "./format";
+import { PrivacyToggle } from "./PrivacyToggle";
 import { RecentList } from "./RecentList";
 import { useApi } from "./useApi";
+import { useNowPlaying } from "./useNowPlaying";
 
 const PERIODS: { id: Period; label: string }[] = [
   { id: "week", label: "Week" },
@@ -13,17 +18,8 @@ const PERIODS: { id: Period; label: string }[] = [
   { id: "all", label: "All time" },
 ];
 
-const NOW_PLAYING_REFRESH_MS = 15_000;
-
 function NowPlayingCard({ username }: { username: string }) {
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((value) => value + 1), NOW_PLAYING_REFRESH_MS);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const { data } = useApi<NowPlaying>(`/users/${username}/nowplaying`, tick);
+  const data = useNowPlaying(username);
   if (!data) return null;
 
   return (
@@ -151,8 +147,35 @@ function StatsPanel({ username }: { username: string }) {
   );
 }
 
+function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: () => void }) {
+  const { status } = useAuth();
+
+  if (profile.is_me) return <PrivacyToggle />;
+  if (status === "authenticated") {
+    return (
+      <FollowButton
+        username={profile.username}
+        following={profile.is_following}
+        onChanged={onChanged}
+      />
+    );
+  }
+  if (status === "anonymous") {
+    return (
+      <a
+        href={loginUrl}
+        className="rounded-lg bg-[#1c192b] px-3.5 py-2 text-xs font-medium text-slate-200 transition-colors hover:bg-[#26223b] hover:text-[#38bdf8]"
+      >
+        Sign in to follow
+      </a>
+    );
+  }
+  return null;
+}
+
 export function ProfilePage({ username }: { username: string }) {
-  const profile = useApi<Profile>(`/users/${username}`);
+  const [profileVersion, setProfileVersion] = useState(0);
+  const profile = useApi<Profile>(`/users/${username}`, profileVersion);
   const title = profile.data ? (profile.data.display_name ?? profile.data.username) : null;
 
   useEffect(() => {
@@ -181,7 +204,7 @@ export function ProfilePage({ username }: { username: string }) {
 
         {profile.data && (
           <>
-            <header className="flex items-center gap-5">
+            <header className="flex flex-wrap items-center gap-5">
               {profile.data.avatar_url ? (
                 <img
                   src={profile.data.avatar_url}
@@ -191,10 +214,20 @@ export function ProfilePage({ username }: { username: string }) {
               ) : (
                 <div aria-hidden="true" className="h-20 w-20 rounded-full bg-[#1c192b]" />
               )}
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h1 className="truncate text-2xl font-bold">{title}</h1>
                 <p className="font-mono text-sm text-slate-400">@{profile.data.username}</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  <span className="font-semibold text-slate-200">{profile.data.followers}</span>{" "}
+                  {profile.data.followers === 1 ? "follower" : "followers"} ·{" "}
+                  <span className="font-semibold text-slate-200">{profile.data.following}</span>{" "}
+                  following
+                </p>
               </div>
+              <ProfileAction
+                profile={profile.data}
+                onChanged={() => setProfileVersion((value) => value + 1)}
+              />
             </header>
 
             <NowPlayingCard username={profile.data.username} />
