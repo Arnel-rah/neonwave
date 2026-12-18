@@ -1,13 +1,15 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { Sidebar } from "./components/Sidebar";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useAuth } from "./auth/AuthContext";
 import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
-import { useAuth } from "./auth/AuthContext";
+import { Sidebar } from "./components/Sidebar";
+import { useAudioEngine } from "./hooks/useAudioEngine";
 import { loginUrl } from "./lib/api";
-import { useScrobbler } from "./scrobbling/useScrobbler";
-import { FeedTab, NavSection, Track } from "./types/music";
-import { RecentView } from "./profile/RecentView";
 import { FriendsView } from "./profile/FriendsView";
+import { RecentView } from "./profile/RecentView";
+import type { FeedTab, NavSection, Track } from "./types/music";
+import { useScrobbler } from "./scrobbling/useScrobbler";
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
@@ -129,20 +131,16 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<FeedTab>("TRENDS");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentTrackId, setCurrentTrackId] = useState("pop-1");
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(114);
-  const [shuffle, setShuffle] = useState(false);
-  const [repeatMode, setRepeatMode] = useState<"OFF" | "ALL" | "ONE">("OFF");
+  const [engineError, setEngineError] = useState<string | null>(null);
 
-  const currentTrack = useMemo(
-    () => ALL_TRACKS.find((t) => t.id === currentTrackId) ?? POPULAR_TRACKS[0],
-    [currentTrackId],
-  );
+  const engine = useAudioEngine({
+    initialQueue: ALL_TRACKS,
+    initialTrackId: "pop-1",
+    onError: (message) => setEngineError(message),
+  });
 
-  useScrobbler(currentTrack, currentTime, isPlaying);
-
-  const nextSongs = useMemo(() => POPULAR_TRACKS.slice(1, 5), []);
+  const currentTrack = engine.currentTrack ?? POPULAR_TRACKS[0];
+  useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
 
   const filteredHottest = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -160,70 +158,39 @@ export default function App() {
     );
   }, [searchQuery]);
 
-  const handleSelectTrack = (track: Track) => {
-    setCurrentTrackId(track.id);
-    setCurrentTime(0);
-    setIsPlaying(true);
-  };
+  const handleSelectTrack = useCallback(
+    (track: Track) => {
+      setEngineError(null);
+      engine.selectTrack(track, ALL_TRACKS);
+    },
+    [engine],
+  );
 
-  const handleNext = useCallback(() => {
-    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrackId);
-    if (shuffle && ALL_TRACKS.length > 1) {
-      let nextIdx = Math.floor(Math.random() * ALL_TRACKS.length);
-      if (nextIdx === idx) nextIdx = (idx + 1) % ALL_TRACKS.length;
-      setCurrentTrackId(ALL_TRACKS[nextIdx].id);
-    } else {
-      const nextIdx = (idx + 1) % ALL_TRACKS.length;
-      setCurrentTrackId(ALL_TRACKS[nextIdx].id);
-    }
-    setCurrentTime(0);
-  }, [currentTrackId, shuffle]);
-
-  const handlePrev = () => {
-    if (currentTime > 3) {
-      setCurrentTime(0);
+  const handlePlayHero = useCallback(() => {
+    setEngineError(null);
+    if (engine.currentTrack?.id === HERO_TRACK.id) {
+      engine.togglePlay();
       return;
     }
-    const idx = ALL_TRACKS.findIndex((t) => t.id === currentTrack.id);
-    const prevIdx = idx === 0 ? ALL_TRACKS.length - 1 : idx - 1;
-    setCurrentTrackId(ALL_TRACKS[prevIdx].id);
-    setCurrentTime(0);
-  };
-
-  const cycleRepeat = () => {
-    setRepeatMode((prev) => (prev === "OFF" ? "ALL" : prev === "ALL" ? "ONE" : "OFF"));
-  };
-
-  useEffect(() => {
-    if (!isPlaying) return;
-    const timer = setTimeout(() => {
-      const next = currentTime + 1;
-      if (next < currentTrack.duration) {
-        setCurrentTime(next);
-      } else if (repeatMode === "ONE") {
-        setCurrentTime(0);
-      } else {
-        handleNext();
-      }
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [isPlaying, currentTime, currentTrack.duration, repeatMode, handleNext]);
+    engine.selectTrack(HERO_TRACK, ALL_TRACKS);
+  }, [engine]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
       } else if (e.code === "Space") {
         e.preventDefault();
-        setIsPlaying((prev) => !prev);
+        engine.togglePlay();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [engine]);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#12101c] text-slate-100">
@@ -236,59 +203,74 @@ export default function App() {
         onLogin={() => window.location.assign(loginUrl)}
       />
 
-      {activeSection === "RECENT" ? (
-        <RecentView
-          username={user?.username ?? null}
-          authStatus={authStatus}
-          onLogin={() => window.location.assign(loginUrl)}
-        />
-      ) : activeSection === "FRIENDS" ? (
-        <FriendsView
-          authStatus={authStatus}
-          signedIn={user !== null}
-          onLogin={() => window.location.assign(loginUrl)}
-        />
-      ) : (
-        <MainView
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          searchOpen={searchOpen}
-          onToggleSearch={setSearchOpen}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          heroTrack={HERO_TRACK}
-          hottestTracks={filteredHottest}
-          popularTracks={filteredPopular}
-          currentTrack={currentTrack}
-          isPlaying={isPlaying}
-          onSelectTrack={handleSelectTrack}
-          onPlayHero={() => {
-            if (currentTrack.id === HERO_TRACK.id) {
-              setIsPlaying((prev) => !prev);
-            } else {
-              handleSelectTrack(HERO_TRACK);
-            }
-          }}
-          isAuthenticated={user !== null}
-          onLogout={() => void logout()}
-        />
-      )}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {engineError && (
+          <div
+            role="status"
+            className="mx-7 mt-4 flex items-center justify-between rounded-xl bg-amber-500/10 px-4 py-2 text-xs text-amber-200 shadow-[inset_2px_0_0_#fbbf24]"
+          >
+            <span>{engineError}</span>
+            <button
+              type="button"
+              onClick={() => setEngineError(null)}
+              className="cursor-pointer font-mono text-[11px] text-amber-300 hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
-      <PlayerPanel
-        currentTrack={currentTrack}
-        nextSongs={nextSongs}
-        isPlaying={isPlaying}
-        currentTime={currentTime}
-        shuffle={shuffle}
-        repeatMode={repeatMode}
-        onTogglePlay={() => setIsPlaying((prev) => !prev)}
-        onPrev={handlePrev}
-        onNext={handleNext}
-        onSeek={setCurrentTime}
-        onToggleShuffle={() => setShuffle((prev) => !prev)}
-        onCycleRepeat={cycleRepeat}
-        onSelectTrack={handleSelectTrack}
-      />
+        <div className="flex min-h-0 flex-1">
+          {activeSection === "RECENT" ? (
+            <RecentView
+              username={user?.username ?? null}
+              authStatus={authStatus}
+              onLogin={() => window.location.assign(loginUrl)}
+            />
+          ) : activeSection === "FRIENDS" ? (
+            <FriendsView
+              authStatus={authStatus}
+              signedIn={user !== null}
+              onLogin={() => window.location.assign(loginUrl)}
+            />
+          ) : (
+            <MainView
+              activeTab={activeTab}
+              onSelectTab={setActiveTab}
+              searchOpen={searchOpen}
+              onToggleSearch={setSearchOpen}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              heroTrack={HERO_TRACK}
+              hottestTracks={filteredHottest}
+              popularTracks={filteredPopular}
+              currentTrack={currentTrack}
+              isPlaying={engine.isPlaying}
+              onSelectTrack={handleSelectTrack}
+              onPlayHero={handlePlayHero}
+              isAuthenticated={user !== null}
+              onLogout={() => void logout()}
+            />
+          )}
+
+          <PlayerPanel
+            currentTrack={currentTrack}
+            nextSongs={engine.nextSongs}
+            isPlaying={engine.isPlaying}
+            currentTime={engine.currentTime}
+            duration={engine.duration}
+            shuffle={engine.shuffle}
+            repeatMode={engine.repeatMode}
+            onTogglePlay={engine.togglePlay}
+            onPrev={engine.prev}
+            onNext={engine.next}
+            onSeek={engine.seek}
+            onToggleShuffle={engine.toggleShuffle}
+            onCycleRepeat={engine.cycleRepeat}
+            onSelectTrack={handleSelectTrack}
+          />
+        </div>
+      </div>
     </div>
   );
 }
