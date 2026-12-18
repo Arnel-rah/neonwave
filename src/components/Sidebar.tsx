@@ -1,6 +1,7 @@
-import type { FC, ReactNode } from "react";
+import { useEffect, useRef, type FC, type ReactNode } from "react";
 import {
   Search,
+  FolderOpen,
   Home,
   LayoutGrid,
   ListMusic,
@@ -20,6 +21,7 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
   onFocusSearch: () => void;
+  onImportFolder: (files: FileList) => void;
   user: AuthUser | null;
   authStatus: AuthStatus;
   onLogin: () => void;
@@ -169,13 +171,20 @@ export const Sidebar: FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
   onFocusSearch,
+  onImportFolder,
   user,
   authStatus,
   onLogin,
 }) => {
+  const folderInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    folderInputRef.current?.setAttribute("webkitdirectory", "");
+  }, []);
+
   return (
     <aside className="flex w-52 shrink-0 flex-col items-center gap-6 bg-transparent px-6 py-6 select-none">
-      <div className="flex w-full items-center justify-start">
+      <div className="flex w-full items-center justify-start gap-2">
         <Button
           variant="surface"
           size="sm"
@@ -184,6 +193,30 @@ export const Sidebar: FC<SidebarProps> = ({
           onClick={onFocusSearch}
         >
           <Search className="h-3.5 w-3.5" />
+        </Button>
+
+        <input
+          ref={folderInputRef}
+          type="file"
+          multiple
+          accept="audio/*"
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files && e.target.files.length > 0) {
+              onImportFolder(e.target.files);
+            }
+            e.target.value = "";
+          }}
+        />
+        <Button
+          variant="surface"
+          size="sm"
+          aria-label="Open local music folder"
+          title="Open local music folder"
+          className="h-8 w-8 rounded-lg px-0! text-slate-200"
+          onClick={() => folderInputRef.current?.click()}
+        >
+          <FolderOpen className="h-3.5 w-3.5" />
         </Button>
       </div>
 
