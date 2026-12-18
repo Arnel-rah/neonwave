@@ -8,6 +8,13 @@ interface EmbeddedCover {
   mime: string;
 }
 
+interface ParsedId3Metadata {
+  title?: string;
+  artist?: string;
+  album?: string;
+  cover?: EmbeddedCover;
+}
+
 function isAudioFile(file: File): boolean {
   return file.type.startsWith("audio/") || AUDIO_EXTENSIONS.test(file.name);
 }
@@ -16,12 +23,21 @@ function stripExtension(filename: string): string {
   return filename.replace(/\.[^.]+$/, "");
 }
 
-function parseTrackMeta(file: File): { title: string; artist: string; album: string } {
-  const relativeParts = (file.webkitRelativePath || file.name).split("/").filter(Boolean);
-  const album = relativeParts.length >= 2 ? relativeParts[relativeParts.length - 2] : "Local";
-  const cleaned = stripExtension(file.name)
-    .replace(/^\d{1,3}[\s._-]+/, "")
+function cleanFilenamePart(value: string): string {
+  return value
+    .replace(/[_-]+spotdown\.org$/i, "")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
+}
+
+function parseTrackMetaFromFilename(file: File): { title: string; artist: string; album: string } {
+  const relativeParts = (file.webkitRelativePath || file.name).split("/").filter(Boolean);
+  const folderAlbum =
+    relativeParts.length >= 2 ? cleanFilenamePart(relativeParts[relativeParts.length - 2]) : "";
+  const album = folderAlbum || "Local";
+
+  const cleaned = cleanFilenamePart(stripExtension(file.name)).replace(/^\d{1,3}[\s._-]+/, "");
   const separatorIdx = cleaned.indexOf(" - ");
 
   if (separatorIdx > 0) {
@@ -69,9 +85,36 @@ function readCString(
   return { value, next: Math.min(i + 1, maxEnd) };
 }
 
-function parseId3v2Cover(bytes: Uint8Array): EmbeddedCover | null {
-  if (bytes.length < 10) return null;
-  if (bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return null; // "ID3"
+function decodeId3TextFrame(bytes: Uint8Array): string {
+  if (bytes.length === 0) return "";
+  const encoding = bytes[0];
+  const body = bytes.subarray(1);
+
+  try {
+    if (encoding === 0) {
+      return new TextDecoder("latin1").decode(body).replace(/\0+$/g, "").trim();
+    }
+    if (encoding === 3) {
+      return new TextDecoder("utf-8").decode(body).replace(/\0+$/g, "").trim();
+    }
+    if (encoding === 1) {
+      if (body.length >= 2 && body[0] === 0xfe && body[1] === 0xff) {
+        return new TextDecoder("utf-16be").decode(body.subarray(2)).replace(/\0+$/g, "").trim();
+      }
+      return new TextDecoder("utf-16le").decode(body).replace(/\0+$/g, "").trim();
+    }
+    if (encoding === 2) {
+      return new TextDecoder("utf-16be").decode(body).replace(/\0+$/g, "").trim();
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function parseId3v2(bytes: Uint8Array): ParsedId3Metadata {
+  if (bytes.length < 10) return {};
+  if (bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return {}; // "ID3"
 
   const version = bytes[3];
   const flags = bytes[5];
@@ -85,6 +128,8 @@ function parseId3v2Cover(bytes: Uint8Array): EmbeddedCover | null {
     offset += decodeSynchsafe(bytes, offset);
   }
 
+  const parsed: ParsedId3Metadata = {};
+
   while (offset + 10 <= tagEnd) {
     const frameId = new TextDecoder("ascii").decode(bytes.subarray(offset, offset + 4));
     if (frameId === "\0\0\0\0") break;
@@ -95,13 +140,24 @@ function parseId3v2Cover(bytes: Uint8Array): EmbeddedCover | null {
     const frameEnd = Math.min(tagEnd, frameStart + frameSize);
     if (frameSize <= 0 || frameEnd <= frameStart) break;
 
-    if (frameId === "APIC") {
+    const frameSlice = bytes.subarray(frameStart, frameEnd);
+
+    if (frameId === "TIT2") {
+      const value = decodeId3TextFrame(frameSlice);
+      if (value) parsed.title = value;
+    } else if (frameId === "TPE1") {
+      const value = decodeId3TextFrame(frameSlice);
+      if (value) parsed.artist = value;
+    } else if (frameId === "TALB") {
+      const value = decodeId3TextFrame(frameSlice);
+      if (value) parsed.album = value;
+    } else if (frameId === "APIC" && !parsed.cover) {
       const encoding = bytes[frameStart];
       let cursor = frameStart + 1;
 
       const mimeRes = readCString(bytes, cursor, frameEnd);
       cursor = mimeRes.next;
-      if (cursor >= frameEnd) return null;
+      if (cursor >= frameEnd) break;
 
       cursor += 1; // picture type
       if (encoding === 1 || encoding === 2) {
@@ -115,16 +171,17 @@ function parseId3v2Cover(bytes: Uint8Array): EmbeddedCover | null {
       }
 
       if (cursor < frameEnd) {
-        const data = bytes.slice(cursor, frameEnd);
-        const mime = mimeRes.value || "image/jpeg";
-        return { data, mime };
+        parsed.cover = {
+          data: bytes.slice(cursor, frameEnd),
+          mime: mimeRes.value || "image/jpeg",
+        };
       }
     }
 
     offset = frameEnd;
   }
 
-  return null;
+  return parsed;
 }
 
 function parseFlacCover(bytes: Uint8Array): EmbeddedCover | null {
@@ -143,13 +200,13 @@ function parseFlacCover(bytes: Uint8Array): EmbeddedCover | null {
     const end = Math.min(bytes.length, start + blockSize);
 
     if (blockType === 6 && end - start > 32) {
-      let p = start + 4; // skip picture type
+      let p = start + 4;
       const mimeLen = readUint32BE(bytes, p);
       p += 4;
       const mime = new TextDecoder("ascii").decode(bytes.subarray(p, p + mimeLen)) || "image/jpeg";
       p += mimeLen;
       const descLen = readUint32BE(bytes, p);
-      p += 4 + descLen + 16; // width, height, depth, colors
+      p += 4 + descLen + 16;
       const dataLen = readUint32BE(bytes, p);
       p += 4;
       if (p + dataLen <= end && dataLen > 0) {
@@ -201,21 +258,35 @@ function parseMp4Cover(bytes: Uint8Array): EmbeddedCover | null {
   return { data: bytes.slice(dataBox[0] + 8, dataBox[1]), mime };
 }
 
-async function extractEmbeddedCoverUrl(file: File): Promise<string | null> {
+function coverToBlobUrl(cover: EmbeddedCover | null | undefined): string | null {
+  if (!cover || cover.data.byteLength === 0) return null;
+  const buffer = new ArrayBuffer(cover.data.byteLength);
+  new Uint8Array(buffer).set(cover.data);
+  const blob = new Blob([buffer], { type: cover.mime });
+  return URL.createObjectURL(blob);
+}
+
+async function extractFileMetadata(file: File): Promise<{
+  title?: string;
+  artist?: string;
+  album?: string;
+  coverUrl: string | null;
+}> {
   try {
     const slice = file.slice(0, Math.min(file.size, 2 * 1024 * 1024));
     const bytes = new Uint8Array(await slice.arrayBuffer());
 
-    const cover = parseId3v2Cover(bytes) ?? parseFlacCover(bytes) ?? parseMp4Cover(bytes);
-    if (!cover || cover.data.byteLength === 0) return null;
+    const id3 = parseId3v2(bytes);
+    const cover = id3.cover ?? parseFlacCover(bytes) ?? parseMp4Cover(bytes);
 
-    const buffer = new ArrayBuffer(cover.data.byteLength);
-    new Uint8Array(buffer).set(cover.data);
-
-    const blob = new Blob([buffer], { type: cover.mime });
-    return URL.createObjectURL(blob);
+    return {
+      title: id3.title,
+      artist: id3.artist,
+      album: id3.album,
+      coverUrl: coverToBlobUrl(cover),
+    };
   } catch {
-    return null;
+    return { coverUrl: null };
   }
 }
 
@@ -281,26 +352,31 @@ export async function importLocalFolder(files: FileList): Promise<{
     const audioUrl = URL.createObjectURL(file);
     objectUrls.push(audioUrl);
 
-    const meta = parseTrackMeta(file);
+    const fileMeta = parseTrackMetaFromFilename(file);
+    const tagMeta = await extractFileMetadata(file);
     const duration = await readDuration(audioUrl);
     const sourceKey = file.webkitRelativePath || file.name;
 
-    let coverUrl = await extractEmbeddedCoverUrl(file);
+    const title = tagMeta.title || fileMeta.title;
+    const artist = tagMeta.artist || fileMeta.artist;
+    const album = tagMeta.album || fileMeta.album;
+
+    let coverUrl = tagMeta.coverUrl;
     if (coverUrl) {
       objectUrls.push(coverUrl);
-      if (!albumCoverCache.has(meta.album)) {
-        albumCoverCache.set(meta.album, coverUrl);
+      if (!albumCoverCache.has(album)) {
+        albumCoverCache.set(album, coverUrl);
       }
     } else {
-      coverUrl = albumCoverCache.get(meta.album) ?? fallbackCoverDataUrl(meta.album || meta.artist);
+      coverUrl = albumCoverCache.get(album) ?? fallbackCoverDataUrl(album || artist);
     }
 
     tracks.push({
       id: `local-${sourceKey}-${file.size}-${file.lastModified}`,
       number: String(idx + 1).padStart(2, "0"),
-      title: meta.title,
-      artist: meta.artist,
-      album: meta.album,
+      title,
+      artist,
+      album,
       year: String(new Date(file.lastModified).getFullYear()),
       duration,
       coverUrl,
