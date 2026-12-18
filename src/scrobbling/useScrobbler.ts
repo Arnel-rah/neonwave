@@ -22,18 +22,26 @@ function freshSession(lastTime: number | null): ListenSession {
 export function useScrobbler(track: Track | null, currentTime: number, isPlaying: boolean): void {
   const { user } = useAuth();
   const userId = user?.id ?? null;
+
   const trackId = track?.id ?? null;
+  const trackAudioUrl = track?.audioUrl ?? "";
+  const trackDuration = track?.duration ?? 0;
 
   const session = useRef<ListenSession>({ ...EMPTY_SESSION });
   const announced = useRef(false);
 
   useEffect(() => {
     session.current = freshSession(null);
-  }, [trackId]);
+    announced.current = false;
+  }, [trackId, trackAudioUrl, trackDuration]);
 
   useEffect(() => {
     if (userId === null) return;
+
     if (track && isPlaying) {
+      if (!session.current.startedAt) {
+        session.current.startedAt = new Date().toISOString();
+      }
       announced.current = true;
       void putNowPlaying(track, session.current.startedAt).catch(() => undefined);
     } else if (announced.current) {
@@ -49,16 +57,15 @@ export function useScrobbler(track: Track | null, currentTime: number, isPlaying
 
     if (userId === null || !track || !isPlaying) return;
 
-    if (
-      current.sent &&
-      previous !== null &&
-      previous - currentTime > MAX_JUMP_S &&
-      currentTime <= MAX_JUMP_S
-    ) {
+    const jumpedBackToStart =
+      previous !== null && previous - currentTime > MAX_JUMP_S && currentTime <= MAX_JUMP_S;
+
+    if (jumpedBackToStart) {
       session.current = freshSession(currentTime);
       void putNowPlaying(track, session.current.startedAt).catch(() => undefined);
       return;
     }
+
     if (current.sent) return;
 
     current.listened += listenedDelta(previous, currentTime);
@@ -67,7 +74,7 @@ export function useScrobbler(track: Track | null, currentTime: number, isPlaying
     current.sent = true;
     void submitScrobble(userId, {
       track: toTrackPayload(track),
-      played_at: current.startedAt,
+      played_at: current.startedAt || new Date().toISOString(),
       listened_s: Math.floor(current.listened),
     });
   }, [currentTime, track, isPlaying, userId]);
