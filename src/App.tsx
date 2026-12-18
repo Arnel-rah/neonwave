@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "./auth/AuthContext";
 import { MainView } from "./components/MainView";
@@ -8,8 +8,9 @@ import { useAudioEngine } from "./hooks/useAudioEngine";
 import { loginUrl } from "./lib/api";
 import { FriendsView } from "./profile/FriendsView";
 import { RecentView } from "./profile/RecentView";
-import type { FeedTab, NavSection, Track } from "./types/music";
 import { useScrobbler } from "./scrobbling/useScrobbler";
+import type { FeedTab, NavSection, Track } from "./types/music";
+import { importLocalFolder, revokeLocalUrls } from "./utils/localLibrary";
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
@@ -132,48 +133,100 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [engineError, setEngineError] = useState<string | null>(null);
+  const [localTracks, setLocalTracks] = useState<Track[]>([]);
+  const localUrlsRef = useRef<string[]>([]);
+
+  const isLocalLibrary = localTracks.length > 0;
+  const activeCatalog = useMemo(
+    () => (isLocalLibrary ? localTracks : ALL_TRACKS),
+    [isLocalLibrary, localTracks],
+  );
+  const activeHeroTrack = localTracks[0] ?? HERO_TRACK;
+
+  const handleEngineError = useCallback((message: string) => {
+    setEngineError(message);
+  }, []);
 
   const engine = useAudioEngine({
     initialQueue: ALL_TRACKS,
     initialTrackId: "pop-1",
-    onError: (message) => setEngineError(message),
+    onError: handleEngineError,
   });
 
-  const currentTrack = engine.currentTrack ?? POPULAR_TRACKS[0];
+  const selectTrack = engine.selectTrack;
+  const togglePlay = engine.togglePlay;
+  const currentTrack = engine.currentTrack ?? activeCatalog[0] ?? POPULAR_TRACKS[0];
+
   useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
 
+  useEffect(() => {
+    return () => {
+      revokeLocalUrls(localUrlsRef.current);
+    };
+  }, []);
+
   const filteredHottest = useMemo(() => {
+    const source = isLocalLibrary ? localTracks : HOTTEST_TRACKS;
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return HOTTEST_TRACKS;
-    return HOTTEST_TRACKS.filter(
-      (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
-    );
-  }, [searchQuery]);
+    const list = q
+      ? source.filter(
+          (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
+        )
+      : source;
+    return isLocalLibrary ? list.slice(0, 4) : list;
+  }, [isLocalLibrary, localTracks, searchQuery]);
 
   const filteredPopular = useMemo(() => {
+    const source = isLocalLibrary ? localTracks : POPULAR_TRACKS;
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return POPULAR_TRACKS.slice(0, 4);
-    return POPULAR_TRACKS.filter(
-      (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
-    );
-  }, [searchQuery]);
+    if (q) {
+      return source.filter(
+        (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
+      );
+    }
+    return isLocalLibrary ? localTracks.slice(4) : POPULAR_TRACKS.slice(0, 4);
+  }, [isLocalLibrary, localTracks, searchQuery]);
+
+  const handleImportFolder = useCallback(
+    async (files: FileList) => {
+      setEngineError(null);
+      const { tracks, objectUrls } = await importLocalFolder(files);
+      if (tracks.length === 0) {
+        revokeLocalUrls(objectUrls);
+        setEngineError("Aucun fichier audio compatible trouvé dans ce dossier.");
+        return;
+      }
+
+      const previousUrls = localUrlsRef.current;
+      localUrlsRef.current = objectUrls;
+      setLocalTracks(tracks);
+      selectTrack(tracks[0], tracks);
+      revokeLocalUrls(previousUrls);
+    },
+    [selectTrack],
+  );
 
   const handleSelectTrack = useCallback(
     (track: Track) => {
       setEngineError(null);
-      engine.selectTrack(track, ALL_TRACKS);
+      selectTrack(track, activeCatalog);
     },
-    [engine],
+    [activeCatalog, selectTrack],
   );
 
   const handlePlayHero = useCallback(() => {
     setEngineError(null);
-    if (engine.currentTrack?.id === HERO_TRACK.id) {
-      engine.togglePlay();
+    if (engine.currentTrack?.id === activeHeroTrack.id) {
+      togglePlay();
       return;
     }
-    engine.selectTrack(HERO_TRACK, ALL_TRACKS);
-  }, [engine]);
+    selectTrack(activeHeroTrack, activeCatalog);
+  }, [activeCatalog, activeHeroTrack, engine.currentTrack?.id, selectTrack, togglePlay]);
+
+  const togglePlayRef = useRef(togglePlay);
+  useEffect(() => {
+    togglePlayRef.current = togglePlay;
+  }, [togglePlay]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -185,12 +238,12 @@ export default function App() {
         setSearchOpen((prev) => !prev);
       } else if (e.code === "Space") {
         e.preventDefault();
-        engine.togglePlay();
+        togglePlayRef.current();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [engine]);
+  }, []);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#12101c] text-slate-100">
@@ -198,6 +251,7 @@ export default function App() {
         activeSection={activeSection}
         onSelectSection={setActiveSection}
         onFocusSearch={() => setSearchOpen(true)}
+        onImportFolder={(files) => void handleImportFolder(files)}
         user={user}
         authStatus={authStatus}
         onLogin={() => window.location.assign(loginUrl)}
@@ -241,7 +295,7 @@ export default function App() {
               onToggleSearch={setSearchOpen}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              heroTrack={HERO_TRACK}
+              heroTrack={activeHeroTrack}
               hottestTracks={filteredHottest}
               popularTracks={filteredPopular}
               currentTrack={currentTrack}
@@ -261,7 +315,7 @@ export default function App() {
             duration={engine.duration}
             shuffle={engine.shuffle}
             repeatMode={engine.repeatMode}
-            onTogglePlay={engine.togglePlay}
+            onTogglePlay={togglePlay}
             onPrev={engine.prev}
             onNext={engine.next}
             onSeek={engine.seek}
