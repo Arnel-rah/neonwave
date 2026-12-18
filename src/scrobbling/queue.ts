@@ -33,11 +33,12 @@ function loadQueue(): QueuedScrobble[] {
   }
 }
 
-function saveQueue(items: QueuedScrobble[]): void {
+function saveQueue(items: QueuedScrobble[]): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(-MAX_QUEUE)));
+    return true;
   } catch {
-    throw new Error("Failed to save scrobble queue to localStorage");
+    return false;
   }
 }
 
@@ -79,7 +80,9 @@ export async function submitScrobble(userId: number, payload: ScrobblePayload): 
     void flushQueue(userId);
   } catch (error) {
     if (!isRetryable(error)) return;
-    saveQueue([...loadQueue(), { id: crypto.randomUUID(), userId, payload }]);
-    window.setTimeout(() => void flushQueue(userId), RETRY_DELAY_MS);
+    const saved = saveQueue([...loadQueue(), { id: crypto.randomUUID(), userId, payload }]);
+    if (saved) {
+      window.setTimeout(() => void flushQueue(userId), RETRY_DELAY_MS);
+    }
   }
 }
