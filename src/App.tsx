@@ -141,7 +141,6 @@ export default function App() {
     () => (isLocalLibrary ? localTracks : ALL_TRACKS),
     [isLocalLibrary, localTracks],
   );
-  const activeHeroTrack = localTracks[0] ?? HERO_TRACK;
 
   const handleEngineError = useCallback((message: string) => {
     setEngineError(message);
@@ -216,12 +215,12 @@ export default function App() {
 
   const handlePlayHero = useCallback(() => {
     setEngineError(null);
-    if (engine.currentTrack?.id === activeHeroTrack.id) {
+    if (engine.currentTrack?.id === currentTrack.id) {
       togglePlay();
       return;
     }
-    selectTrack(activeHeroTrack, activeCatalog);
-  }, [activeCatalog, activeHeroTrack, engine.currentTrack?.id, selectTrack, togglePlay]);
+    selectTrack(currentTrack, activeCatalog);
+  }, [activeCatalog, currentTrack, engine.currentTrack?.id, selectTrack, togglePlay]);
 
   const togglePlayRef = useRef(togglePlay);
   useEffect(() => {
@@ -295,7 +294,7 @@ export default function App() {
               onToggleSearch={setSearchOpen}
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
-              heroTrack={activeHeroTrack}
+              heroTrack={currentTrack}
               hottestTracks={filteredHottest}
               popularTracks={filteredPopular}
               currentTrack={currentTrack}
