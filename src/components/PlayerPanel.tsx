@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FC, KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
-import { Shuffle, SkipBack, Play, Pause, SkipForward, Repeat } from "lucide-react";
+import { ListPlus, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, X } from "lucide-react";
 import type { RepeatMode, Track } from "../types/music";
 import { IconButton } from "./ui/IconButton";
 import { clamp, formatDuration } from "../utils/player";
@@ -21,6 +21,9 @@ interface PlayerPanelProps {
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
   onSelectTrack: (track: Track) => void;
+  onPlayNext?: (track: Track) => void;
+  onEnqueue?: (tracks: Track | Track[]) => void;
+  onRemoveQueueItem?: (index: number) => void;
 }
 
 const WAVE_BARS = [
@@ -308,6 +311,9 @@ interface NextSongsListProps {
   currentTrackId: string;
   isPlaying: boolean;
   onSelectTrack: (track: Track) => void;
+  onPlayNext?: (track: Track) => void;
+  onEnqueue?: (tracks: Track | Track[]) => void;
+  onRemoveQueueItem?: (index: number) => void;
 }
 
 const NextSongsList: FC<NextSongsListProps> = ({
@@ -315,6 +321,9 @@ const NextSongsList: FC<NextSongsListProps> = ({
   currentTrackId,
   isPlaying,
   onSelectTrack,
+  onPlayNext,
+  onEnqueue,
+  onRemoveQueueItem,
 }) => {
   return (
     <section
@@ -324,7 +333,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
       <div className="flex items-center justify-between">
         <h3 className="text-[15px] font-semibold text-slate-100">Next Songs</h3>
         <span className="font-mono text-xs font-medium text-slate-500 tabular-nums">
-          0{tracks.length}
+          {String(tracks.length).padStart(2, "0")}
         </span>
       </div>
 
@@ -334,61 +343,109 @@ const NextSongsList: FC<NextSongsListProps> = ({
             const isCurrent = track.id === currentTrackId;
 
             return (
-              <motion.button
-                key={track.id}
+              <motion.div
+                key={`${track.id}-${idx}`}
                 layout
-                type="button"
-                onClick={() => onSelectTrack(track)}
                 initial={{ opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -16 }}
                 transition={{ ...SPRING, delay: idx * 0.04 }}
-                whileTap={{ scale: 0.98 }}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl p-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60 [@media(max-height:600px)]:p-1 ${
+                className={`group flex w-full items-center justify-between gap-1.5 rounded-xl p-1.5 transition-colors [@media(max-height:600px)]:p-1 ${
                   isCurrent
                     ? "bg-[#1c192b]/95 shadow-[inset_2px_0_0_#38bdf8]"
                     : "hover:bg-[#1c192b]/50"
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className={`w-4 shrink-0 font-mono text-[11px] tabular-nums ${
-                      isCurrent ? "text-[#38bdf8]" : "text-slate-600"
-                    }`}
-                  >
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-
-                  <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#1c192b] [@media(max-height:600px)]:h-6 [@media(max-height:600px)]:w-6">
-                    <img
-                      src={track.coverUrl}
-                      alt={track.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <p
-                      className={`truncate text-sm leading-snug font-semibold [@media(max-height:600px)]:text-xs ${
-                        isCurrent ? "text-[#38bdf8]" : "text-slate-100"
+                <button
+                  type="button"
+                  onClick={() => onSelectTrack(track)}
+                  className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`w-4 shrink-0 font-mono text-[11px] tabular-nums ${
+                        isCurrent ? "text-[#38bdf8]" : "text-slate-600"
                       }`}
                     >
-                      {track.title}
-                    </p>
-                    <p className="truncate text-xs leading-snug text-slate-400 [@media(max-height:600px)]:text-[11px]">
-                      {track.artist}
-                    </p>
-                  </div>
-                </div>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
 
-                {isCurrent && isPlaying ? (
-                  <EqualizerIcon />
-                ) : (
-                  <span className="shrink-0 font-mono text-xs text-slate-500 tabular-nums [@media(max-height:600px)]:text-[11px]">
-                    {formatDuration(track.duration)}
-                  </span>
-                )}
-              </motion.button>
+                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#1c192b] [@media(max-height:600px)]:h-6 [@media(max-height:600px)]:w-6">
+                      <img
+                        src={track.coverUrl}
+                        alt={track.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <p
+                        className={`truncate text-sm leading-snug font-semibold [@media(max-height:600px)]:text-xs ${
+                          isCurrent ? "text-[#38bdf8]" : "text-slate-100"
+                        }`}
+                      >
+                        {track.title}
+                      </p>
+                      <p className="truncate text-xs leading-snug text-slate-400 [@media(max-height:600px)]:text-[11px]">
+                        {track.artist}
+                      </p>
+                    </div>
+                  </div>
+
+                  {isCurrent && isPlaying ? (
+                    <EqualizerIcon />
+                  ) : (
+                    <span className="shrink-0 font-mono text-xs text-slate-500 tabular-nums [@media(max-height:600px)]:text-[11px]">
+                      {formatDuration(track.duration)}
+                    </span>
+                  )}
+                </button>
+
+                <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  {onPlayNext && (
+                    <button
+                      type="button"
+                      title="Play next"
+                      aria-label={`Play ${track.title} next`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPlayNext(track);
+                      }}
+                      className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-cyan-300"
+                    >
+                      <SkipForward className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  {onEnqueue && (
+                    <button
+                      type="button"
+                      title="Add to queue"
+                      aria-label={`Add ${track.title} to queue`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEnqueue(track);
+                      }}
+                      className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-fuchsia-300"
+                    >
+                      <ListPlus className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  {onRemoveQueueItem && (
+                    <button
+                      type="button"
+                      title="Remove from queue"
+                      aria-label={`Remove ${track.title} from queue`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemoveQueueItem(idx);
+                      }}
+                      className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-white/10 hover:text-rose-300"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              </motion.div>
             );
           })}
         </AnimatePresence>
@@ -412,6 +469,9 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
   onToggleShuffle,
   onCycleRepeat,
   onSelectTrack,
+  onPlayNext,
+  onEnqueue,
+  onRemoveQueueItem,
 }) => {
   const effectiveDuration = duration ?? currentTrack.duration;
 
@@ -526,12 +586,15 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
           </motion.div>
         </div>
 
-        <motion.div variants={item}>
+        <motion.div variants={item} className="min-h-0 flex-1 overflow-y-auto pr-1">
           <NextSongsList
             tracks={nextSongs}
             currentTrackId={currentTrack.id}
             isPlaying={isPlaying}
             onSelectTrack={onSelectTrack}
+            onPlayNext={onPlayNext}
+            onEnqueue={onEnqueue}
+            onRemoveQueueItem={onRemoveQueueItem}
           />
         </motion.div>
       </motion.aside>

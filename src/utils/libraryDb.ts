@@ -1,0 +1,157 @@
+import type { Track } from "../types/music";
+
+const DB_NAME = "auralis-library-db";
+const DB_VERSION = 1;
+const STORE_TRACKS = "tracks";
+
+export interface PersistedTrackRecord {
+  id: string;
+  title: string;
+  artist: string;
+  album: string;
+  subtitle?: string;
+  number?: string;
+  year?: string;
+  duration: number;
+  relativePath: string;
+  size: number;
+  lastModified: number;
+  file: File;
+  coverBlob?: Blob;
+  importedAt: number;
+}
+
+function isIndexedDbAvailable(): boolean {
+  return typeof window !== "undefined" && typeof window.indexedDB !== "undefined";
+}
+
+function openLibraryDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (!isIndexedDbAvailable()) {
+      reject(new Error("IndexedDB is not available in this environment."));
+      return;
+    }
+
+    const request = window.indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE_TRACKS)) {
+        const store = db.createObjectStore(STORE_TRACKS, { keyPath: "id" });
+        store.createIndex("importedAt", "importedAt", { unique: false });
+        store.createIndex("relativePath", "relativePath", { unique: false });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Failed to open IndexedDB."));
+  });
+}
+
+function runTransaction<T>(
+  mode: IDBTransactionMode,
+  executor: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+  return openLibraryDb().then(
+    (db) =>
+      new Promise<T>((resolve, reject) => {
+        const tx = db.transaction(STORE_TRACKS, mode);
+        const store = tx.objectStore(STORE_TRACKS);
+        const req = executor(store);
+
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error ?? new Error("IndexedDB request failed."));
+        tx.oncomplete = () => {
+          db.close();
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error ?? new Error("IndexedDB transaction aborted."));
+        };
+        tx.onerror = () => {
+          db.close();
+          reject(tx.error ?? new Error("IndexedDB transaction failed."));
+        };
+      }),
+  );
+}
+
+export async function savePersistedTracks(records: PersistedTrackRecord[]): Promise<void> {
+  const db = await openLibraryDb();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_TRACKS, "readwrite");
+    const store = tx.objectStore(STORE_TRACKS);
+
+    store.clear();
+    for (const record of records) {
+      store.put(record);
+    }
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onabort = () => {
+      db.close();
+      reject(tx.error ?? new Error("Failed to save tracks in IndexedDB (aborted)."));
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error ?? new Error("Failed to save tracks in IndexedDB."));
+    };
+  });
+}
+
+export async function loadPersistedTracks(): Promise<PersistedTrackRecord[]> {
+  if (!isIndexedDbAvailable()) return [];
+
+  const rows = await runTransaction<PersistedTrackRecord[]>("readonly", (store) => store.getAll());
+  return [...rows].sort((a, b) => a.importedAt - b.importedAt);
+}
+
+export async function clearPersistedTracks(): Promise<void> {
+  if (!isIndexedDbAvailable()) return;
+  await runTransaction("readwrite", (store) => store.clear());
+}
+
+export function hydratePersistedTrack(
+  record: PersistedTrackRecord,
+  index = 0,
+): {
+  track: Track;
+  objectUrls: string[];
+} {
+  const audioUrl = URL.createObjectURL(record.file);
+  const objectUrls = [audioUrl];
+
+  let coverUrl = "";
+  if (record.coverBlob) {
+    coverUrl = URL.createObjectURL(record.coverBlob);
+    objectUrls.push(coverUrl);
+  }
+
+  return {
+    track: {
+      id: record.id,
+      title: record.title,
+      artist: record.artist,
+      album: record.album,
+      subtitle: record.subtitle,
+      number: record.number || String(index + 1).padStart(2, "0"),
+      year: record.year ?? "",
+      duration: record.duration,
+      coverUrl,
+      audioUrl,
+    },
+    objectUrls,
+  };
+}
+
+export function revokeObjectUrls(urls: string[]): void {
+  for (const url of urls) {
+    if (url.startsWith("blob:")) {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
