@@ -8,6 +8,17 @@ import { TrackCard } from "./ui/TrackCard";
 
 type ViewMode = "grid" | "list";
 
+const VIEW_MODE_KEY = "auralis:popularViewMode";
+
+function readInitialViewMode(): ViewMode {
+  try {
+    const saved = window.localStorage.getItem(VIEW_MODE_KEY);
+    return saved === "list" ? "list" : "grid";
+  } catch {
+    return "grid";
+  }
+}
+
 interface MainViewProps {
   activeTab: FeedTab;
   onSelectTab: (tab: FeedTab) => void;
@@ -62,13 +73,58 @@ export const MainView: React.FC<MainViewProps> = ({
   onLogout,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [popularViewMode, setPopularViewMode] = useState<ViewMode>("grid");
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [popularViewMode, setPopularViewMode] = useState<ViewMode>(readInitialViewMode);
+  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VIEW_MODE_KEY, popularViewMode);
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [popularViewMode]);
 
   useEffect(() => {
     if (searchOpen) {
       inputRef.current?.focus();
     }
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (popularViewMode !== "list" || popularTracks.length === 0) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      const tag = el?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || el?.isContentEditable) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setFocusedIndex((prev) => {
+          const next = prev < popularTracks.length - 1 ? prev + 1 : 0;
+          rowRefs.current[next]?.scrollIntoView({ block: "nearest" });
+          return next;
+        });
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setFocusedIndex((prev) => {
+          const next = prev > 0 ? prev - 1 : popularTracks.length - 1;
+          rowRefs.current[next]?.scrollIntoView({ block: "nearest" });
+          return next;
+        });
+      } else if (e.key === "Enter" && focusedIndex >= 0 && focusedIndex < popularTracks.length) {
+        const track = popularTracks[focusedIndex];
+        if (track) {
+          e.preventDefault();
+          onSelectTrack(track);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [focusedIndex, onSelectTrack, popularTracks, popularViewMode]);
 
   const isHeroPlaying = currentTrack.id === heroTrack.id && isPlaying;
   const heroCoverUrl = heroTrack.coverUrl || currentTrack.coverUrl;
@@ -283,16 +339,26 @@ export const MainView: React.FC<MainViewProps> = ({
               {popularTracks.map((track, idx) => {
                 const isCurrent = track.id === currentTrack.id;
                 const isTrackPlaying = isCurrent && isPlaying;
+                const isFocused = idx === focusedIndex;
 
                 return (
                   <button
                     key={track.id}
+                    ref={(el) => {
+                      rowRefs.current[idx] = el;
+                    }}
                     type="button"
-                    onClick={() => onSelectTrack(track)}
+                    onMouseEnter={() => setFocusedIndex(idx)}
+                    onClick={() => {
+                      setFocusedIndex(idx);
+                      onSelectTrack(track);
+                    }}
                     className={`group grid w-full cursor-pointer grid-cols-[2.75rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem] items-center gap-3 px-2 py-2.5 text-left transition-colors ${
                       isCurrent
                         ? "bg-gradient-to-r from-[#38bdf8]/15 via-[#e879f9]/10 to-transparent"
-                        : "hover:bg-white/[0.04]"
+                        : isFocused
+                          ? "bg-white/[0.06]"
+                          : "hover:bg-white/[0.04]"
                     }`}
                   >
                     <span className="flex items-center font-mono text-[13px] text-slate-400">
@@ -304,7 +370,13 @@ export const MainView: React.FC<MainViewProps> = ({
                         </span>
                       ) : (
                         <span
-                          className={isCurrent ? "text-cyan-300" : "group-hover:text-fuchsia-300"}
+                          className={
+                            isCurrent
+                              ? "text-cyan-300"
+                              : isFocused
+                                ? "text-fuchsia-300"
+                                : "group-hover:text-fuchsia-300"
+                          }
                         >
                           {track.number || String(idx + 1).padStart(2, "0")}
                         </span>
