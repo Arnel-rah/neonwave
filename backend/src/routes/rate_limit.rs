@@ -11,6 +11,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use axum_extra::extract::cookie::CookieJar;
+use sqlx::PgPool;
+use uuid::Uuid;
 
 use crate::{auth::SESSION_COOKIE, error::AppError};
 
@@ -50,12 +52,25 @@ impl RateLimiter {
     }
 }
 
-fn rate_limit_key(req: &Request) -> String {
-    let jar = CookieJar::from_headers(req.headers());
-    if let Some(session) = jar.get(SESSION_COOKIE).filter(|c| !c.value().is_empty()) {
-        return format!("session:{}", session.value());
-    }
+#[derive(Clone)]
+pub struct RateLimitState {
+    limiter: RateLimiter,
+    pool: PgPool,
+}
 
+impl RateLimitState {
+    pub fn new(limiter: RateLimiter, pool: PgPool) -> Self {
+        Self { limiter, pool }
+    }
+}
+
+fn session_id(req: &Request) -> Option<Uuid> {
+    CookieJar::from_headers(req.headers())
+        .get(SESSION_COOKIE)
+        .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
+}
+
+fn client_ip(req: &Request) -> Option<String> {
     let forwarded = req
         .headers()
         .get("x-forwarded-for")
@@ -64,24 +79,44 @@ fn rate_limit_key(req: &Request) -> String {
         .map(str::trim)
         .filter(|ip| !ip.is_empty());
     if let Some(ip) = forwarded {
-        return format!("ip:{ip}");
+        return Some(ip.to_owned());
     }
 
-    if let Some(ip) = req
-        .headers()
+    req.headers()
         .get("x-real-ip")
         .and_then(|value| value.to_str().ok())
         .map(str::trim)
         .filter(|ip| !ip.is_empty())
-    {
-        return format!("ip:{ip}");
+        .map(str::to_owned)
+}
+
+async fn rate_limit_key(
+    session_id: Option<Uuid>,
+    client_ip: Option<String>,
+    pool: &PgPool,
+) -> String {
+    if let Some(session_id) = session_id {
+        let user_id = sqlx::query_scalar::<_, i64>(
+            "SELECT user_id FROM sessions WHERE id = $1 AND expires_at > now()",
+        )
+        .bind(session_id)
+        .fetch_optional(pool)
+        .await
+        .ok()
+        .flatten();
+        if let Some(user_id) = user_id {
+            return format!("user:{user_id}");
+        }
     }
 
-    "ip:unknown".to_owned()
+    match client_ip {
+        Some(ip) => format!("ip:{ip}"),
+        None => "ip:unknown".to_owned(),
+    }
 }
 
 pub async fn rate_limit_middleware(
-    State(limiter): State<RateLimiter>,
+    State(state): State<RateLimitState>,
     req: Request,
     next: Next,
 ) -> Response {
@@ -92,8 +127,11 @@ pub async fn rate_limit_middleware(
     let window = now_secs / WINDOW_SECS;
     let reset_in = WINDOW_SECS - (now_secs % WINDOW_SECS);
 
-    let key = rate_limit_key(&req);
-    let count = limiter.hit(&key, window);
+    let session_id = session_id(&req);
+    let client_ip = client_ip(&req);
+    let pool = state.pool.clone();
+    let key = rate_limit_key(session_id, client_ip, &pool).await;
+    let count = state.limiter.hit(&key, window);
 
     if count > MAX_REQUESTS_PER_MINUTE {
         let mut response = AppError::RateLimited {
