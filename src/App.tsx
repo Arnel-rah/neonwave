@@ -10,6 +10,13 @@ import { FriendsView } from "./profile/FriendsView";
 import { RecentView } from "./profile/RecentView";
 import { useScrobbler } from "./scrobbling/useScrobbler";
 import type { FeedTab, NavSection, Track } from "./types/music";
+import {
+  hydratePersistedTrack,
+  loadPersistedTracks,
+  type PersistedTrackRecord,
+  revokeObjectUrls,
+  savePersistedTracks,
+} from "./utils/libraryDb";
 import { importLocalFolder, revokeLocalUrls } from "./utils/localLibrary";
 
 const HERO_TRACK: Track = {
@@ -125,6 +132,28 @@ const POPULAR_TRACKS: Track[] = [
 
 const ALL_TRACKS: Track[] = [HERO_TRACK, ...HOTTEST_TRACKS, ...POPULAR_TRACKS];
 
+function getRelativePath(file: File): string {
+  if (
+    "webkitRelativePath" in file &&
+    typeof file.webkitRelativePath === "string" &&
+    file.webkitRelativePath.length > 0
+  ) {
+    return file.webkitRelativePath;
+  }
+  return file.name;
+}
+
+async function blobUrlToBlob(url: string | undefined): Promise<Blob | undefined> {
+  if (!url || !url.startsWith("blob:")) return undefined;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return undefined;
+    return await res.blob();
+  } catch {
+    return undefined;
+  }
+}
+
 export default function App() {
   const { user, status: authStatus, logout } = useAuth();
 
@@ -135,6 +164,7 @@ export default function App() {
   const [engineError, setEngineError] = useState<string | null>(null);
   const [localTracks, setLocalTracks] = useState<Track[]>([]);
   const localUrlsRef = useRef<string[]>([]);
+  const hasUserInteractedRef = useRef(false);
 
   const isLocalLibrary = localTracks.length > 0;
   const activeCatalog = useMemo(
@@ -143,6 +173,9 @@ export default function App() {
   );
 
   const handleEngineError = useCallback((message: string) => {
+    if (!hasUserInteractedRef.current && message.toLowerCase().includes("blocked")) {
+      return;
+    }
     setEngineError(message);
   }, []);
 
@@ -152,17 +185,57 @@ export default function App() {
     onError: handleEngineError,
   });
 
-  const selectTrack = engine.selectTrack;
-  const togglePlay = engine.togglePlay;
+  const { selectTrack, togglePlay, syncCatalog, playNext, enqueue, removeAt } = engine;
   const currentTrack = engine.currentTrack ?? activeCatalog[0] ?? POPULAR_TRACKS[0];
 
   useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
 
+  // Hydratation IndexedDB au démarrage (sans autoplay)
   useEffect(() => {
+    let active = true;
+    let revokeTimer: number | undefined;
+
+    void (async () => {
+      try {
+        const records = await loadPersistedTracks();
+        if (!active || records.length === 0) return;
+
+        const hydratedTracks: Track[] = [];
+        const createdUrls: string[] = [];
+
+        records.forEach((record, index) => {
+          const { track, objectUrls } = hydratePersistedTrack(record, index);
+          hydratedTracks.push(track);
+          createdUrls.push(...objectUrls);
+        });
+
+        if (!active) {
+          revokeObjectUrls(createdUrls);
+          return;
+        }
+
+        const previousUrls = localUrlsRef.current;
+        localUrlsRef.current = createdUrls;
+        setLocalTracks(hydratedTracks);
+        syncCatalog(hydratedTracks, hydratedTracks[0]?.id);
+
+        revokeTimer = window.setTimeout(() => {
+          revokeObjectUrls(previousUrls);
+        }, 250);
+      } catch {
+        // Ignore IndexedDB hydration errors on boot
+      }
+    })();
+
     return () => {
-      revokeLocalUrls(localUrlsRef.current);
+      active = false;
+      if (revokeTimer !== undefined) {
+        window.clearTimeout(revokeTimer);
+      }
+      revokeObjectUrls(localUrlsRef.current);
+      localUrlsRef.current = [];
     };
-  }, []);
+  }, [syncCatalog]);
 
   const filteredHottest = useMemo(() => {
     const source = isLocalLibrary ? localTracks : HOTTEST_TRACKS;
@@ -188,7 +261,13 @@ export default function App() {
 
   const handleImportFolder = useCallback(
     async (files: FileList) => {
+      hasUserInteractedRef.current = true;
       setEngineError(null);
+
+      const audioFiles = Array.from(files).filter(
+        (f) => f.type.startsWith("audio/") || /\.(mp3|flac|ogg|wav|m4a|aac|opus)$/i.test(f.name),
+      );
+
       const { tracks, objectUrls } = await importLocalFolder(files);
       if (tracks.length === 0) {
         revokeLocalUrls(objectUrls);
@@ -196,30 +275,100 @@ export default function App() {
         return;
       }
 
+      const fileByRelPath = new Map<string, File>();
+      const fileByName = new Map<string, File>();
+      for (const file of audioFiles) {
+        fileByRelPath.set(getRelativePath(file), file);
+        if (!fileByName.has(file.name)) {
+          fileByName.set(file.name, file);
+        }
+      }
+
       const previousUrls = localUrlsRef.current;
       localUrlsRef.current = objectUrls;
       setLocalTracks(tracks);
-      selectTrack(tracks[0], tracks);
-      revokeLocalUrls(previousUrls);
+
+      const firstPlayable = tracks.find((t) => Boolean(t.audioUrl)) ?? tracks[0];
+      if (firstPlayable?.audioUrl) {
+        selectTrack(firstPlayable, tracks, true);
+      } else {
+        syncCatalog(tracks, tracks[0]?.id);
+      }
+
+      window.setTimeout(() => {
+        revokeObjectUrls(previousUrls);
+      }, 250);
+
+      const now = Date.now();
+      const records: PersistedTrackRecord[] = [];
+
+      for (let i = 0; i < tracks.length; i += 1) {
+        const track = tracks[i];
+        const matchedFile =
+          fileByRelPath.get(track.id) ?? fileByName.get(track.title) ?? audioFiles[i];
+
+        if (!matchedFile || matchedFile.size === 0) continue;
+
+        const coverBlob = await blobUrlToBlob(track.coverUrl);
+
+        records.push({
+          id: track.id,
+          title: track.title,
+          artist: track.artist,
+          album: track.album,
+          subtitle: track.subtitle,
+          number: track.number,
+          year: track.year,
+          duration: track.duration,
+          relativePath: getRelativePath(matchedFile),
+          size: matchedFile.size,
+          lastModified: matchedFile.lastModified,
+          file: matchedFile,
+          coverBlob,
+          importedAt: now + i,
+        });
+      }
+
+      if (records.length > 0) {
+        try {
+          await savePersistedTracks(records);
+        } catch {
+          // Keep in-memory library usable if IndexedDB quota is exceeded
+        }
+      }
     },
-    [selectTrack],
+    [selectTrack, syncCatalog],
   );
 
   const handleSelectTrack = useCallback(
     (track: Track) => {
+      hasUserInteractedRef.current = true;
       setEngineError(null);
-      selectTrack(track, activeCatalog);
+
+      if (!track.audioUrl) {
+        setEngineError("Source audio indisponible : importez un dossier local pour lire ce titre.");
+        return;
+      }
+
+      selectTrack(track, activeCatalog, true);
     },
     [activeCatalog, selectTrack],
   );
 
   const handlePlayHero = useCallback(() => {
+    hasUserInteractedRef.current = true;
     setEngineError(null);
+
+    if (!currentTrack.audioUrl) {
+      setEngineError("Source audio indisponible : importez un dossier local pour lire ce titre.");
+      return;
+    }
+
     if (engine.currentTrack?.id === currentTrack.id) {
       togglePlay();
       return;
     }
-    selectTrack(currentTrack, activeCatalog);
+    selectTrack(currentTrack, activeCatalog, true);
   }, [activeCatalog, currentTrack, engine.currentTrack?.id, selectTrack, togglePlay]);
 
   const togglePlayRef = useRef(togglePlay);
@@ -237,6 +386,7 @@ export default function App() {
         setSearchOpen((prev) => !prev);
       } else if (e.code === "Space") {
         e.preventDefault();
+        hasUserInteractedRef.current = true;
         togglePlayRef.current();
       }
     };
@@ -314,13 +464,25 @@ export default function App() {
             duration={engine.duration}
             shuffle={engine.shuffle}
             repeatMode={engine.repeatMode}
-            onTogglePlay={togglePlay}
-            onPrev={engine.prev}
-            onNext={engine.next}
+            onTogglePlay={() => {
+              hasUserInteractedRef.current = true;
+              togglePlay();
+            }}
+            onPrev={() => {
+              hasUserInteractedRef.current = true;
+              engine.prev();
+            }}
+            onNext={() => {
+              hasUserInteractedRef.current = true;
+              engine.next();
+            }}
             onSeek={engine.seek}
             onToggleShuffle={engine.toggleShuffle}
             onCycleRepeat={engine.cycleRepeat}
             onSelectTrack={handleSelectTrack}
+            onPlayNext={playNext}
+            onEnqueue={enqueue}
+            onRemoveQueueItem={removeAt}
           />
         </div>
       </div>
