@@ -1,0 +1,88 @@
+mod common;
+
+use axum::{
+    body::Body,
+    http::{Request, StatusCode, header},
+};
+use common::{body_json, request, seed_user, session_cookie, test_app};
+use sqlx::PgPool;
+use tower::ServiceExt;
+
+fn request_from(method: &str, uri: &str, forwarded_for: &str) -> Request<Body> {
+    Request::builder()
+        .method(method)
+        .uri(uri)
+        .header("x-forwarded-for", forwarded_for)
+        .body(Body::empty())
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn sixty_requests_per_minute_are_allowed_then_rejected(pool: PgPool) {
+    let user_id = seed_user(&pool, 1, "nel").await;
+    let cookie = session_cookie(&pool, user_id).await;
+    let app = test_app(pool);
+
+    for index in 0..60 {
+        let response = app
+            .clone()
+            .oneshot(request("GET", "/api/v1/me", Some(cookie.clone()), None))
+            .await
+            .unwrap();
+        assert_eq!(
+            response.status(),
+            StatusCode::OK,
+            "request {index} should be allowed"
+        );
+        assert_eq!(response.headers()["x-ratelimit-limit"], "60");
+    }
+
+    let response = app
+        .clone()
+        .oneshot(request("GET", "/api/v1/me", Some(cookie), None))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(response.headers()["x-ratelimit-limit"], "60");
+    assert_eq!(response.headers()["x-ratelimit-remaining"], "0");
+    let retry_after: u64 = response.headers()[header::RETRY_AFTER]
+        .to_str()
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((1..=60).contains(&retry_after));
+    assert_eq!(body_json(response).await["error"]["code"], "rate_limited");
+
+    let health = app
+        .oneshot(request("GET", "/livez", None, None))
+        .await
+        .unwrap();
+    assert_eq!(health.status(), StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn anonymous_clients_are_limited_per_forwarded_ip(pool: PgPool) {
+    let app = test_app(pool);
+
+    for _ in 0..60 {
+        let response = app
+            .clone()
+            .oneshot(request_from("GET", "/api/v1/me", "203.0.113.1"))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+
+    let limited = app
+        .clone()
+        .oneshot(request_from("GET", "/api/v1/me", "203.0.113.1"))
+        .await
+        .unwrap();
+    assert_eq!(limited.status(), StatusCode::TOO_MANY_REQUESTS);
+
+    let other = app
+        .oneshot(request_from("GET", "/api/v1/me", "203.0.113.2"))
+        .await
+        .unwrap();
+    assert_eq!(other.status(), StatusCode::UNAUTHORIZED);
+}
