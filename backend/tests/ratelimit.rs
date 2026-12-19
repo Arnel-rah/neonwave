@@ -7,11 +7,22 @@ use axum::{
 use common::{body_json, request, seed_user, session_cookie, test_app};
 use sqlx::PgPool;
 use tower::ServiceExt;
+use uuid::Uuid;
 
 fn request_from(method: &str, uri: &str, forwarded_for: &str) -> Request<Body> {
     Request::builder()
         .method(method)
         .uri(uri)
+        .header("x-forwarded-for", forwarded_for)
+        .body(Body::empty())
+        .unwrap()
+}
+
+fn forged_session_request(forwarded_for: &str) -> Request<Body> {
+    Request::builder()
+        .method("GET")
+        .uri("/api/v1/me")
+        .header("cookie", format!("auralus_session={}", Uuid::new_v4()))
         .header("x-forwarded-for", forwarded_for)
         .body(Body::empty())
         .unwrap()
@@ -85,4 +96,24 @@ async fn anonymous_clients_are_limited_per_forwarded_ip(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(other.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[sqlx::test]
+async fn forged_session_cookies_cannot_bypass_the_limit(pool: PgPool) {
+    let app = test_app(pool);
+
+    for _ in 0..60 {
+        let response = app
+            .clone()
+            .oneshot(forged_session_request("198.51.100.7"))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+
+    let limited = app
+        .oneshot(forged_session_request("198.51.100.7"))
+        .await
+        .unwrap();
+    assert_eq!(limited.status(), StatusCode::TOO_MANY_REQUESTS);
 }
