@@ -99,4 +99,56 @@ describe("useMediaSession", () => {
     const clearedCalls = setActionHandler.mock.calls.filter(([, handler]) => handler === null);
     expect(clearedCalls.length).toBeGreaterThanOrEqual(5);
   });
+
+  it("keeps a positive playback rate when the player is paused", () => {
+    const handlers = {
+      onPlay: vi.fn(),
+      onPause: vi.fn(),
+      onPrev: vi.fn(),
+      onNext: vi.fn(),
+      onSeek: vi.fn(),
+    };
+
+    renderHook(() =>
+      useMediaSession({
+        track: TRACK,
+        isPlaying: false,
+        currentTime: 42,
+        duration: 240,
+        ...handlers,
+      }),
+    );
+
+    expect(navigator.mediaSession.playbackState).toBe("paused");
+    expect(setPositionState).toHaveBeenCalledWith({
+      duration: 240,
+      playbackRate: 1,
+      position: 42,
+    });
+  });
+
+  it("ignores media session calls rejected by the browser", () => {
+    setActionHandler.mockImplementation(() => {
+      throw new Error("Not supported");
+    });
+    setPositionState.mockImplementation(() => {
+      throw new Error("Not supported");
+    });
+
+    expect(() =>
+      renderHook(() =>
+        useMediaSession({
+          track: TRACK,
+          isPlaying: true,
+          currentTime: 42,
+          duration: 240,
+          onPlay: vi.fn(),
+          onPause: vi.fn(),
+          onPrev: vi.fn(),
+          onNext: vi.fn(),
+          onSeek: vi.fn(),
+        }),
+      ),
+    ).not.toThrow();
+  });
 });
