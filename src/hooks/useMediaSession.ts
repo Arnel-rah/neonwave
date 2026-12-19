@@ -22,6 +22,14 @@ function guessArtworkType(url: string): string | undefined {
   return undefined;
 }
 
+function safely(action: () => void) {
+  try {
+    action();
+  } catch {
+    return;
+  }
+}
+
 export function useMediaSession({
   track,
   isPlaying,
@@ -50,25 +58,22 @@ export function useMediaSession({
       artwork.push(type ? { src: track.coverUrl, type } : { src: track.coverUrl });
     }
 
-    try {
+    if (typeof MediaMetadata === "undefined") return;
+    safely(() => {
       ms.metadata = new MediaMetadata({
         title: track.title,
         artist: track.artist,
         album: track.album,
         artwork,
       });
-    } catch {
-      throw new Error("Not supported");
-    }
+    });
   }, [track]);
 
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
-    try {
+    safely(() => {
       navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
-    } catch {
-      throw new Error("Not supported");
-    }
+    });
   }, [isPlaying]);
 
   useEffect(() => {
@@ -107,20 +112,12 @@ export function useMediaSession({
     ];
 
     for (const [action, handler] of handlers) {
-      try {
-        ms.setActionHandler(action, handler);
-      } catch {
-        throw new Error("Not supported");
-      }
+      safely(() => ms.setActionHandler(action, handler));
     }
 
     return () => {
       for (const [action] of handlers) {
-        try {
-          ms.setActionHandler(action, null);
-        } catch {
-          throw new Error("Not");
-        }
+        safely(() => ms.setActionHandler(action, null));
       }
     };
   }, [currentTime, duration, onNext, onPause, onPlay, onPrev, onSeek]);
@@ -136,15 +133,13 @@ export function useMediaSession({
     if (!isStateTransition && now - lastPositionSyncRef.current < 900) return;
 
     const clampedPosition = Math.min(Math.max(0, currentTime), duration);
-    try {
+    safely(() => {
       navigator.mediaSession.setPositionState({
         duration,
-        playbackRate: isPlaying ? 1 : 0,
+        playbackRate: 1,
         position: clampedPosition,
       });
       lastPositionSyncRef.current = clampedPosition;
-    } catch {
-      throw new Error("Not");
-    }
+    });
   }, [currentTime, duration, isPlaying]);
 }
