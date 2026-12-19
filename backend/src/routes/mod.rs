@@ -14,10 +14,10 @@ use axum::{
 };
 
 use crate::state::AppState;
-use rate_limit::{RateLimiter, rate_limit_middleware};
+use rate_limit::{RateLimitState, RateLimiter, rate_limit_middleware};
 
 pub fn router(state: AppState) -> Router {
-    let limiter = RateLimiter::new();
+    let rate_limit_state = RateLimitState::new(RateLimiter::new(), state.pool.clone());
 
     let api = Router::new()
         .route("/auth/github/login", get(auth::login))
@@ -48,7 +48,7 @@ pub fn router(state: AppState) -> Router {
             get(users::now_playing_stream),
         )
         .layer(middleware::from_fn_with_state(
-            limiter,
+            rate_limit_state,
             rate_limit_middleware,
         ));
 
