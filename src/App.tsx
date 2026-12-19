@@ -190,7 +190,6 @@ export default function App() {
 
   useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
 
-  // Hydratation IndexedDB au démarrage (sans autoplay)
   useEffect(() => {
     let active = true;
     let revokeTimer: number | undefined;
@@ -223,7 +222,7 @@ export default function App() {
           revokeObjectUrls(previousUrls);
         }, 250);
       } catch {
-        // Ignore IndexedDB hydration errors on boot
+        throw new Error("Not implemented");
       }
     })();
 
@@ -333,7 +332,7 @@ export default function App() {
         try {
           await savePersistedTracks(records);
         } catch {
-          // Keep in-memory library usable if IndexedDB quota is exceeded
+          throw new Error("Not implemented");
         }
       }
     },
@@ -462,6 +461,7 @@ export default function App() {
             isPlaying={engine.isPlaying}
             currentTime={engine.currentTime}
             duration={engine.duration}
+            audioElement={engine.audioElement}
             shuffle={engine.shuffle}
             repeatMode={engine.repeatMode}
             onTogglePlay={() => {
@@ -482,7 +482,7 @@ export default function App() {
             onSelectTrack={handleSelectTrack}
             onPlayNext={playNext}
             onEnqueue={enqueue}
-            onRemoveQueueItem={removeAt}
+            onRemoveQueueItem={(idx) => removeAt(engine.currentIndex + 1 + idx)}
           />
         </div>
       </div>

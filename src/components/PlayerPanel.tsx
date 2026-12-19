@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FC, KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
 import { ListPlus, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, X } from "lucide-react";
+import { useWaveform } from "../hooks/useWaveform";
 import type { RepeatMode, Track } from "../types/music";
 import { IconButton } from "./ui/IconButton";
 import { clamp, formatDuration } from "../utils/player";
@@ -12,6 +13,7 @@ interface PlayerPanelProps {
   isPlaying: boolean;
   currentTime: number;
   duration?: number;
+  audioElement?: HTMLAudioElement | null;
   shuffle: boolean;
   repeatMode: RepeatMode;
   onTogglePlay: () => void;
@@ -26,10 +28,7 @@ interface PlayerPanelProps {
   onRemoveQueueItem?: (index: number) => void;
 }
 
-const WAVE_BARS = [
-  24, 44, 30, 60, 84, 50, 38, 72, 94, 58, 34, 52, 78, 66, 44, 30, 48, 68, 40, 26, 36, 58, 44, 30,
-  52, 38, 24, 62, 48, 30, 44, 34, 20, 38, 30, 20,
-];
+const WAVE_BAR_COUNT = 36;
 
 const SPRING = { type: "spring", stiffness: 380, damping: 28 } as const;
 
@@ -48,6 +47,8 @@ const item: Variants = {
 };
 
 interface WaveformScrubberProps {
+  audioElement?: HTMLAudioElement | null;
+  trackId: string;
   currentTime: number;
   duration: number;
   isPlaying: boolean;
@@ -55,17 +56,25 @@ interface WaveformScrubberProps {
 }
 
 const WaveformScrubber: FC<WaveformScrubberProps> = ({
+  audioElement = null,
+  trackId,
   currentTime,
   duration,
   isPlaying,
   onSeek,
 }) => {
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+  const { bars, isLive } = useWaveform({
+    audioElement,
+    isPlaying,
+    barCount: WAVE_BAR_COUNT,
+    seedKey: trackId,
+  });
 
   const safeDuration = Math.max(1, Math.floor(duration));
   const safeCurrentTime = clamp(Math.floor(currentTime), 0, safeDuration);
   const progressRatio = safeCurrentTime / safeDuration;
-  const playheadIdx = Math.floor(progressRatio * WAVE_BARS.length);
+  const playheadIdx = Math.floor(progressRatio * bars.length);
 
   const getRatio = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -120,12 +129,12 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
         className="flex h-8 cursor-pointer items-center gap-0.75 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 [@media(max-height:600px)]:h-5"
       >
-        {WAVE_BARS.map((height, idx) => {
-          const barRatio = idx / WAVE_BARS.length;
+        {bars.map((height, idx) => {
+          const barRatio = idx / bars.length;
           const isPlayed = barRatio <= progressRatio;
           const isPreview = hoverRatio !== null && !isPlayed && barRatio <= hoverRatio;
           const isNearPlayhead = Math.abs(idx - playheadIdx) <= 2;
-          const shouldPulse = isPlaying && isNearPlayhead;
+          const shouldPulse = isPlaying && !isLive && isNearPlayhead;
 
           return (
             <motion.span
@@ -133,18 +142,20 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
               style={{ height: `${height}%`, originY: 0.5 }}
               initial={{ scaleY: 0, opacity: 0 }}
               animate={{
-                scaleY: shouldPulse ? [1, 1.3, 1] : 1,
+                scaleY: isLive ? 1 : shouldPulse ? [1, 1.3, 1] : 1,
                 opacity: 1,
               }}
               transition={
-                shouldPulse
-                  ? {
-                      duration: 0.7,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                      delay: Math.abs(idx - playheadIdx) * 0.08,
-                    }
-                  : { ...SPRING, delay: idx * 0.012 }
+                isLive
+                  ? { duration: 0.08, ease: "linear" }
+                  : shouldPulse
+                    ? {
+                        duration: 0.7,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        delay: Math.abs(idx - playheadIdx) * 0.08,
+                      }
+                    : { ...SPRING, delay: idx * 0.012 }
               }
               whileHover={{ scaleY: 1.12 }}
               className={`flex-1 rounded-full transition-colors duration-200 ${
@@ -460,6 +471,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
   isPlaying,
   currentTime,
   duration,
+  audioElement = null,
   shuffle,
   repeatMode,
   onTogglePlay,
@@ -565,6 +577,8 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
 
           <motion.div variants={item}>
             <WaveformScrubber
+              audioElement={audioElement}
+              trackId={currentTrack.id}
               currentTime={currentTime}
               duration={effectiveDuration}
               isPlaying={isPlaying}

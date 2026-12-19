@@ -1,229 +1,400 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import type { RepeatMode, Track } from "../types/music";
+import { clamp } from "../utils/player";
+import { useMediaSession } from "./useMediaSession";
 import { usePlaybackQueue } from "./usePlaybackQueue";
 
-interface UseAudioEngineOptions {
+export interface UseAudioEngineOptions {
   initialQueue: Track[];
   initialTrackId?: string;
   onError?: (message: string) => void;
 }
 
-function getAudioErrorMessage(err: unknown, audio: HTMLAudioElement): string {
-  const mediaError = audio.error;
-  if (mediaError) {
-    if (mediaError.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
-      return "Format audio non supporté ou source indisponible.";
-    }
-    if (mediaError.code === MediaError.MEDIA_ERR_NETWORK) {
-      return "Erreur réseau ou de lecture du flux audio.";
-    }
-    if (mediaError.code === MediaError.MEDIA_ERR_DECODE) {
-      return "Impossible de décoder ce fichier audio local.";
-    }
-  }
-
-  if (err instanceof DOMException) {
-    if (err.name === "NotAllowedError") {
-      return "Playback blocked or audio source unavailable. Cliquez sur Play pour lancer la lecture.";
-    }
-    if (err.name === "NotSupportedError") {
-      return "Format audio non supporté par ce navigateur.";
-    }
-  }
-
-  return "Playback blocked or audio source unavailable.";
+export interface AudioEngineState {
+  queue: Track[];
+  currentIndex: number;
+  currentTrack: Track | null;
+  nextSongs: Track[];
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+  volume: number;
+  muted: boolean;
+  shuffle: boolean;
+  shuffleSeed: number | null;
+  repeatMode: RepeatMode;
+  audioElement: HTMLAudioElement | null;
+  togglePlay: () => void;
+  playTrack: (track: Track) => void;
+  selectTrack: (track: Track, catalog?: Track[], autoplay?: boolean) => void;
+  next: () => void;
+  prev: () => void;
+  seek: (time: number) => void;
+  setVolume: (volume: number) => void;
+  toggleMute: () => void;
+  toggleShuffle: () => void;
+  cycleRepeat: () => void;
+  playNext: (track: Track) => void;
+  enqueue: (tracks: Track | Track[]) => void;
+  removeAt: (index: number) => void;
+  syncCatalog: (catalog: Track[], preferredTrackId?: string) => void;
 }
 
-export function useAudioEngine({ initialQueue, initialTrackId, onError }: UseAudioEngineOptions) {
+export function useAudioEngine({
+  initialQueue,
+  initialTrackId,
+  onError,
+}: UseAudioEngineOptions): AudioEngineState {
+  const {
+    queue,
+    currentIndex,
+    currentTrack,
+    upcomingTracks,
+    shuffle,
+    shuffleSeed,
+    repeatMode,
+    selectFromQueue,
+    stepNext,
+    stepPrev,
+    toggleShuffle,
+    cycleRepeat,
+    playNext,
+    enqueue,
+    removeAt,
+  } = usePlaybackQueue(initialQueue);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioListenersRef = useRef<Set<() => void>>(new Set());
+  const isPlayingRef = useRef(false);
+  const repeatModeRef = useRef<RepeatMode>(repeatMode);
   const onErrorRef = useRef(onError);
+  const currentTrackRef = useRef<Track | null>(currentTrack);
+  const appliedInitialTrackRef = useRef(false);
+  const pendingAutoplayRef = useRef(false);
+
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState<number>(currentTrack?.duration ?? 0);
+  const [volume, setVolumeState] = useState(0.85);
+  const [muted, setMuted] = useState(false);
+
+  const notifyAudioListeners = useCallback(() => {
+    audioListenersRef.current.forEach((listener) => listener());
+  }, []);
+
+  const audioElement = useSyncExternalStore(
+    useCallback((listener: () => void) => {
+      audioListenersRef.current.add(listener);
+      return () => {
+        audioListenersRef.current.delete(listener);
+      };
+    }, []),
+    () => audioRef.current,
+    () => null,
+  );
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  useEffect(() => {
+    repeatModeRef.current = repeatMode;
+  }, [repeatMode]);
+
   useEffect(() => {
     onErrorRef.current = onError;
   }, [onError]);
 
-  const queueApi = usePlaybackQueue(initialQueue);
-  const {
-    queue,
-    currentIndex,
-    currentTrack: queueCurrentTrack,
-    upcomingTracks,
-    shuffle,
-    repeatMode,
-    setCatalog,
-    selectFromQueue,
-    playNext,
-    enqueue,
-    removeAt,
-    toggleShuffle,
-    cycleRepeat,
-    stepNext,
-    stepPrev,
-  } = queueApi;
+  useEffect(() => {
+    currentTrackRef.current = currentTrack;
+  }, [currentTrack]);
 
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  useEffect(() => {
+    if (appliedInitialTrackRef.current || !initialTrackId) return;
+    const target = initialQueue.find((t) => t.id === initialTrackId);
+    if (!target) return;
+    appliedInitialTrackRef.current = true;
+    pendingAutoplayRef.current = false;
+    selectFromQueue(target, initialQueue);
+  }, [initialQueue, initialTrackId, selectFromQueue]);
 
-  const currentTrack =
-    queueCurrentTrack ??
-    initialQueue.find((t) => t.id === initialTrackId) ??
-    initialQueue[0] ??
-    null;
+  const safePlay = useCallback(async (audio: HTMLAudioElement) => {
+    try {
+      await audio.play();
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      if (name === "NotAllowedError") {
+        onErrorRef.current?.("Playback blocked by browser autoplay policy.");
+      } else if (name === "AbortError") {
+        return;
+      } else {
+        onErrorRef.current?.("Unable to play this audio track.");
+      }
+    }
+  }, []);
 
-  // Initialise l'élément <audio> une seule fois
   useEffect(() => {
     const audio = new Audio();
     audio.preload = "metadata";
     audioRef.current = audio;
+    notifyAudioListeners();
+
+    const handleLoadedMetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setDuration(audio.duration);
+      }
+    };
 
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime || 0);
     };
 
-    const handleLoadedMetadata = () => {
-      setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    const handlePlay = () => {
+      setIsPlaying(true);
     };
 
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-
-    const handleError = () => {
+    const handlePause = () => {
       setIsPlaying(false);
-      onErrorRef.current?.(getAudioErrorMessage(null, audio));
     };
-
-    audio.addEventListener("timeupdate", handleTimeUpdate);
-    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
-    audio.addEventListener("play", handlePlay);
-    audio.addEventListener("pause", handlePause);
-    audio.addEventListener("error", handleError);
-
-    return () => {
-      audio.pause();
-      audio.removeAttribute("src");
-      audio.load();
-      audio.removeEventListener("timeupdate", handleTimeUpdate);
-      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
-      audio.removeEventListener("play", handlePlay);
-      audio.removeEventListener("pause", handlePause);
-      audio.removeEventListener("error", handleError);
-      audioRef.current = null;
-    };
-  }, []);
-
-  const loadAndPlayTrack = useCallback(async (track: Track, shouldPlay: boolean) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    if (!track.audioUrl) {
-      setIsPlaying(false);
-      onErrorRef.current?.("Source audio indisponible : importez un dossier local.");
-      return;
-    }
-
-    if (audio.src !== track.audioUrl) {
-      audio.src = track.audioUrl;
-      audio.load();
-      setCurrentTime(0);
-      setDuration(Number.isFinite(track.duration) ? track.duration : 0);
-    }
-
-    if (!shouldPlay) return;
-
-    try {
-      await audio.play();
-    } catch (err) {
-      setIsPlaying(false);
-      onErrorRef.current?.(getAudioErrorMessage(err, audio));
-    }
-  }, []);
-
-  // Gestion fin de piste avec RepeatMode.ONE / ALL / OFF
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
 
     const handleEnded = () => {
-      if (repeatMode === "ONE") {
+      if (repeatModeRef.current === "ONE") {
         audio.currentTime = 0;
-        void audio.play().catch((err) => {
-          setIsPlaying(false);
-          onErrorRef.current?.(getAudioErrorMessage(err, audio));
-        });
+        void safePlay(audio);
         return;
       }
-
       const nextTrack = stepNext(true);
-      if (nextTrack) {
-        void loadAndPlayTrack(nextTrack, true);
-      } else {
+      if (!nextTrack) {
         setIsPlaying(false);
         setCurrentTime(0);
       }
     };
 
-    audio.addEventListener("ended", handleEnded);
-    return () => audio.removeEventListener("ended", handleEnded);
-  }, [loadAndPlayTrack, repeatMode, stepNext]);
+    const handleError = () => {
+      if (!audio.src) return;
+      setIsPlaying(false);
+      onErrorRef.current?.("Audio stream failed to load.");
+    };
 
-  const selectTrack = useCallback(
-    (track: Track, catalog?: Track[], shouldPlay = true) => {
-      selectFromQueue(track, catalog);
-      void loadAndPlayTrack(track, shouldPlay);
-    },
-    [loadAndPlayTrack, selectFromQueue],
-  );
+    audio.addEventListener("loadedmetadata", handleLoadedMetadata);
+    audio.addEventListener("timeupdate", handleTimeUpdate);
+    audio.addEventListener("play", handlePlay);
+    audio.addEventListener("pause", handlePause);
+    audio.addEventListener("ended", handleEnded);
+    audio.addEventListener("error", handleError);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      audio.removeEventListener("timeupdate", handleTimeUpdate);
+      audio.removeEventListener("play", handlePlay);
+      audio.removeEventListener("pause", handlePause);
+      audio.removeEventListener("ended", handleEnded);
+      audio.removeEventListener("error", handleError);
+      audio.src = "";
+      audioRef.current = null;
+      notifyAudioListeners();
+    };
+  }, [notifyAudioListeners, safePlay, stepNext]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = clamp(volume, 0, 1);
+    audio.muted = muted;
+  }, [muted, volume]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const trackUrl = currentTrack?.audioUrl;
+    const trackDuration = currentTrack?.duration ?? 0;
+
+    if (!trackUrl) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      pendingAutoplayRef.current = false;
+      queueMicrotask(() => {
+        setIsPlaying(false);
+        setCurrentTime(0);
+        setDuration(trackDuration);
+      });
+      return;
+    }
+
+    const shouldPlay = pendingAutoplayRef.current || isPlayingRef.current;
+    pendingAutoplayRef.current = false;
+
+    if (audio.src !== trackUrl) {
+      audio.src = trackUrl;
+      audio.load();
+    }
+
+    queueMicrotask(() => {
+      setCurrentTime(0);
+      setDuration(trackDuration);
+    });
+
+    if (shouldPlay) {
+      void safePlay(audio);
+    }
+  }, [currentTrack?.audioUrl, currentTrack?.duration, currentTrack?.id, safePlay]);
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || !currentTrack) return;
+    const track = currentTrackRef.current;
+    if (!audio) return;
+
+    if (!track?.audioUrl) {
+      onErrorRef.current?.("No audio source available for this track.");
+      return;
+    }
 
     if (!audio.paused) {
       audio.pause();
       return;
     }
 
-    void loadAndPlayTrack(currentTrack, true);
-  }, [currentTrack, loadAndPlayTrack]);
+    if (!audio.src) {
+      audio.src = track.audioUrl;
+      audio.load();
+    }
+    void safePlay(audio);
+  }, [safePlay]);
+
+  const playTrack = useCallback(
+    (track: Track) => {
+      pendingAutoplayRef.current = true;
+      selectFromQueue(track);
+      const audio = audioRef.current;
+      if (audio && track.audioUrl && audio.src === track.audioUrl) {
+        audio.currentTime = 0;
+        void safePlay(audio);
+      }
+    },
+    [safePlay, selectFromQueue],
+  );
+
+  const selectTrack = useCallback(
+    (track: Track, catalog?: Track[], autoplay = true) => {
+      pendingAutoplayRef.current = autoplay;
+      selectFromQueue(track, catalog);
+      const audio = audioRef.current;
+      if (autoplay && audio && track.audioUrl && audio.src === track.audioUrl) {
+        audio.currentTime = 0;
+        void safePlay(audio);
+      }
+    },
+    [safePlay, selectFromQueue],
+  );
+
+  const syncCatalog = useCallback(
+    (catalog: Track[], preferredTrackId?: string) => {
+      if (catalog.length === 0) return;
+      const target =
+        (preferredTrackId ? catalog.find((t) => t.id === preferredTrackId) : undefined) ??
+        catalog[0];
+      pendingAutoplayRef.current = false;
+      selectFromQueue(target, catalog);
+    },
+    [selectFromQueue],
+  );
 
   const next = useCallback(() => {
-    const nextTrack = stepNext(false);
-    if (nextTrack) {
-      void loadAndPlayTrack(nextTrack, true);
+    const shouldAutoplay = isPlayingRef.current;
+    pendingAutoplayRef.current = shouldAutoplay;
+    const nextTrack = stepNext();
+    if (!nextTrack) {
+      pendingAutoplayRef.current = false;
+      return;
     }
-  }, [loadAndPlayTrack, stepNext]);
+    const audio = audioRef.current;
+    if (shouldAutoplay && audio && nextTrack.audioUrl && audio.src === nextTrack.audioUrl) {
+      audio.currentTime = 0;
+      void safePlay(audio);
+    }
+  }, [safePlay, stepNext]);
 
   const prev = useCallback(() => {
     const audio = audioRef.current;
     const currentPos = audio?.currentTime ?? 0;
-
-    if (currentPos > 3 && audio) {
+    if (audio && currentPos > 3) {
       audio.currentTime = 0;
       setCurrentTime(0);
       return;
     }
 
+    const shouldAutoplay = isPlayingRef.current;
+    pendingAutoplayRef.current = shouldAutoplay;
     const prevTrack = stepPrev(currentPos);
-    if (prevTrack) {
-      void loadAndPlayTrack(prevTrack, true);
+    if (!prevTrack) {
+      pendingAutoplayRef.current = false;
+      return;
     }
-  }, [loadAndPlayTrack, stepPrev]);
+    if (shouldAutoplay && audio && prevTrack.audioUrl && audio.src === prevTrack.audioUrl) {
+      audio.currentTime = 0;
+      void safePlay(audio);
+    }
+  }, [safePlay, stepPrev]);
 
-  const seek = useCallback((seconds: number) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const clamped = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
-    audio.currentTime = clamped;
-    setCurrentTime(clamped);
+  const seek = useCallback(
+    (time: number) => {
+      const audio = audioRef.current;
+      const maxDuration =
+        audio && Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : duration || currentTrack?.duration || 0;
+      const target = clamp(time, 0, Math.max(0, maxDuration));
+      if (audio) {
+        audio.currentTime = target;
+      }
+      setCurrentTime(target);
+    },
+    [currentTrack?.duration, duration],
+  );
+
+  const setVolume = useCallback((nextVolume: number) => {
+    const clamped = clamp(nextVolume, 0, 1);
+    setVolumeState(clamped);
+    if (clamped > 0) {
+      setMuted(false);
+    }
   }, []);
 
-  const syncCatalog = useCallback(
-    (tracks: Track[], keepCurrentId?: string) => {
-      setCatalog(tracks, keepCurrentId);
-    },
-    [setCatalog],
+  const toggleMute = useCallback(() => {
+    setMuted((prevMuted) => !prevMuted);
+  }, []);
+
+  const effectiveDuration = useMemo(
+    () => (duration > 0 ? duration : (currentTrack?.duration ?? 0)),
+    [currentTrack?.duration, duration],
   );
+
+  useMediaSession({
+    track: currentTrack,
+    isPlaying,
+    currentTime,
+    duration: effectiveDuration,
+    onPlay: () => {
+      const audio = audioRef.current;
+      const track = currentTrackRef.current;
+      if (!audio || !track?.audioUrl) return;
+      if (!audio.src) {
+        audio.src = track.audioUrl;
+        audio.load();
+      }
+      void safePlay(audio);
+    },
+    onPause: () => {
+      audioRef.current?.pause();
+    },
+    onPrev: prev,
+    onNext: next,
+    onSeek: seek,
+  });
 
   return {
     queue,
@@ -232,14 +403,21 @@ export function useAudioEngine({ initialQueue, initialTrackId, onError }: UseAud
     nextSongs: upcomingTracks,
     isPlaying,
     currentTime,
-    duration,
+    duration: effectiveDuration,
+    volume,
+    muted,
     shuffle,
-    repeatMode: repeatMode as RepeatMode,
-    selectTrack,
+    shuffleSeed,
+    repeatMode,
+    audioElement,
     togglePlay,
+    playTrack,
+    selectTrack,
     next,
     prev,
     seek,
+    setVolume,
+    toggleMute,
     toggleShuffle,
     cycleRepeat,
     playNext,

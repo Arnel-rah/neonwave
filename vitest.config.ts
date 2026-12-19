@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
-    environment: "node",
+    environment: "jsdom",
     clearMocks: true,
   },
 });
