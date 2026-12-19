@@ -1,5 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Bell, LayoutGrid, List, LogOut, Search, Settings, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  Bell,
+  LayoutGrid,
+  List,
+  LogOut,
+  Search,
+  Settings,
+  X,
+} from "lucide-react";
 
 import type { FeedTab, Track } from "../types/music";
 import { Button } from "./ui/Button";
@@ -7,8 +18,12 @@ import { IconButton } from "./ui/IconButton";
 import { TrackCard } from "./ui/TrackCard";
 
 type ViewMode = "grid" | "list";
+type SortKey = "default" | "title" | "album" | "duration";
+type SortDir = "asc" | "desc";
 
 const VIEW_MODE_KEY = "auralis:popularViewMode";
+const SORT_KEY_STORAGE = "auralis:popularSortKey";
+const SORT_DIR_STORAGE = "auralis:popularSortDir";
 
 function readInitialViewMode(): ViewMode {
   try {
@@ -16,6 +31,25 @@ function readInitialViewMode(): ViewMode {
     return saved === "list" ? "list" : "grid";
   } catch {
     return "grid";
+  }
+}
+
+function readInitialSortKey(): SortKey {
+  try {
+    const saved = window.localStorage.getItem(SORT_KEY_STORAGE);
+    if (saved === "title" || saved === "album" || saved === "duration") return saved;
+    return "default";
+  } catch {
+    return "default";
+  }
+}
+
+function readInitialSortDir(): SortDir {
+  try {
+    const saved = window.localStorage.getItem(SORT_DIR_STORAGE);
+    return saved === "desc" ? "desc" : "asc";
+  } catch {
+    return "asc";
   }
 }
 
@@ -75,15 +109,19 @@ export const MainView: React.FC<MainViewProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [popularViewMode, setPopularViewMode] = useState<ViewMode>(readInitialViewMode);
+  const [sortKey, setSortKey] = useState<SortKey>(readInitialSortKey);
+  const [sortDir, setSortDir] = useState<SortDir>(readInitialSortDir);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(VIEW_MODE_KEY, popularViewMode);
+      window.localStorage.setItem(SORT_KEY_STORAGE, sortKey);
+      window.localStorage.setItem(SORT_DIR_STORAGE, sortDir);
     } catch {
       // Ignore storage quota or privacy-mode errors
     }
-  }, [popularViewMode]);
+  }, [popularViewMode, sortKey, sortDir]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -91,8 +129,37 @@ export const MainView: React.FC<MainViewProps> = ({
     }
   }, [searchOpen]);
 
+  const displayedPopularTracks = useMemo(() => {
+    if (sortKey === "default") return popularTracks;
+
+    const factor = sortDir === "asc" ? 1 : -1;
+    return [...popularTracks].sort((a, b) => {
+      if (sortKey === "duration") {
+        const da = Number.isFinite(a.duration) ? a.duration : 0;
+        const db = Number.isFinite(b.duration) ? b.duration : 0;
+        return (da - db) * factor;
+      }
+      const va = (a[sortKey] || "").toLowerCase();
+      const vb = (b[sortKey] || "").toLowerCase();
+      return va.localeCompare(vb) * factor;
+    });
+  }, [popularTracks, sortKey, sortDir]);
+
+  const handleSort = (key: Exclude<SortKey, "default">) => {
+    setFocusedIndex(-1);
+    if (sortKey !== key) {
+      setSortKey(key);
+      setSortDir("asc");
+    } else if (sortDir === "asc") {
+      setSortDir("desc");
+    } else {
+      setSortKey("default");
+      setSortDir("asc");
+    }
+  };
+
   useEffect(() => {
-    if (popularViewMode !== "list" || popularTracks.length === 0) return;
+    if (popularViewMode !== "list" || displayedPopularTracks.length === 0) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -102,19 +169,23 @@ export const MainView: React.FC<MainViewProps> = ({
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setFocusedIndex((prev) => {
-          const next = prev < popularTracks.length - 1 ? prev + 1 : 0;
+          const next = prev < displayedPopularTracks.length - 1 ? prev + 1 : 0;
           rowRefs.current[next]?.scrollIntoView({ block: "nearest" });
           return next;
         });
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         setFocusedIndex((prev) => {
-          const next = prev > 0 ? prev - 1 : popularTracks.length - 1;
+          const next = prev > 0 ? prev - 1 : displayedPopularTracks.length - 1;
           rowRefs.current[next]?.scrollIntoView({ block: "nearest" });
           return next;
         });
-      } else if (e.key === "Enter" && focusedIndex >= 0 && focusedIndex < popularTracks.length) {
-        const track = popularTracks[focusedIndex];
+      } else if (
+        e.key === "Enter" &&
+        focusedIndex >= 0 &&
+        focusedIndex < displayedPopularTracks.length
+      ) {
+        const track = displayedPopularTracks[focusedIndex];
         if (track) {
           e.preventDefault();
           onSelectTrack(track);
@@ -124,7 +195,16 @@ export const MainView: React.FC<MainViewProps> = ({
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [focusedIndex, onSelectTrack, popularTracks, popularViewMode]);
+  }, [displayedPopularTracks, focusedIndex, onSelectTrack, popularViewMode]);
+
+  const renderSortIcon = (key: Exclude<SortKey, "default">) => {
+    if (sortKey !== key) return <ArrowUpDown className="h-3 w-3 opacity-45" />;
+    return sortDir === "asc" ? (
+      <ArrowUp className="h-3 w-3 text-cyan-300" />
+    ) : (
+      <ArrowDown className="h-3 w-3 text-fuchsia-300" />
+    );
+  };
 
   const isHeroPlaying = currentTrack.id === heroTrack.id && isPlaying;
   const heroCoverUrl = heroTrack.coverUrl || currentTrack.coverUrl;
@@ -274,7 +354,7 @@ export const MainView: React.FC<MainViewProps> = ({
           <div className="flex items-baseline gap-3">
             <h2 className="text-[19px] font-bold tracking-wide text-slate-100">Most Popular</h2>
             <span className="font-mono text-xs text-fuchsia-400/80 sm:text-sm">
-              {popularTracks.length} tracks
+              {displayedPopularTracks.length} tracks
             </span>
           </div>
 
@@ -315,7 +395,7 @@ export const MainView: React.FC<MainViewProps> = ({
 
         {popularViewMode === "grid" ? (
           <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
-            {popularTracks.map((track) => (
+            {displayedPopularTracks.map((track) => (
               <TrackCard
                 key={track.id}
                 track={track}
@@ -330,13 +410,34 @@ export const MainView: React.FC<MainViewProps> = ({
           <div className="w-full">
             <div className="grid grid-cols-[2.75rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem] items-center gap-3 px-2 py-2 font-mono text-xs tracking-wider text-cyan-300/75 uppercase">
               <span>#</span>
-              <span>Track</span>
-              <span className="hidden sm:block">Album</span>
-              <span className="text-right">Time</span>
+              <button
+                type="button"
+                onClick={() => handleSort("title")}
+                className="flex w-fit cursor-pointer items-center gap-1.5 uppercase hover:text-cyan-200"
+              >
+                <span>Track</span>
+                {renderSortIcon("title")}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSort("album")}
+                className="hidden w-fit cursor-pointer items-center gap-1.5 uppercase hover:text-cyan-200 sm:flex"
+              >
+                <span>Album</span>
+                {renderSortIcon("album")}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSort("duration")}
+                className="ml-auto flex w-fit cursor-pointer items-center gap-1.5 uppercase hover:text-cyan-200"
+              >
+                <span>Time</span>
+                {renderSortIcon("duration")}
+              </button>
             </div>
 
             <div className="space-y-1">
-              {popularTracks.map((track, idx) => {
+              {displayedPopularTracks.map((track, idx) => {
                 const isCurrent = track.id === currentTrack.id;
                 const isTrackPlaying = isCurrent && isPlaying;
                 const isFocused = idx === focusedIndex;
