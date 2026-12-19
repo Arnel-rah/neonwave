@@ -4,17 +4,21 @@ mod follows;
 mod health;
 mod me;
 mod now_playing;
+mod rate_limit;
 mod scrobbles;
 mod users;
 
 use axum::{
-    Router,
+    Router, middleware,
     routing::{get, post, put},
 };
 
 use crate::state::AppState;
+use rate_limit::{RateLimiter, rate_limit_middleware};
 
 pub fn router(state: AppState) -> Router {
+    let limiter = RateLimiter::new();
+
     let api = Router::new()
         .route("/auth/github/login", get(auth::login))
         .route("/auth/github/callback", get(auth::callback))
@@ -24,6 +28,7 @@ pub fn router(state: AppState) -> Router {
             "/me",
             get(me::get_me).patch(me::update_me).delete(me::delete_me),
         )
+        .route("/me/export", get(me::export_me))
         .route("/scrobbles", post(scrobbles::create))
         .route(
             "/now-playing",
@@ -41,7 +46,11 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/users/{pseudo}/nowplaying/stream",
             get(users::now_playing_stream),
-        );
+        )
+        .layer(middleware::from_fn_with_state(
+            limiter,
+            rate_limit_middleware,
+        ));
 
     Router::new()
         .route("/healthz", get(health::health))
