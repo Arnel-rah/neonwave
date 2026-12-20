@@ -6,15 +6,23 @@ use crate::domain::track::TrackInput;
 
 pub async fn upsert_track(pool: &PgPool, track: &TrackInput) -> Result<i64, sqlx::Error> {
     sqlx::query_scalar(
-        "INSERT INTO tracks (title, artist, album, duration_s, cover_url) \
-         VALUES ($1, $2, $3, $4, $5) \
+        "INSERT INTO tracks \
+           (track_number, title, artist, subtitle, album, year, duration_s, cover_url) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
          ON CONFLICT (title, artist, album) \
-         DO UPDATE SET cover_url = COALESCE(tracks.cover_url, EXCLUDED.cover_url) \
+         DO UPDATE SET \
+           cover_url = COALESCE(tracks.cover_url, EXCLUDED.cover_url), \
+           track_number = COALESCE(NULLIF(tracks.track_number, ''), EXCLUDED.track_number), \
+           subtitle = COALESCE(tracks.subtitle, EXCLUDED.subtitle), \
+           year = COALESCE(tracks.year, EXCLUDED.year) \
          RETURNING id",
     )
+    .bind(&track.number)
     .bind(&track.title)
     .bind(&track.artist)
+    .bind(&track.subtitle)
     .bind(&track.album)
+    .bind(track.year.map(|year| year as i16))
     .bind(track.duration_s)
     .bind(&track.cover_url)
     .fetch_one(pool)
@@ -350,4 +358,325 @@ pub async fn feed(
     .bind(limit)
     .fetch_all(pool)
     .await
+}
+
+#[derive(Serialize, sqlx::FromRow, Clone)]
+pub struct TrackRow {
+    pub id: i64,
+    #[serde(rename = "number")]
+    pub track_number: String,
+    pub title: String,
+    pub artist: String,
+    pub subtitle: Option<String>,
+    pub album: String,
+    pub year: Option<i32>,
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct FavoriteRow {
+    pub track_id: i64,
+    #[serde(rename = "number")]
+    pub track_number: String,
+    pub title: String,
+    pub artist: String,
+    pub subtitle: Option<String>,
+    pub album: String,
+    pub year: Option<i32>,
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+    pub favorited_at: DateTime<Utc>,
+}
+
+pub async fn list_favorites(pool: &PgPool, user_id: i64) -> Result<Vec<FavoriteRow>, sqlx::Error> {
+    sqlx::query_as::<_, FavoriteRow>(
+        "SELECT f.track_id, t.track_number, t.title, t.artist, t.subtitle, t.album, \
+                t.year::int AS year, t.duration_s, t.cover_url, f.created_at AS favorited_at \
+         FROM favorites f \
+         JOIN tracks t ON t.id = f.track_id \
+         WHERE f.user_id = $1 \
+         ORDER BY f.created_at DESC, t.id DESC \
+         LIMIT 500",
+    )
+    .bind(user_id)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn add_favorite(pool: &PgPool, user_id: i64, track_id: i64) -> Result<bool, sqlx::Error> {
+    let inserted: Option<i64> = sqlx::query_scalar(
+        "INSERT INTO favorites (user_id, track_id) VALUES ($1, $2) \
+         ON CONFLICT DO NOTHING \
+         RETURNING track_id",
+    )
+    .bind(user_id)
+    .bind(track_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(inserted.is_some())
+}
+
+pub async fn remove_favorite(
+    pool: &PgPool,
+    user_id: i64,
+    track_id: i64,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query("DELETE FROM favorites WHERE user_id = $1 AND track_id = $2")
+        .bind(user_id)
+        .bind(track_id)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected())
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PlaylistRecord {
+    pub id: i64,
+    pub user_id: i64,
+    pub name: String,
+    pub description: String,
+    pub is_public: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Serialize, sqlx::FromRow, Clone)]
+pub struct PlaylistSummary {
+    pub id: i64,
+    pub name: String,
+    pub description: String,
+    pub is_public: bool,
+    pub track_count: i64,
+    pub cover_url: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+pub async fn playlists_for_user(
+    pool: &PgPool,
+    user_id: i64,
+    only_public: bool,
+) -> Result<Vec<PlaylistSummary>, sqlx::Error> {
+    sqlx::query_as::<_, PlaylistSummary>(
+        "SELECT p.id, p.name, p.description, p.is_public, p.created_at, p.updated_at, \
+                (SELECT count(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS track_count, \
+                (SELECT t.cover_url FROM playlist_tracks pt \
+                   JOIN tracks t ON t.id = pt.track_id \
+                  WHERE pt.playlist_id = p.id AND t.cover_url IS NOT NULL \
+                  ORDER BY pt.position ASC LIMIT 1) AS cover_url \
+         FROM playlists p \
+         WHERE p.user_id = $1 AND (NOT $2 OR p.is_public) \
+         ORDER BY p.updated_at DESC, p.id DESC",
+    )
+    .bind(user_id)
+    .bind(only_public)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn playlist_summary(
+    pool: &PgPool,
+    playlist_id: i64,
+) -> Result<Option<PlaylistSummary>, sqlx::Error> {
+    sqlx::query_as::<_, PlaylistSummary>(
+        "SELECT p.id, p.name, p.description, p.is_public, p.created_at, p.updated_at, \
+                (SELECT count(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS track_count, \
+                (SELECT t.cover_url FROM playlist_tracks pt \
+                   JOIN tracks t ON t.id = pt.track_id \
+                  WHERE pt.playlist_id = p.id AND t.cover_url IS NOT NULL \
+                  ORDER BY pt.position ASC LIMIT 1) AS cover_url \
+         FROM playlists p \
+         WHERE p.id = $1",
+    )
+    .bind(playlist_id)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn find_playlist(
+    pool: &PgPool,
+    playlist_id: i64,
+) -> Result<Option<PlaylistRecord>, sqlx::Error> {
+    sqlx::query_as::<_, PlaylistRecord>(
+        "SELECT id, user_id, name, description, is_public, created_at, updated_at \
+         FROM playlists WHERE id = $1",
+    )
+    .bind(playlist_id)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn create_playlist(
+    pool: &PgPool,
+    user_id: i64,
+    name: &str,
+    description: &str,
+    is_public: bool,
+) -> Result<PlaylistSummary, sqlx::Error> {
+    let id: i64 = sqlx::query_scalar(
+        "INSERT INTO playlists (user_id, name, description, is_public) \
+         VALUES ($1, $2, $3, $4) RETURNING id",
+    )
+    .bind(user_id)
+    .bind(name)
+    .bind(description)
+    .bind(is_public)
+    .fetch_one(pool)
+    .await?;
+
+    playlist_summary(pool, id)
+        .await?
+        .ok_or(sqlx::Error::RowNotFound)
+}
+
+pub async fn update_playlist(
+    pool: &PgPool,
+    playlist_id: i64,
+    name: Option<&str>,
+    description: Option<&str>,
+    is_public: Option<bool>,
+) -> Result<Option<PlaylistSummary>, sqlx::Error> {
+    let updated: Option<i64> = sqlx::query_scalar(
+        "UPDATE playlists \
+         SET name = COALESCE($2, name), \
+             description = COALESCE($3, description), \
+             is_public = COALESCE($4, is_public), \
+             updated_at = now() \
+         WHERE id = $1 RETURNING id",
+    )
+    .bind(playlist_id)
+    .bind(name)
+    .bind(description)
+    .bind(is_public)
+    .fetch_optional(pool)
+    .await?;
+
+    match updated {
+        Some(id) => playlist_summary(pool, id).await,
+        None => Ok(None),
+    }
+}
+
+pub async fn delete_playlist(pool: &PgPool, playlist_id: i64) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query("DELETE FROM playlists WHERE id = $1")
+        .bind(playlist_id)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected())
+}
+
+#[derive(sqlx::FromRow)]
+pub struct PlaylistTrackRow {
+    pub position: i64,
+    pub added_at: DateTime<Utc>,
+    pub track_id: i64,
+    pub track_number: String,
+    pub title: String,
+    pub artist: String,
+    pub subtitle: Option<String>,
+    pub album: String,
+    pub year: Option<i32>,
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+}
+
+pub async fn playlist_tracks(
+    pool: &PgPool,
+    playlist_id: i64,
+) -> Result<Vec<PlaylistTrackRow>, sqlx::Error> {
+    sqlx::query_as::<_, PlaylistTrackRow>(
+        "SELECT pt.position, pt.added_at, t.id AS track_id, t.track_number, t.title, \
+                t.artist, t.subtitle, t.album, t.year::int AS year, t.duration_s, t.cover_url \
+         FROM playlist_tracks pt \
+         JOIN tracks t ON t.id = pt.track_id \
+         WHERE pt.playlist_id = $1 \
+         ORDER BY pt.position ASC, pt.added_at ASC",
+    )
+    .bind(playlist_id)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn playlist_track_ids(pool: &PgPool, playlist_id: i64) -> Result<Vec<i64>, sqlx::Error> {
+    sqlx::query_scalar("SELECT track_id FROM playlist_tracks WHERE playlist_id = $1")
+        .bind(playlist_id)
+        .fetch_all(pool)
+        .await
+}
+
+pub async fn add_playlist_track(
+    pool: &PgPool,
+    playlist_id: i64,
+    track_id: i64,
+) -> Result<Option<i64>, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let position: Option<i64> = sqlx::query_scalar(
+        "INSERT INTO playlist_tracks (playlist_id, track_id, position) \
+         SELECT $1, $2, COALESCE(MAX(position), 0) + 1 \
+         FROM playlist_tracks WHERE playlist_id = $1 \
+         ON CONFLICT (playlist_id, track_id) DO NOTHING \
+         RETURNING position",
+    )
+    .bind(playlist_id)
+    .bind(track_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+
+    if position.is_some() {
+        sqlx::query("UPDATE playlists SET updated_at = now() WHERE id = $1")
+            .bind(playlist_id)
+            .execute(&mut *tx)
+            .await?;
+    }
+    tx.commit().await?;
+    Ok(position)
+}
+
+pub async fn remove_playlist_track(
+    pool: &PgPool,
+    playlist_id: i64,
+    track_id: i64,
+) -> Result<bool, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let result =
+        sqlx::query("DELETE FROM playlist_tracks WHERE playlist_id = $1 AND track_id = $2")
+            .bind(playlist_id)
+            .bind(track_id)
+            .execute(&mut *tx)
+            .await?;
+
+    if result.rows_affected() > 0 {
+        sqlx::query("UPDATE playlists SET updated_at = now() WHERE id = $1")
+            .bind(playlist_id)
+            .execute(&mut *tx)
+            .await?;
+    }
+    tx.commit().await?;
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn reorder_playlist_tracks(
+    pool: &PgPool,
+    playlist_id: i64,
+    track_ids: &[i64],
+) -> Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    for (index, track_id) in track_ids.iter().enumerate() {
+        sqlx::query(
+            "UPDATE playlist_tracks SET position = $3 \
+             WHERE playlist_id = $1 AND track_id = $2",
+        )
+        .bind(playlist_id)
+        .bind(track_id)
+        .bind((index + 1) as i64)
+        .execute(&mut *tx)
+        .await?;
+    }
+    sqlx::query("UPDATE playlists SET updated_at = now() WHERE id = $1")
+        .bind(playlist_id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(())
 }

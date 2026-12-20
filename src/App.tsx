@@ -5,10 +5,17 @@ import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
 import { Sidebar } from "./components/Sidebar";
 import { useAudioEngine } from "./hooks/useAudioEngine";
-import { loginUrl } from "./lib/api";
+import { PlaylistsView } from "./library/PlaylistsView";
+import { SavedView } from "./library/SavedView";
+import { resolvePlayableTrack } from "./library/trackMapping";
+import { useFavorites } from "./library/useFavorites";
+import { usePlaylists } from "./library/usePlaylists";
+import { api, loginUrl } from "./lib/api";
 import { FriendsView } from "./profile/FriendsView";
 import { RecentView } from "./profile/RecentView";
+import { toTrackPayload } from "./scrobbling/api";
 import { useScrobbler } from "./scrobbling/useScrobbler";
+import type { PlaylistSummary } from "./types/library";
 import type { FeedTab, NavSection, Track } from "./types/music";
 import {
   hydratePersistedTrack,
@@ -190,6 +197,11 @@ export default function App() {
 
   useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
 
+  const favorites = useFavorites(user?.id ?? null);
+  const playlists = usePlaylists(user?.id ?? null);
+  const { refresh: refreshPlaylists } = playlists;
+  const { toggle: toggleFavorite } = favorites;
+
   useEffect(() => {
     let active = true;
     let revokeTimer: number | undefined;
@@ -339,6 +351,66 @@ export default function App() {
     [selectTrack, syncCatalog],
   );
 
+  const handlePlayLibraryQueue = useCallback(
+    (tracks: Track[], startIndex = 0) => {
+      hasUserInteractedRef.current = true;
+      setEngineError(null);
+
+      const resolved = tracks.map((track) => resolvePlayableTrack(track, activeCatalog));
+      const start = resolved[startIndex];
+      if (!start) return;
+
+      if (!start.audioUrl) {
+        setEngineError("Source audio indisponible : importez un dossier local pour lire ce titre.");
+        return;
+      }
+
+      selectTrack(start, resolved, true);
+    },
+    [activeCatalog, selectTrack],
+  );
+
+  const handleToggleFavorite = useCallback(() => {
+    void toggleFavorite(currentTrack);
+  }, [currentTrack, toggleFavorite]);
+
+  const handleAddToPlaylist = useCallback(
+    async (playlistId: number): Promise<boolean> => {
+      try {
+        await api<{ track_id: number; added: boolean }>(`/playlists/${playlistId}/tracks`, {
+          method: "POST",
+          body: JSON.stringify({ track: toTrackPayload(currentTrack) }),
+        });
+        refreshPlaylists();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [currentTrack, refreshPlaylists],
+  );
+
+  const handleCreatePlaylistWithTrack = useCallback(
+    async (name: string): Promise<boolean> => {
+      try {
+        const created = await api<PlaylistSummary>("/playlists", {
+          method: "POST",
+          body: JSON.stringify({ name }),
+        });
+        await api<{ track_id: number }>(`/playlists/${created.id}/tracks`, {
+          method: "POST",
+          body: JSON.stringify({ track: toTrackPayload(currentTrack) }),
+        });
+        refreshPlaylists();
+        return true;
+      } catch {
+        refreshPlaylists();
+        return false;
+      }
+    },
+    [currentTrack, refreshPlaylists],
+  );
+
   const handleSelectTrack = useCallback(
     (track: Track) => {
       hasUserInteractedRef.current = true;
@@ -435,6 +507,25 @@ export default function App() {
               signedIn={user !== null}
               onLogin={() => window.location.assign(loginUrl)}
             />
+          ) : activeSection === "PLAYLISTS" ? (
+            <PlaylistsView
+              authStatus={authStatus}
+              signedIn={user !== null}
+              onLogin={() => window.location.assign(loginUrl)}
+              playlists={playlists}
+              currentTrack={currentTrack}
+              catalog={activeCatalog}
+              onPlayQueue={handlePlayLibraryQueue}
+            />
+          ) : activeSection === "SAVED" ? (
+            <SavedView
+              authStatus={authStatus}
+              signedIn={user !== null}
+              onLogin={() => window.location.assign(loginUrl)}
+              favorites={favorites}
+              currentTrack={currentTrack}
+              onPlayQueue={handlePlayLibraryQueue}
+            />
           ) : (
             <MainView
               activeTab={activeTab}
@@ -483,6 +574,13 @@ export default function App() {
             onPlayNext={playNext}
             onEnqueue={enqueue}
             onRemoveQueueItem={(idx) => removeAt(engine.currentIndex + 1 + idx)}
+            isFavorite={favorites.isFavorite(currentTrack)}
+            favoriteDisabled={user === null}
+            onToggleFavorite={handleToggleFavorite}
+            playlists={playlists.items}
+            playlistsDisabled={user === null}
+            onAddToPlaylist={handleAddToPlaylist}
+            onCreatePlaylistWithTrack={handleCreatePlaylistWithTrack}
           />
         </div>
       </div>

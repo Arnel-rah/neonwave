@@ -21,6 +21,8 @@ use crate::{
     state::AppState,
 };
 
+use super::playlists::PlaylistList;
+
 const DEFAULT_LIMIT: i64 = 20;
 const MAX_LIMIT: i64 = 100;
 const STREAM_POLL_INTERVAL: Duration = Duration::from_secs(3);
@@ -189,4 +191,14 @@ pub async fn now_playing_stream(
     });
 
     Ok(Sse::new(events).keep_alive(KeepAlive::default()))
+}
+
+pub async fn playlists(
+    State(state): State<AppState>,
+    OptionalAuthUser(viewer): OptionalAuthUser,
+    Path(pseudo): Path<String>,
+) -> Result<Json<PlaylistList>, AppError> {
+    let profile = visible_profile(&state, &pseudo, viewer).await?;
+    let items = db::playlists_for_user(&state.pool, profile.id, true).await?;
+    Ok(Json(PlaylistList { items }))
 }
