@@ -467,6 +467,116 @@ async fn bulk_import_adds_tracks_once_and_rejects_bad_payloads(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn discover_lists_public_playlists_and_hides_private_profiles(pool: PgPool) {
+    let nel = seed_user(&pool, 1, "nel").await;
+    let nel_cookie = session_cookie(&pool, nel).await;
+    let arya = seed_user(&pool, 2, "arya").await;
+    let arya_cookie = session_cookie(&pool, arya).await;
+
+    let nel_public = create_playlist(
+        &pool,
+        &nel_cookie,
+        r#"{"name":"Nel public","description":"Neon mix"}"#,
+    )
+    .await;
+    let nel_public_id = nel_public["id"].as_i64().unwrap();
+    let added = call(
+        &pool,
+        "POST",
+        &format!("/api/v1/playlists/{nel_public_id}/tracks"),
+        Some(nel_cookie.clone()),
+        Some(&track_body(TRACK)),
+    )
+    .await;
+    assert_eq!(added.status(), StatusCode::CREATED);
+
+    create_playlist(
+        &pool,
+        &nel_cookie,
+        r#"{"name":"Nel private","is_public":false}"#,
+    )
+    .await;
+    create_playlist(&pool, &arya_cookie, r#"{"name":"Arya public"}"#).await;
+
+    let anonymous =
+        body_json(call(&pool, "GET", "/api/v1/discover/playlists", None, None).await).await;
+    let items = anonymous["items"].as_array().unwrap();
+    assert_eq!(items.len(), 2);
+    let names: Vec<&str> = items
+        .iter()
+        .map(|item| item["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, vec!["Arya public", "Nel public"]);
+
+    let nel_item = items
+        .iter()
+        .find(|item| item["name"] == "Nel public")
+        .unwrap();
+    assert_eq!(nel_item["owner_username"], "nel");
+    assert_eq!(nel_item["track_count"], 1);
+    assert_eq!(nel_item["description"], "Neon mix");
+
+    let detail = body_json(
+        call(
+            &pool,
+            "GET",
+            &format!("/api/v1/playlists/{nel_public_id}"),
+            None,
+            None,
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(detail["owner"]["username"], "nel");
+    assert_eq!(detail["tracks"].as_array().unwrap().len(), 1);
+
+    let limited = body_json(
+        call(
+            &pool,
+            "GET",
+            "/api/v1/discover/playlists?limit=1",
+            None,
+            None,
+        )
+        .await,
+    )
+    .await;
+    assert_eq!(limited["items"].as_array().unwrap().len(), 1);
+
+    sqlx::query("UPDATE users SET is_public = false WHERE id = $1")
+        .bind(nel)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let hidden_owner =
+        body_json(call(&pool, "GET", "/api/v1/discover/playlists", None, None).await).await;
+    let hidden_items = hidden_owner["items"].as_array().unwrap();
+    assert_eq!(hidden_items.len(), 1);
+    assert_eq!(hidden_items[0]["name"], "Arya public");
+
+    let forbidden_detail = call(
+        &pool,
+        "GET",
+        &format!("/api/v1/playlists/{nel_public_id}"),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(forbidden_detail.status(), StatusCode::FORBIDDEN);
+
+    let owner_detail = call(
+        &pool,
+        "GET",
+        &format!("/api/v1/playlists/{nel_public_id}"),
+        Some(nel_cookie),
+        None,
+    )
+    .await;
+    assert_eq!(owner_detail.status(), StatusCode::OK);
+}
+
+#[sqlx::test]
 async fn profile_playlists_respect_profile_privacy(pool: PgPool) {
     let nel = seed_user(&pool, 1, "nel").await;
     let cookie = session_cookie(&pool, nel).await;

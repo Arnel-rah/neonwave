@@ -453,6 +453,67 @@ pub struct PlaylistSummary {
     pub updated_at: DateTime<Utc>,
 }
 
+#[derive(Serialize, sqlx::FromRow)]
+pub struct PublicPlaylist {
+    pub id: i64,
+    pub name: String,
+    pub description: String,
+    pub is_public: bool,
+    pub track_count: i64,
+    pub cover_url: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub owner_username: String,
+    pub owner_display_name: Option<String>,
+    pub owner_avatar_url: Option<String>,
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct PlaylistOwner {
+    pub username: String,
+    pub display_name: Option<String>,
+    pub avatar_url: Option<String>,
+    #[serde(skip_serializing)]
+    pub is_public: bool,
+}
+
+pub async fn playlist_owner(
+    pool: &PgPool,
+    user_id: i64,
+) -> Result<Option<PlaylistOwner>, sqlx::Error> {
+    sqlx::query_as::<_, PlaylistOwner>(
+        "SELECT username, display_name, avatar_url, is_public FROM users WHERE id = $1",
+    )
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn public_playlists(
+    pool: &PgPool,
+    limit: i64,
+) -> Result<Vec<PublicPlaylist>, sqlx::Error> {
+    sqlx::query_as::<_, PublicPlaylist>(
+        "SELECT p.id, p.name, p.description, p.is_public, p.created_at, p.updated_at, \
+                (SELECT count(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS track_count, \
+                (SELECT t.cover_url FROM playlist_tracks pt \
+                   JOIN tracks t ON t.id = pt.track_id \
+                  WHERE pt.playlist_id = p.id AND t.cover_url IS NOT NULL \
+                  ORDER BY pt.position ASC LIMIT 1) AS cover_url, \
+                u.username AS owner_username, \
+                u.display_name AS owner_display_name, \
+                u.avatar_url AS owner_avatar_url \
+         FROM playlists p \
+         JOIN users u ON u.id = p.user_id \
+         WHERE p.is_public AND u.is_public \
+         ORDER BY p.updated_at DESC, p.id DESC \
+         LIMIT $1",
+    )
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
 pub async fn playlists_for_user(
     pool: &PgPool,
     user_id: i64,
