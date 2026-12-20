@@ -339,6 +339,7 @@ function readDuration(url: string): Promise<number> {
 export async function importLocalFolder(files: FileList): Promise<{
   tracks: Track[];
   objectUrls: string[];
+  sourceFiles: File[];
 }> {
   const audioFiles = Array.from(files)
     .filter(isAudioFile)
@@ -346,6 +347,7 @@ export async function importLocalFolder(files: FileList): Promise<{
 
   const objectUrls: string[] = [];
   const tracks: Track[] = [];
+  const sourceFiles: File[] = [];
   const albumCoverCache = new Map<string, string>();
 
   for (const [idx, file] of audioFiles.entries()) {
@@ -382,9 +384,10 @@ export async function importLocalFolder(files: FileList): Promise<{
       coverUrl,
       audioUrl,
     });
+    sourceFiles.push(file);
   }
 
-  return { tracks, objectUrls };
+  return { tracks, objectUrls, sourceFiles };
 }
 
 export function revokeLocalUrls(urls: string[]): void {

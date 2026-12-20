@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { hydratePersistedTrack, type PersistedTrackRecord } from "./libraryDb";
+import { importLocalFolder } from "./localLibrary";
+
+class MockAudio {
+  duration = 240;
+  preload = "";
+  private listeners = new Map<string, Set<() => void>>();
+  private source = "";
+
+  get src() {
+    return this.source;
+  }
+
+  set src(value: string) {
+    this.source = value;
+    if (value) {
+      queueMicrotask(() => this.emit("loadedmetadata"));
+    }
+  }
+
+  addEventListener(type: string, listener: () => void) {
+    const set = this.listeners.get(type) ?? new Set();
+    set.add(listener);
+    this.listeners.set(type, set);
+  }
+
+  removeEventListener(type: string, listener: () => void) {
+    this.listeners.get(type)?.delete(listener);
+  }
+
+  removeAttribute() {
+    this.source = "";
+  }
+
+  load() {}
+
+  private emit(type: string) {
+    this.listeners.get(type)?.forEach((listener) => listener());
+  }
+}
+
+function namedFile(name: string, relativePath: string, lastModified: number): File {
+  const file = new File([`content-${name}`], name, {
+    type: "audio/mpeg",
+    lastModified,
+  });
+  Object.defineProperty(file, "webkitRelativePath", { value: relativePath });
+  return file;
+}
+
+describe("local library persistence", () => {
+  beforeEach(() => {
+    vi.stubGlobal("Audio", MockAudio);
+    vi.spyOn(URL, "createObjectURL").mockImplementation(
+      (value: Blob | MediaSource) => `blob:mock-${(value as File).name ?? "blob"}`,
+    );
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("keeps source files aligned with the sorted tracks", async () => {
+    const second = namedFile("02 - Artist - Second.mp3", "Album/02 - Artist - Second.mp3", 2);
+    const first = namedFile("01 - Artist - First.mp3", "Album/01 - Artist - First.mp3", 1);
+
+    const result = await importLocalFolder([second, first] as unknown as FileList);
+
+    expect(result.tracks.map((track) => track.title)).toEqual(["First", "Second"]);
+    expect(result.sourceFiles).toHaveLength(2);
+    expect(result.sourceFiles[0]).toBe(first);
+    expect(result.sourceFiles[1]).toBe(second);
+    expect(result.tracks[0].audioUrl).toBe(`blob:mock-${first.name}`);
+  });
+
+  it("hydrates persisted records with their own metadata and a fallback cover", () => {
+    const file = namedFile("02 - Artist - Second.mp3", "Album/02 - Artist - Second.mp3", 2);
+    const record: PersistedTrackRecord = {
+      id: "local-Album/02 - Artist - Second.mp3-1-2",
+      title: "Second",
+      artist: "Artist",
+      album: "Album",
+      number: "02",
+      year: "2024",
+      duration: 240,
+      relativePath: "Album/02 - Artist - Second.mp3",
+      size: file.size,
+      lastModified: 2,
+      file,
+      importedAt: 2,
+    };
+
+    const { track } = hydratePersistedTrack(record);
+
+    expect(track.id).toBe(record.id);
+    expect(track.title).toBe("Second");
+    expect(track.audioUrl).toBe(`blob:mock-${file.name}`);
+    expect(track.coverUrl.startsWith("data:image/svg+xml")).toBe(true);
+  });
+});
