@@ -31,6 +31,19 @@ export interface PlaylistTrackItem extends ApiTrackFields {
   added_at: string;
 }
 
+export interface PlaylistOwner {
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+}
+
 export interface PlaylistDetail extends PlaylistSummary {
+  owner: PlaylistOwner;
   tracks: PlaylistTrackItem[];
+}
+
+export interface PublicPlaylist extends PlaylistSummary {
+  owner_username: string;
+  owner_display_name: string | null;
+  owner_avatar_url: string | null;
 }

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Globe, Play } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
 import { loginUrl } from "../lib/api";
+import type { PlaylistSummary } from "../types/library";
 import type { Period, Profile, Stats } from "../types/profile";
 import { Cover } from "./Cover";
 import { FollowButton } from "./FollowButton";
@@ -197,6 +199,76 @@ function StatsPanel({ username }: { username: string }) {
   );
 }
 
+function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: boolean }) {
+  const { data, error, loading } = useApi<{ items: PlaylistSummary[] }>(
+    `/users/${username}/playlists`,
+  );
+
+  if (error) return null;
+
+  const playlists = data?.items ?? [];
+  if (!loading && playlists.length === 0 && !isMe) return null;
+
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold tracking-tight text-slate-100">Public playlists</h2>
+        {playlists.length > 0 && (
+          <span className="font-mono text-[11px] tracking-[0.16em] text-[#38bdf8]/80 uppercase">
+            {playlists.length} {playlists.length === 1 ? "playlist" : "playlists"}
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
+          {[0, 1].map((index) => (
+            <div key={index} className="h-22 animate-pulse rounded-2xl bg-[#1c192b]" />
+          ))}
+        </div>
+      ) : playlists.length === 0 ? (
+        <p className="text-sm text-slate-400">No public playlists yet.</p>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {playlists.map((playlist) => (
+            <li key={playlist.id}>
+              <a
+                href={`/?playlist=${playlist.id}`}
+                className="group flex h-full items-center gap-3.5 rounded-2xl bg-[#1c192b]/75 p-3 shadow-[inset_0_1px_rgba(255,255,255,0.04),0_10px_24px_-16px_rgba(7,6,14,0.9)] transition-all hover:-translate-y-px hover:bg-[#221e35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+              >
+                <Cover
+                  url={playlist.cover_url}
+                  alt={playlist.name}
+                  className="h-16 w-16 rounded-xl"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold text-slate-100 transition-colors group-hover:text-white">
+                    {playlist.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-slate-400">
+                    {playlist.description || "No description"}
+                  </p>
+                  <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                    <Globe className="h-3 w-3 text-[#38bdf8]/80" />
+                    <span>
+                      {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 text-[#38bdf8]/90">
+                      <Play className="h-2.5 w-2.5 fill-current" />
+                      Play in app
+                    </span>
+                  </p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: () => void }) {
   const { status } = useAuth();
 
@@ -308,6 +380,7 @@ export function ProfilePage({ username }: { username: string }) {
 
             <NowPlayingCard username={profile.data.username} />
             <StatsPanel username={profile.data.username} />
+            <PublicPlaylistsSection username={profile.data.username} isMe={profile.data.is_me} />
 
             <section className="space-y-3">
               <h2 className="text-xl font-bold tracking-tight text-slate-100">Recent listens</h2>

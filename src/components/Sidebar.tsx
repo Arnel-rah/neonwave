@@ -35,7 +35,7 @@ interface NavItemConfig {
 
 const MAIN_ITEMS: NavItemConfig[] = [
   { id: "HOME", label: "Home", icon: <Home className="h-4.5 w-4.5" /> },
-  { id: "BROWSE", label: "Browse", icon: <LayoutGrid className="h-4.5 w-4.5" /> },
+  { id: "BROWSE", label: "Discover", icon: <LayoutGrid className="h-4.5 w-4.5" /> },
   { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="h-4.5 w-4.5" /> },
   { id: "LIVE", label: "Live!", icon: <Megaphone className="h-4.5 w-4.5" /> },
   { id: "FRIENDS", label: "Friends", icon: <Users className="h-4.5 w-4.5" /> },
