@@ -497,6 +497,7 @@ export default function App() {
               username={user?.username ?? null}
               authStatus={authStatus}
               onLogin={() => window.location.assign(loginUrl)}
+              localTracks={localTracks}
             />
           ) : activeSection === "FRIENDS" ? (
             <FriendsView

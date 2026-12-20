@@ -5,7 +5,13 @@ import { describeError, formatDateTime } from "./format";
 import { LoadMore } from "./LoadMore";
 import { usePaginated } from "./usePaginated";
 
-export function RecentList({ username }: { username: string }) {
+export function RecentList({
+  username,
+  resolveCover,
+}: {
+  username: string;
+  resolveCover?: (item: RecentItem) => string | null;
+}) {
   const list = usePaginated<RecentItem>(`/users/${username}/recent?limit=20`);
 
   if (list.loading) {
@@ -34,7 +40,7 @@ export function RecentList({ username }: { username: string }) {
             key={item.id}
             className="flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-[#1c192b]/60"
           >
-            <Cover url={item.cover_url} alt={item.title} />
+            <Cover url={item.cover_url ?? resolveCover?.(item) ?? null} alt={item.title} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-100">{item.title}</p>
               <p className="truncate text-xs text-slate-400">
