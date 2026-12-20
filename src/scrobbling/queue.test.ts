@@ -12,9 +12,12 @@ const STORAGE_KEY = "auralus:scrobble-queue";
 
 const samplePayload: ScrobblePayload = {
   track: {
+    number: "01",
     title: "Medicine",
     artist: "Bring Me The Horizon",
+    subtitle: null,
     album: "amo",
+    year: 2019,
     duration_s: 227,
     cover_url: "https://example.com/cover.jpg",
   },

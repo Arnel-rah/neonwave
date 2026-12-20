@@ -2,9 +2,12 @@ import { api } from "../lib/api";
 import type { Track } from "../types/music";
 
 export interface TrackPayload {
+  number: string;
   title: string;
   artist: string;
+  subtitle: string | null;
   album: string;
+  year: number | null;
   duration_s: number;
   cover_url: string | null;
 }
@@ -16,11 +19,19 @@ export interface ScrobblePayload {
 }
 
 export function toTrackPayload(track: Track): TrackPayload {
+  const parsedYear = Number.parseInt(track.year, 10);
+  const year =
+    Number.isFinite(parsedYear) && parsedYear >= 1000 && parsedYear <= 9999 ? parsedYear : null;
+  const duration = Number.isFinite(track.duration) ? Math.round(track.duration) : 0;
+
   return {
+    number: (track.number ?? "").trim().slice(0, 16),
     title: track.title,
     artist: track.artist,
+    subtitle: track.subtitle?.trim() || null,
     album: track.album,
-    duration_s: Math.round(track.duration),
+    year,
+    duration_s: Math.min(36000, Math.max(1, duration)),
     cover_url: track.coverUrl?.startsWith("https://") ? track.coverUrl : null,
   };
 }

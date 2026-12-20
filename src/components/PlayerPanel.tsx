@@ -1,8 +1,20 @@
 import { useState } from "react";
 import type { FC, KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
-import { ListPlus, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, X } from "lucide-react";
+import {
+  Heart,
+  ListPlus,
+  Pause,
+  Play,
+  Repeat,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  X,
+} from "lucide-react";
 import { useWaveform } from "../hooks/useWaveform";
+import { AddToPlaylistMenu } from "../library/AddToPlaylistMenu";
+import type { PlaylistSummary } from "../types/library";
 import type { RepeatMode, Track } from "../types/music";
 import { IconButton } from "./ui/IconButton";
 import { clamp, formatDuration } from "../utils/player";
@@ -26,6 +38,13 @@ interface PlayerPanelProps {
   onPlayNext?: (track: Track) => void;
   onEnqueue?: (tracks: Track | Track[]) => void;
   onRemoveQueueItem?: (index: number) => void;
+  isFavorite?: boolean;
+  favoriteDisabled?: boolean;
+  onToggleFavorite?: () => void;
+  playlists?: PlaylistSummary[];
+  playlistsDisabled?: boolean;
+  onAddToPlaylist?: (playlistId: number) => Promise<boolean>;
+  onCreatePlaylistWithTrack?: (name: string) => Promise<boolean>;
 }
 
 const WAVE_BAR_COUNT = 36;
@@ -484,6 +503,13 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
   onPlayNext,
   onEnqueue,
   onRemoveQueueItem,
+  isFavorite = false,
+  favoriteDisabled = false,
+  onToggleFavorite,
+  playlists = [],
+  playlistsDisabled = false,
+  onAddToPlaylist,
+  onCreatePlaylistWithTrack,
 }) => {
   const effectiveDuration = duration ?? currentTrack.duration;
 
@@ -499,22 +525,56 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold text-slate-100">Now Playing</h2>
-            <motion.span
-              aria-hidden="true"
-              animate={
-                isPlaying
-                  ? { opacity: [1, 0.35, 1], scale: [1, 1.3, 1] }
-                  : { opacity: 0.4, scale: 1 }
-              }
-              transition={
-                isPlaying
-                  ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
-                  : { duration: 0.2 }
-              }
-              className={`h-1.5 w-1.5 rounded-full ${
-                isPlaying ? "bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" : "bg-slate-600"
-              }`}
-            />
+            <div className="flex items-center gap-0.5">
+              {onToggleFavorite && (
+                <motion.div whileTap={{ scale: 0.85 }} transition={SPRING}>
+                  <IconButton
+                    active={isFavorite}
+                    aria-label={isFavorite ? "Remove from favorites" : "Save to favorites"}
+                    title={
+                      favoriteDisabled
+                        ? "Sign in to save favorites"
+                        : isFavorite
+                          ? "Remove from favorites"
+                          : "Save to favorites"
+                    }
+                    disabled={favoriteDisabled}
+                    className="p-2 disabled:cursor-not-allowed disabled:opacity-40"
+                    onClick={onToggleFavorite}
+                  >
+                    <Heart
+                      className={`h-4 w-4 transition-colors ${
+                        isFavorite ? "fill-[#e879f9] text-[#e879f9]" : ""
+                      }`}
+                    />
+                  </IconButton>
+                </motion.div>
+              )}
+              {onAddToPlaylist && onCreatePlaylistWithTrack && (
+                <AddToPlaylistMenu
+                  playlists={playlists}
+                  disabled={playlistsDisabled}
+                  onAdd={onAddToPlaylist}
+                  onCreate={onCreatePlaylistWithTrack}
+                />
+              )}
+              <motion.span
+                aria-hidden="true"
+                animate={
+                  isPlaying
+                    ? { opacity: [1, 0.35, 1], scale: [1, 1.3, 1] }
+                    : { opacity: 0.4, scale: 1 }
+                }
+                transition={
+                  isPlaying
+                    ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
+                    : { duration: 0.2 }
+                }
+                className={`ml-1 h-1.5 w-1.5 rounded-full ${
+                  isPlaying ? "bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]" : "bg-slate-600"
+                }`}
+              />
+            </div>
           </motion.div>
 
           <motion.div variants={item} className="relative flex justify-center px-1">

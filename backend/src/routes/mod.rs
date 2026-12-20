@@ -1,16 +1,18 @@
 mod auth;
+mod favorites;
 mod feed;
 mod follows;
 mod health;
 mod me;
 mod now_playing;
+mod playlists;
 mod rate_limit;
 mod scrobbles;
 mod users;
 
 use axum::{
     Router, middleware,
-    routing::{get, post, put},
+    routing::{delete, get, post, put},
 };
 
 use crate::state::AppState;
@@ -30,6 +32,28 @@ pub fn router(state: AppState) -> Router {
         )
         .route("/me/export", get(me::export_me))
         .route("/scrobbles", post(scrobbles::create))
+        .route("/favorites", get(favorites::list).put(favorites::add))
+        .route("/favorites/{track_id}", delete(favorites::remove))
+        .route("/playlists", get(playlists::list).post(playlists::create))
+        .route(
+            "/playlists/{playlist_id}",
+            get(playlists::detail)
+                .patch(playlists::update)
+                .delete(playlists::remove),
+        )
+        .route(
+            "/playlists/{playlist_id}/tracks",
+            post(playlists::add_track),
+        )
+        .route(
+            "/playlists/{playlist_id}/import",
+            post(playlists::import_tracks),
+        )
+        .route("/playlists/{playlist_id}/order", put(playlists::reorder))
+        .route(
+            "/playlists/{playlist_id}/tracks/{track_id}",
+            delete(playlists::remove_track),
+        )
         .route(
             "/now-playing",
             put(now_playing::set).delete(now_playing::clear),
@@ -42,6 +66,7 @@ pub fn router(state: AppState) -> Router {
         .route("/users/{pseudo}", get(users::profile))
         .route("/users/{pseudo}/recent", get(users::recent))
         .route("/users/{pseudo}/stats", get(users::stats))
+        .route("/users/{pseudo}/playlists", get(users::playlists))
         .route("/users/{pseudo}/nowplaying", get(users::now_playing))
         .route(
             "/users/{pseudo}/nowplaying/stream",
