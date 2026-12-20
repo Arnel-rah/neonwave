@@ -2,32 +2,59 @@ use serde::Deserialize;
 
 const MAX_TEXT_CHARS: usize = 200;
 const MAX_URL_CHARS: usize = 2048;
+const MAX_NUMBER_CHARS: usize = 16;
+const MIN_YEAR: i32 = 1000;
+const MAX_YEAR: i32 = 9999;
 const MAX_DURATION_S: i32 = 36_000;
 
 #[derive(Debug, Deserialize)]
 pub struct TrackInput {
+    #[serde(default)]
+    pub number: String,
     pub title: String,
     pub artist: String,
     #[serde(default)]
+    pub subtitle: Option<String>,
+    #[serde(default)]
     pub album: String,
+    #[serde(default)]
+    pub year: Option<i32>,
     pub duration_s: i32,
     pub cover_url: Option<String>,
 }
 
 impl TrackInput {
     pub fn normalized(mut self) -> Result<Self, &'static str> {
+        self.number = self.number.trim().to_owned();
         self.title = self.title.trim().to_owned();
         self.artist = self.artist.trim().to_owned();
         self.album = self.album.trim().to_owned();
+        self.subtitle = self
+            .subtitle
+            .map(|subtitle| subtitle.trim().to_owned())
+            .filter(|subtitle| !subtitle.is_empty());
 
+        if self.number.chars().count() > MAX_NUMBER_CHARS {
+            return Err("number must be at most 16 characters");
+        }
         if !(1..=MAX_TEXT_CHARS).contains(&self.title.chars().count()) {
             return Err("title must be between 1 and 200 characters");
         }
         if !(1..=MAX_TEXT_CHARS).contains(&self.artist.chars().count()) {
             return Err("artist must be between 1 and 200 characters");
         }
+        if let Some(subtitle) = &self.subtitle
+            && subtitle.chars().count() > MAX_TEXT_CHARS
+        {
+            return Err("subtitle must be at most 200 characters");
+        }
         if self.album.chars().count() > MAX_TEXT_CHARS {
             return Err("album must be at most 200 characters");
+        }
+        if let Some(year) = self.year
+            && !(MIN_YEAR..=MAX_YEAR).contains(&year)
+        {
+            return Err("year must be between 1000 and 9999");
         }
         if !(1..=MAX_DURATION_S).contains(&self.duration_s) {
             return Err("duration_s must be between 1 and 36000");
@@ -53,9 +80,12 @@ mod tests {
 
     fn track(cover_url: Option<&str>) -> TrackInput {
         TrackInput {
+            number: String::new(),
             title: "  Medicine ".to_owned(),
             artist: "Bring Me The Horizon".to_owned(),
+            subtitle: None,
             album: String::new(),
+            year: None,
             duration_s: 227,
             cover_url: cover_url.map(str::to_owned),
         }
@@ -91,5 +121,25 @@ mod tests {
         let mut zero = track(None);
         zero.duration_s = 0;
         assert!(zero.normalized().is_err());
+    }
+
+    #[test]
+    fn normalizes_optional_metadata() {
+        let mut decorated = track(None);
+        decorated.number = " 04 ".to_owned();
+        decorated.subtitle = Some("  Radio edit ".to_owned());
+        decorated.year = Some(2020);
+        let normalized = decorated.normalized().unwrap();
+        assert_eq!(normalized.number, "04");
+        assert_eq!(normalized.subtitle.as_deref(), Some("Radio edit"));
+        assert_eq!(normalized.year, Some(2020));
+
+        let mut bad_year = track(None);
+        bad_year.year = Some(99);
+        assert!(bad_year.normalized().is_err());
+
+        let mut blank_subtitle = track(None);
+        blank_subtitle.subtitle = Some("   ".to_owned());
+        assert_eq!(blank_subtitle.normalized().unwrap().subtitle, None);
     }
 }
