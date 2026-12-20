@@ -1,14 +1,26 @@
+import { useCallback, useMemo } from "react";
+
 import type { AuthStatus } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
+import type { RecentItem } from "../types/profile";
+import type { Track } from "../types/music";
 import { RecentList } from "./RecentList";
+import { buildLocalCoverIndex, findLocalCover } from "./recentCover";
 
 interface RecentViewProps {
   username: string | null;
   authStatus: AuthStatus;
   onLogin: () => void;
+  localTracks: Track[];
 }
 
-export function RecentView({ username, authStatus, onLogin }: RecentViewProps) {
+export function RecentView({ username, authStatus, onLogin, localTracks }: RecentViewProps) {
+  const localCovers = useMemo(() => buildLocalCoverIndex(localTracks), [localTracks]);
+  const resolveCover = useCallback(
+    (item: RecentItem) => findLocalCover(localCovers, item),
+    [localCovers],
+  );
+
   return (
     <main className="h-full min-w-0 flex-1 space-y-5 overflow-y-auto px-7 py-6 font-sans">
       <header className="flex items-center gap-2">
@@ -28,7 +40,7 @@ export function RecentView({ username, authStatus, onLogin }: RecentViewProps) {
           </Button>
         </div>
       ) : (
-        <RecentList key={username} username={username} />
+        <RecentList key={username} username={username} resolveCover={resolveCover} />
       )}
     </main>
   );
