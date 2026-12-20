@@ -35,6 +35,7 @@ pub fn router(state: AppState) -> Router {
         .route("/favorites", get(favorites::list).put(favorites::add))
         .route("/favorites/{track_id}", delete(favorites::remove))
         .route("/playlists", get(playlists::list).post(playlists::create))
+        .route("/discover/playlists", get(playlists::discover))
         .route(
             "/playlists/{playlist_id}",
             get(playlists::detail)

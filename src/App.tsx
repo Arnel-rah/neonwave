@@ -5,6 +5,8 @@ import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
 import { Sidebar } from "./components/Sidebar";
 import { useAudioEngine } from "./hooks/useAudioEngine";
+import { DiscoverView } from "./library/DiscoverView";
+import { readSharedPlaylistId } from "./library/discoverLink";
 import { PlaylistsView } from "./library/PlaylistsView";
 import { SavedView } from "./library/SavedView";
 import { resolvePlayableTrack } from "./library/trackMapping";
@@ -164,7 +166,12 @@ async function blobUrlToBlob(url: string | undefined): Promise<Blob | undefined>
 export default function App() {
   const { user, status: authStatus, logout } = useAuth();
 
-  const [activeSection, setActiveSection] = useState<NavSection>("HOME");
+  const [sharedPlaylistId, setSharedPlaylistId] = useState<number | null>(() =>
+    readSharedPlaylistId(window.location.search),
+  );
+  const [activeSection, setActiveSection] = useState<NavSection>(() =>
+    sharedPlaylistId !== null ? "BROWSE" : "HOME",
+  );
   const [activeTab, setActiveTab] = useState<FeedTab>("TRENDS");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -374,6 +381,10 @@ export default function App() {
     void toggleFavorite(currentTrack);
   }, [currentTrack, toggleFavorite]);
 
+  const handleSharedPlaylistConsumed = useCallback(() => {
+    setSharedPlaylistId(null);
+  }, []);
+
   const handleAddToPlaylist = useCallback(
     async (playlistId: number): Promise<boolean> => {
       try {
@@ -506,6 +517,13 @@ export default function App() {
               authStatus={authStatus}
               signedIn={user !== null}
               onLogin={() => window.location.assign(loginUrl)}
+            />
+          ) : activeSection === "BROWSE" ? (
+            <DiscoverView
+              currentTrack={currentTrack}
+              onPlayQueue={handlePlayLibraryQueue}
+              initialPlaylistId={sharedPlaylistId}
+              onInitialPlaylistConsumed={handleSharedPlaylistConsumed}
             />
           ) : activeSection === "PLAYLISTS" ? (
             <PlaylistsView
