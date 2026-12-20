@@ -1,4 +1,5 @@
 import type { Track } from "../types/music";
+import { fallbackCoverDataUrl } from "./localLibrary";
 
 const DB_NAME = "auralis-library-db";
 const DB_VERSION = 1;
@@ -125,10 +126,12 @@ export function hydratePersistedTrack(
   const audioUrl = URL.createObjectURL(record.file);
   const objectUrls = [audioUrl];
 
-  let coverUrl = "";
+  let coverUrl: string;
   if (record.coverBlob) {
     coverUrl = URL.createObjectURL(record.coverBlob);
     objectUrls.push(coverUrl);
+  } else {
+    coverUrl = fallbackCoverDataUrl(`${record.artist} ${record.album || record.title}`);
   }
 
   return {

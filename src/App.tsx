@@ -282,24 +282,11 @@ export default function App() {
       hasUserInteractedRef.current = true;
       setEngineError(null);
 
-      const audioFiles = Array.from(files).filter(
-        (f) => f.type.startsWith("audio/") || /\.(mp3|flac|ogg|wav|m4a|aac|opus)$/i.test(f.name),
-      );
-
-      const { tracks, objectUrls } = await importLocalFolder(files);
+      const { tracks, objectUrls, sourceFiles } = await importLocalFolder(files);
       if (tracks.length === 0) {
         revokeLocalUrls(objectUrls);
         setEngineError("Aucun fichier audio compatible trouvé dans ce dossier.");
         return;
-      }
-
-      const fileByRelPath = new Map<string, File>();
-      const fileByName = new Map<string, File>();
-      for (const file of audioFiles) {
-        fileByRelPath.set(getRelativePath(file), file);
-        if (!fileByName.has(file.name)) {
-          fileByName.set(file.name, file);
-        }
       }
 
       const previousUrls = localUrlsRef.current;
@@ -322,8 +309,7 @@ export default function App() {
 
       for (let i = 0; i < tracks.length; i += 1) {
         const track = tracks[i];
-        const matchedFile =
-          fileByRelPath.get(track.id) ?? fileByName.get(track.title) ?? audioFiles[i];
+        const matchedFile = sourceFiles[i];
 
         if (!matchedFile || matchedFile.size === 0) continue;
 
