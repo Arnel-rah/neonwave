@@ -1,0 +1,145 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { api } from "../../lib/api";
+import type { PlaylistDetail, PublicPlaylist } from "../../types/library";
+import type { Track } from "../../types/music";
+import { DiscoverView } from "../DiscoverView";
+
+vi.mock("../../lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../lib/api")>();
+  return { ...actual, api: vi.fn() };
+});
+
+const apiMock = vi.mocked(api);
+
+const currentTrack: Track = {
+  id: "local-1",
+  number: "01",
+  title: "Medicine",
+  artist: "Bring Me The Horizon",
+  album: "amo",
+  year: "2019",
+  duration: 227,
+  coverUrl: "",
+  audioUrl: "blob:audio",
+};
+
+const publicPlaylist: PublicPlaylist = {
+  id: 5,
+  name: "Neon Nights",
+  description: "Synthwave mix",
+  is_public: true,
+  track_count: 1,
+  cover_url: null,
+  created_at: "2026-12-20T10:00:00Z",
+  updated_at: "2026-12-20T12:00:00Z",
+  owner_username: "nel",
+  owner_display_name: "Nel",
+  owner_avatar_url: null,
+};
+
+const detail: PlaylistDetail = {
+  ...publicPlaylist,
+  owner: { username: "nel", display_name: "Nel", avatar_url: null },
+  tracks: [
+    {
+      id: 11,
+      position: 1,
+      added_at: "2026-12-20T12:00:00Z",
+      number: "01",
+      title: "Medicine",
+      artist: "Bring Me The Horizon",
+      subtitle: null,
+      album: "amo",
+      year: 2019,
+      duration_s: 227,
+      cover_url: null,
+    },
+  ],
+};
+
+function mockApi() {
+  apiMock.mockImplementation(((path: string) => {
+    if (path.startsWith("/discover/playlists")) {
+      return Promise.resolve({ items: [publicPlaylist] });
+    }
+    if (path === "/playlists/5") {
+      return Promise.resolve(detail);
+    }
+    return Promise.reject(new Error(`Unexpected path: ${path}`));
+  }) as typeof api);
+}
+
+describe("DiscoverView", () => {
+  beforeEach(() => {
+    apiMock.mockReset();
+    window.history.replaceState(null, "", "/");
+    mockApi();
+  });
+
+  it("lists public playlists and opens a playlist to play its tracks", async () => {
+    const onPlayQueue = vi.fn();
+    render(
+      <DiscoverView
+        currentTrack={currentTrack}
+        onPlayQueue={onPlayQueue}
+        initialPlaylistId={null}
+        onInitialPlaylistConsumed={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("Neon Nights")).toBeTruthy();
+    expect(screen.getByText("@nel")).toBeTruthy();
+    expect(screen.getByText("Synthwave mix")).toBeTruthy();
+
+    fireEvent.click(screen.getByText("Neon Nights"));
+
+    expect(await screen.findByText("Medicine")).toBeTruthy();
+    expect(window.location.search).toBe("?playlist=5");
+
+    const ownerLink = screen.getByRole("link", { name: /@nel/ });
+    expect(ownerLink.getAttribute("href")).toBe("/u/nel");
+
+    fireEvent.click(screen.getByRole("button", { name: /play all/i }));
+
+    expect(onPlayQueue).toHaveBeenCalledWith(
+      [expect.objectContaining({ id: "remote-11", title: "Medicine", duration: 227 })],
+      0,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /all playlists/i }));
+    await waitFor(() => expect(screen.getByText("Discover")).toBeTruthy());
+    expect(window.location.search).toBe("");
+  });
+
+  it("opens a shared playlist directly and consumes the deep link", async () => {
+    const onInitialPlaylistConsumed = vi.fn();
+    render(
+      <DiscoverView
+        currentTrack={currentTrack}
+        onPlayQueue={vi.fn()}
+        initialPlaylistId={5}
+        onInitialPlaylistConsumed={onInitialPlaylistConsumed}
+      />,
+    );
+
+    expect(await screen.findByText("Medicine")).toBeTruthy();
+    expect(screen.getAllByText("Neon Nights").length).toBeGreaterThan(0);
+    await waitFor(() => expect(onInitialPlaylistConsumed).toHaveBeenCalledTimes(1));
+  });
+
+  it("shows an error when the playlist cannot be loaded", async () => {
+    apiMock.mockImplementation((() => Promise.reject(new Error("offline"))) as typeof api);
+    render(
+      <DiscoverView
+        currentTrack={currentTrack}
+        onPlayQueue={vi.fn()}
+        initialPlaylistId={null}
+        onInitialPlaylistConsumed={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+  });
+});

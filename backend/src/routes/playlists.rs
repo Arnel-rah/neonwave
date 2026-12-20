@@ -2,14 +2,17 @@ use std::collections::HashSet;
 
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::{
     auth::{AuthUser, OptionalAuthUser},
-    db::{self, PlaylistRecord, PlaylistSummary, PlaylistTrackRow, TrackRow},
+    db::{
+        self, PlaylistOwner, PlaylistRecord, PlaylistSummary, PlaylistTrackRow, PublicPlaylist,
+        TrackRow,
+    },
     domain::track::TrackInput,
     error::AppError,
     extract::ApiJson,
@@ -19,10 +22,17 @@ use crate::{
 const MAX_NAME_CHARS: usize = 100;
 const MAX_DESCRIPTION_CHARS: usize = 500;
 const MAX_IMPORT_TRACKS: usize = 200;
+const DEFAULT_DISCOVER_LIMIT: i64 = 30;
+const MAX_DISCOVER_LIMIT: i64 = 100;
 
 #[derive(Serialize)]
 pub struct PlaylistList {
     pub items: Vec<PlaylistSummary>,
+}
+
+#[derive(Serialize)]
+pub struct PublicPlaylistList {
+    pub items: Vec<PublicPlaylist>,
 }
 
 #[derive(Serialize)]
@@ -37,6 +47,7 @@ pub struct PlaylistTrackItem {
 pub struct PlaylistDetail {
     #[serde(flatten)]
     playlist: PlaylistSummary,
+    owner: PlaylistOwner,
     tracks: Vec<PlaylistTrackItem>,
 }
 
@@ -107,6 +118,23 @@ pub async fn list(
 }
 
 #[derive(Deserialize)]
+pub struct DiscoverQuery {
+    limit: Option<i64>,
+}
+
+pub async fn discover(
+    State(state): State<AppState>,
+    Query(query): Query<DiscoverQuery>,
+) -> Result<Json<PublicPlaylistList>, AppError> {
+    let limit = query
+        .limit
+        .unwrap_or(DEFAULT_DISCOVER_LIMIT)
+        .clamp(1, MAX_DISCOVER_LIMIT);
+    let items = db::public_playlists(&state.pool, limit).await?;
+    Ok(Json(PublicPlaylistList { items }))
+}
+
+#[derive(Deserialize)]
 pub struct CreateBody {
     name: String,
     #[serde(default)]
@@ -139,7 +167,10 @@ pub async fn detail(
     let playlist = db::find_playlist(&state.pool, playlist_id)
         .await?
         .ok_or(AppError::NotFound("playlist"))?;
-    if !playlist.is_public && viewer != Some(playlist.user_id) {
+    let owner = db::playlist_owner(&state.pool, playlist.user_id)
+        .await?
+        .ok_or(AppError::NotFound("user"))?;
+    if (!playlist.is_public || !owner.is_public) && viewer != Some(playlist.user_id) {
         return Err(AppError::Forbidden);
     }
 
@@ -154,6 +185,7 @@ pub async fn detail(
 
     Ok(Json(PlaylistDetail {
         playlist: summary,
+        owner,
         tracks,
     }))
 }
