@@ -184,30 +184,30 @@ export function usePlaybackQueue(initialTracks: Track[] = []) {
   const toggleShuffle = useCallback(() => {
     setState((prev) => {
       if (prev.queue.length === 0) return prev;
-      const currentId = prev.queue[prev.currentIndex]?.id;
+      const currentTrack = prev.queue[prev.currentIndex];
+      if (!currentTrack) return prev;
 
       if (prev.shuffleSeed !== null) {
-        const idx = currentId ? prev.baseQueue.findIndex((t) => t.id === currentId) : 0;
+        const baseIds = new Set(prev.baseQueue.map((t) => t.id));
+        const extras = prev.queue.filter((t) => !baseIds.has(t.id));
+        const restored = [...prev.baseQueue, ...extras];
+        const currentIndex = restored.findIndex((t) => t.id === currentTrack.id);
         return {
           ...prev,
           shuffleSeed: null,
-          queue: prev.baseQueue,
-          currentIndex: idx >= 0 ? idx : 0,
+          queue: restored,
+          currentIndex: currentIndex >= 0 ? currentIndex : 0,
         };
       }
 
       const seed = createSeed();
-      const shuffled = shuffleWithSeed(prev.queue, seed, currentId);
+      const shuffled = shuffleWithSeed(prev.queue, seed, currentTrack.id);
+      const currentIndex = shuffled.findIndex((t) => t.id === currentTrack.id);
       return {
         ...prev,
         shuffleSeed: seed,
         queue: shuffled,
-        currentIndex: currentId
-          ? Math.max(
-              0,
-              shuffled.findIndex((t) => t.id === currentId),
-            )
-          : 0,
+        currentIndex: currentIndex >= 0 ? currentIndex : 0,
       };
     });
   }, []);
