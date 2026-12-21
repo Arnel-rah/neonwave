@@ -15,7 +15,6 @@ import {
 import type { AuthStatus } from "../auth/AuthContext";
 import type { User as AuthUser } from "../types/auth";
 import type { NavSection } from "../types/music";
-import { Button } from "./ui/Button";
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -84,11 +83,24 @@ const NavGroup: FC<NavGroupProps> = ({
               key={item.id}
               type="button"
               onClick={() => onSelectSection(item.id)}
-              className={`flex w-36 cursor-pointer items-center justify-center gap-3 text-base transition-colors ${
+              aria-current={isActive ? "page" : undefined}
+              className={`group relative flex h-9 w-36 cursor-pointer items-center justify-center gap-3 px-3 text-base transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] ${
                 isActive ? "font-medium text-[#38bdf8]" : "text-slate-400 hover:text-slate-200"
               }`}
             >
-              <span className={isActive ? "text-[#38bdf8]" : "text-slate-500"}>{item.icon}</span>
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]"
+                />
+              )}
+              <span
+                className={`transition-colors ${
+                  isActive ? "text-[#38bdf8]" : "text-slate-500 group-hover:text-slate-300"
+                }`}
+              >
+                {item.icon}
+              </span>
               <span className="w-18 text-left">{item.label}</span>
             </button>
           );
@@ -131,7 +143,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <button
           type="button"
           onClick={onLogin}
-          className="group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1c192b] px-3 py-2 text-xs font-medium text-slate-200 shadow-[inset_0_1px_rgba(255,255,255,0.06),0_6px_18px_rgba(7,6,14,0.45)] transition-all duration-150 hover:-translate-y-px hover:bg-[#242038] hover:text-[#38bdf8] hover:shadow-[0_0_16px_rgba(56,189,248,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] active:translate-y-0"
+          className="group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1c192b] px-3 py-2 text-xs font-medium text-slate-200 shadow-[inset_0_1px_rgba(255,255,255,0.06),0_6px_18px_rgba(7,6,14,0.45)] transition-all duration-150 hover:-translate-y-px hover:text-[#38bdf8] hover:shadow-[0_0_16px_rgba(56,189,248,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] active:translate-y-0"
         >
           <GitHubIcon className="h-3.5 w-3.5 shrink-0 text-[#e879f9] transition-colors group-hover:text-[#38bdf8]" />
           <span className="truncate">Sign in with GitHub</span>
@@ -185,15 +197,15 @@ export const Sidebar: FC<SidebarProps> = ({
   return (
     <aside className="flex w-52 shrink-0 flex-col items-center gap-6 bg-transparent px-6 py-6 select-none">
       <div className="flex w-full items-center justify-start gap-2">
-        <Button
-          variant="surface"
-          size="sm"
+        <button
+          type="button"
           aria-label="Search music"
-          className="h-8 w-8 rounded-lg px-0! text-slate-200"
+          title="Search music"
           onClick={onFocusSearch}
+          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#1c192b] text-slate-200 transition-colors duration-150 hover:text-[#38bdf8] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#38bdf8]"
         >
           <Search className="h-3.5 w-3.5" />
-        </Button>
+        </button>
 
         <input
           ref={folderInputRef}
@@ -208,16 +220,15 @@ export const Sidebar: FC<SidebarProps> = ({
             e.target.value = "";
           }}
         />
-        <Button
-          variant="surface"
-          size="sm"
+        <button
+          type="button"
           aria-label="Open local music folder"
           title="Open local music folder"
-          className="h-8 w-8 rounded-lg px-0! text-slate-200"
           onClick={() => folderInputRef.current?.click()}
+          className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#1c192b] text-slate-200 transition-colors duration-150 hover:text-[#38bdf8] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[#38bdf8]"
         >
           <FolderOpen className="h-3.5 w-3.5" />
-        </Button>
+        </button>
       </div>
 
       <ProfileBlock user={user} authStatus={authStatus} onLogin={onLogin} />
