@@ -59,6 +59,34 @@ describe("usePlaybackQueue", () => {
     expect(result.current.currentTrack?.id).toBe("t2");
   });
 
+  it("keeps the current queued track when toggling shuffle on and off", () => {
+    const { result } = renderHook(() => usePlaybackQueue(catalog.slice(0, 2)));
+
+    act(() => {
+      result.current.enqueue(makeTrack("queued"));
+    });
+    act(() => {
+      result.current.stepNext(true);
+    });
+    act(() => {
+      result.current.stepNext(true);
+    });
+    expect(result.current.currentTrack?.id).toBe("queued");
+
+    act(() => {
+      result.current.toggleShuffle();
+    });
+    expect(result.current.shuffle).toBe(true);
+    expect(result.current.currentTrack?.id).toBe("queued");
+
+    act(() => {
+      result.current.toggleShuffle();
+    });
+    expect(result.current.shuffle).toBe(false);
+    expect(result.current.currentTrack?.id).toBe("queued");
+    expect(result.current.queue.map((t) => t.id)).toEqual(["t1", "t2", "queued"]);
+  });
+
   it("inserts a track right after current with playNext and deduplicates", () => {
     const { result } = renderHook(() => usePlaybackQueue(catalog));
 
