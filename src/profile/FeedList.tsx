@@ -80,8 +80,6 @@ export function FeedList() {
 
             <a
               href={`/u/${item.username}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className="group/user flex shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 transition-colors hover:bg-[#12101c]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
             >
               <span className="text-right">
