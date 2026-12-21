@@ -4,6 +4,7 @@ use axum::{
     body::Body,
     http::{Response, StatusCode},
 };
+use chrono::{Datelike, Utc};
 use common::{body_json, request, seed_user, session_cookie, test_app};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -131,6 +132,17 @@ async fn stats_match_a_manual_count(pool: PgPool) {
     assert_eq!(week["top_artists"][0]["artist"], "Artist");
     assert_eq!(week["top_artists"][0]["plays"], 3);
     assert_eq!(week["top_tracks"][0]["title"], "Song");
+    assert_eq!(week["top_albums"][0]["album"], "Album");
+    assert_eq!(week["top_albums"][0]["artist"], "Artist");
+    assert_eq!(week["top_albums"][0]["plays"], 3);
+    assert_eq!(week["hours"].as_array().unwrap().len(), 24);
+    let week_hour_total: i64 = week["hours"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| entry["scrobbles"].as_i64().unwrap())
+        .sum();
+    assert_eq!(week_hour_total, 3);
 
     let month = body_json(get(&pool, "/api/v1/users/nel/stats?period=month", None).await).await;
     assert_eq!(month["scrobbles"], 3);
@@ -138,6 +150,84 @@ async fn stats_match_a_manual_count(pool: PgPool) {
     let all = body_json(get(&pool, "/api/v1/users/nel/stats?period=all", None).await).await;
     assert_eq!(all["scrobbles"], 4);
     assert_eq!(all["minutes"], 6); // 400 s
+}
+
+#[sqlx::test]
+async fn activity_returns_daily_counts_for_the_last_year(pool: PgPool) {
+    let user_id = seed_user(&pool, 1, "nel").await;
+    seed_scrobbles(&pool, user_id, 3).await;
+    sqlx::query(
+        "INSERT INTO scrobbles (user_id, track_id, played_at, listened_s) \
+         SELECT $1::bigint, id, now() - interval '400 days', 100 FROM tracks LIMIT 1",
+    )
+    .bind(user_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let body = body_json(get(&pool, "/api/v1/users/nel/activity", None).await).await;
+    let days = body["days"].as_array().unwrap();
+    assert!(!days.is_empty());
+    let total: i64 = days
+        .iter()
+        .map(|day| day["scrobbles"].as_i64().unwrap())
+        .sum();
+    assert_eq!(total, 3);
+}
+
+#[sqlx::test]
+async fn wrapped_summarizes_the_selected_year(pool: PgPool) {
+    let user_id = seed_user(&pool, 1, "nel").await;
+    seed_scrobbles(&pool, user_id, 3).await;
+    sqlx::query(
+        "INSERT INTO tracks (title, artist, album, duration_s) \
+         VALUES ('Other', 'Other Artist', 'Other Album', 180)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO scrobbles (user_id, track_id, played_at, listened_s) \
+         SELECT $1::bigint, id, date_trunc('year', now()) + interval '1 month', 180 \
+         FROM tracks WHERE title = 'Other'",
+    )
+    .bind(user_id)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let year = Utc::now().year();
+    let body = body_json(
+        get(
+            &pool,
+            &format!("/api/v1/users/nel/wrapped?year={year}"),
+            None,
+        )
+        .await,
+    )
+    .await;
+
+    assert_eq!(body["year"], year);
+    assert_eq!(body["scrobbles"], 4);
+    assert_eq!(body["minutes"], 8); // 300 s + 180 s
+    assert_eq!(body["unique_artists"], 2);
+    assert_eq!(body["unique_tracks"], 2);
+    assert_eq!(body["unique_albums"], 2);
+    assert!(body["active_days"].as_i64().unwrap() >= 1);
+    assert_eq!(body["top_artists"].as_array().unwrap().len(), 2);
+    assert_eq!(body["top_artists"][0]["artist"], "Artist");
+    assert_eq!(body["top_artists"][0]["plays"], 3);
+    assert_eq!(body["top_tracks"][0]["title"], "Song");
+    assert_eq!(body["top_albums"][0]["album"], "Album");
+    assert!(body["busiest_day"].is_object());
+    assert!(body["top_hour"].is_object());
+    assert!(body["top_hour"]["scrobbles"].as_i64().unwrap() >= 1);
+
+    let default_year = body_json(get(&pool, "/api/v1/users/nel/wrapped", None).await).await;
+    assert_eq!(default_year["year"], year);
+
+    let invalid = get(&pool, "/api/v1/users/nel/wrapped?year=1969", None).await;
+    assert_eq!(invalid.status(), StatusCode::UNPROCESSABLE_ENTITY);
 }
 
 #[sqlx::test]
