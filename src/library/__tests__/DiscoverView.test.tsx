@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../lib/api";
 import type { PlaylistDetail, PublicPlaylist } from "../../types/library";
 import type { Track } from "../../types/music";
+import type { PublicTrends } from "../../types/trends";
 import { DiscoverView } from "../DiscoverView";
 
 vi.mock("../../lib/api", async (importOriginal) => {
@@ -59,8 +60,22 @@ const detail: PlaylistDetail = {
   ],
 };
 
+const trends: PublicTrends = {
+  period: "week",
+  scrobbles: 0,
+  listeners: 0,
+  artists: 0,
+  albums: 0,
+  top_artists: [],
+  top_albums: [],
+  top_tracks: [],
+};
+
 function mockApi() {
   apiMock.mockImplementation(((path: string) => {
+    if (path.startsWith("/discover/trends")) {
+      return Promise.resolve(trends);
+    }
     if (path.startsWith("/discover/playlists")) {
       return Promise.resolve({ items: [publicPlaylist] });
     }
@@ -90,6 +105,8 @@ describe("DiscoverView", () => {
     );
 
     expect(await screen.findByText("Neon Nights")).toBeTruthy();
+    expect(screen.getByText("Public trends")).toBeTruthy();
+    expect(screen.getByText("Community playlists")).toBeTruthy();
     expect(screen.getByText("@nel")).toBeTruthy();
     expect(screen.getByText("Synthwave mix")).toBeTruthy();
 
@@ -130,7 +147,12 @@ describe("DiscoverView", () => {
   });
 
   it("shows an error when the playlist cannot be loaded", async () => {
-    apiMock.mockImplementation((() => Promise.reject(new Error("offline"))) as typeof api);
+    apiMock.mockImplementation(((path: string) => {
+      if (path.startsWith("/discover/trends")) {
+        return Promise.resolve(trends);
+      }
+      return Promise.reject(new Error("offline"));
+    }) as typeof api);
     render(
       <DiscoverView
         currentTrack={currentTrack}
