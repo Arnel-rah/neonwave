@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
 use sqlx::PgPool;
 
@@ -161,14 +161,18 @@ pub async fn stats_totals(
     pool: &PgPool,
     user_id: i64,
     since: Option<DateTime<Utc>>,
+    until: Option<DateTime<Utc>>,
 ) -> Result<(i64, i64), sqlx::Error> {
     sqlx::query_as::<_, (i64, i64)>(
         "SELECT count(*), COALESCE(sum(listened_s), 0)::bigint \
          FROM scrobbles \
-         WHERE user_id = $1 AND ($2::timestamptz IS NULL OR played_at >= $2::timestamptz)",
+         WHERE user_id = $1 \
+           AND ($2::timestamptz IS NULL OR played_at >= $2::timestamptz) \
+           AND ($3::timestamptz IS NULL OR played_at < $3::timestamptz)",
     )
     .bind(user_id)
     .bind(since)
+    .bind(until)
     .fetch_one(pool)
     .await
 }
@@ -184,6 +188,7 @@ pub async fn top_artists(
     pool: &PgPool,
     user_id: i64,
     since: Option<DateTime<Utc>>,
+    until: Option<DateTime<Utc>>,
 ) -> Result<Vec<TopArtist>, sqlx::Error> {
     sqlx::query_as::<_, TopArtist>(
         "SELECT t.artist, count(*) AS plays, \
@@ -192,12 +197,14 @@ pub async fn top_artists(
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
            AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
+           AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
          GROUP BY t.artist \
          ORDER BY plays DESC, t.artist ASC \
          LIMIT 10",
     )
     .bind(user_id)
     .bind(since)
+    .bind(until)
     .fetch_all(pool)
     .await
 }
@@ -213,6 +220,7 @@ pub async fn top_tracks(
     pool: &PgPool,
     user_id: i64,
     since: Option<DateTime<Utc>>,
+    until: Option<DateTime<Utc>>,
 ) -> Result<Vec<TopTrack>, sqlx::Error> {
     sqlx::query_as::<_, TopTrack>(
         "SELECT t.title, t.artist, count(*) AS plays \
@@ -220,13 +228,144 @@ pub async fn top_tracks(
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
            AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
+           AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
          GROUP BY t.id, t.title, t.artist \
          ORDER BY plays DESC, t.title ASC \
          LIMIT 10",
     )
     .bind(user_id)
     .bind(since)
+    .bind(until)
     .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TopAlbum {
+    pub album: String,
+    pub artist: String,
+    pub plays: i64,
+    pub minutes: i64,
+}
+
+pub async fn top_albums(
+    pool: &PgPool,
+    user_id: i64,
+    since: Option<DateTime<Utc>>,
+    until: Option<DateTime<Utc>>,
+) -> Result<Vec<TopAlbum>, sqlx::Error> {
+    sqlx::query_as::<_, TopAlbum>(
+        "SELECT t.album, t.artist, count(*) AS plays, \
+                (COALESCE(sum(s.listened_s), 0) / 60)::bigint AS minutes \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         WHERE s.user_id = $1 \
+           AND t.album <> '' \
+           AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
+           AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
+         GROUP BY t.album, t.artist \
+         ORDER BY plays DESC, t.album ASC \
+         LIMIT 10",
+    )
+    .bind(user_id)
+    .bind(since)
+    .bind(until)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow, Clone)]
+pub struct DailyActivity {
+    pub date: NaiveDate,
+    pub scrobbles: i64,
+    pub minutes: i64,
+}
+
+pub async fn daily_activity(
+    pool: &PgPool,
+    user_id: i64,
+    since: DateTime<Utc>,
+    until: DateTime<Utc>,
+) -> Result<Vec<DailyActivity>, sqlx::Error> {
+    sqlx::query_as::<_, DailyActivity>(
+        "SELECT (played_at AT TIME ZONE 'UTC')::date AS date, \
+                count(*) AS scrobbles, \
+                (COALESCE(sum(listened_s), 0) / 60)::bigint AS minutes \
+         FROM scrobbles \
+         WHERE user_id = $1 \
+           AND played_at >= $2 AND played_at < $3 \
+         GROUP BY (played_at AT TIME ZONE 'UTC')::date \
+         ORDER BY date ASC",
+    )
+    .bind(user_id)
+    .bind(since)
+    .bind(until)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow, Clone)]
+pub struct HourCount {
+    pub hour: i32,
+    pub scrobbles: i64,
+}
+
+pub async fn listening_hours(
+    pool: &PgPool,
+    user_id: i64,
+    since: Option<DateTime<Utc>>,
+    until: Option<DateTime<Utc>>,
+) -> Result<Vec<HourCount>, sqlx::Error> {
+    sqlx::query_as::<_, HourCount>(
+        "SELECT gs.hour, count(s.id) AS scrobbles \
+         FROM generate_series(0, 23) AS gs(hour) \
+         LEFT JOIN scrobbles s \
+           ON s.user_id = $1 \
+          AND EXTRACT(HOUR FROM s.played_at AT TIME ZONE 'UTC')::int = gs.hour \
+          AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
+          AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
+         GROUP BY gs.hour \
+         ORDER BY gs.hour ASC",
+    )
+    .bind(user_id)
+    .bind(since)
+    .bind(until)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct WrappedTotals {
+    pub scrobbles: i64,
+    pub minutes: i64,
+    pub unique_artists: i64,
+    pub unique_tracks: i64,
+    pub unique_albums: i64,
+    pub active_days: i64,
+}
+
+pub async fn wrapped_totals(
+    pool: &PgPool,
+    user_id: i64,
+    since: DateTime<Utc>,
+    until: DateTime<Utc>,
+) -> Result<WrappedTotals, sqlx::Error> {
+    sqlx::query_as::<_, WrappedTotals>(
+        "SELECT count(*) AS scrobbles, \
+                (COALESCE(sum(s.listened_s), 0) / 60)::bigint AS minutes, \
+                count(DISTINCT t.artist) AS unique_artists, \
+                count(DISTINCT s.track_id) AS unique_tracks, \
+                count(DISTINCT NULLIF(t.album, '')) AS unique_albums, \
+                count(DISTINCT (s.played_at AT TIME ZONE 'UTC')::date) AS active_days \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         WHERE s.user_id = $1 \
+           AND s.played_at >= $2 AND s.played_at < $3",
+    )
+    .bind(user_id)
+    .bind(since)
+    .bind(until)
+    .fetch_one(pool)
     .await
 }
 

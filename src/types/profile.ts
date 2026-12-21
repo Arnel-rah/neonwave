@@ -28,12 +28,63 @@ export interface FeedItem extends RecentItem {
 
 export type Period = "week" | "month" | "year" | "all";
 
+export interface TopArtist {
+  artist: string;
+  plays: number;
+  minutes: number;
+}
+
+export interface TopTrack {
+  title: string;
+  artist: string;
+  plays: number;
+}
+
+export interface TopAlbum {
+  album: string;
+  artist: string;
+  plays: number;
+  minutes: number;
+}
+
+export interface HourCount {
+  hour: number;
+  scrobbles: number;
+}
+
+export interface DailyActivity {
+  date: string;
+  scrobbles: number;
+  minutes: number;
+}
+
 export interface Stats {
   period: Period;
   scrobbles: number;
   minutes: number;
-  top_artists: { artist: string; plays: number; minutes: number }[];
-  top_tracks: { title: string; artist: string; plays: number }[];
+  top_artists: TopArtist[];
+  top_tracks: TopTrack[];
+  top_albums: TopAlbum[];
+  hours: HourCount[];
+}
+
+export interface Activity {
+  days: DailyActivity[];
+}
+
+export interface Wrapped {
+  year: number;
+  scrobbles: number;
+  minutes: number;
+  unique_artists: number;
+  unique_tracks: number;
+  unique_albums: number;
+  active_days: number;
+  top_artists: TopArtist[];
+  top_tracks: TopTrack[];
+  top_albums: TopAlbum[];
+  busiest_day: DailyActivity | null;
+  top_hour: HourCount | null;
 }
 
 export interface NowPlaying {
