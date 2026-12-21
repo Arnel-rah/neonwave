@@ -17,6 +17,7 @@ import { AddToPlaylistMenu } from "../library/AddToPlaylistMenu";
 import type { PlaylistSummary } from "../types/library";
 import type { RepeatMode, Track } from "../types/music";
 import { IconButton } from "./ui/IconButton";
+import { PlayingBars } from "./ui/PlayingBars";
 import { clamp, formatDuration } from "../utils/player";
 
 interface PlayerPanelProps {
@@ -133,60 +134,70 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
 
   return (
     <div className="space-y-2">
-      <div
-        onClick={handleClick}
-        onMouseMove={(e) => setHoverRatio(getRatio(e))}
-        onMouseLeave={() => setHoverRatio(null)}
-        onKeyDown={handleKeyDown}
-        role="slider"
-        tabIndex={0}
-        aria-label="Seek track position"
-        aria-orientation="horizontal"
-        aria-valuemin={0}
-        aria-valuemax={safeDuration}
-        aria-valuenow={safeCurrentTime}
-        aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
-        className="flex h-8 cursor-pointer items-center gap-0.75 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 [@media(max-height:600px)]:h-5"
-      >
-        {bars.map((height, idx) => {
-          const barRatio = idx / bars.length;
-          const isPlayed = barRatio <= progressRatio;
-          const isPreview = hoverRatio !== null && !isPlayed && barRatio <= hoverRatio;
-          const isNearPlayhead = Math.abs(idx - playheadIdx) <= 2;
-          const shouldPulse = isPlaying && !isLive && isNearPlayhead;
+      <div className="relative">
+        <div
+          onClick={handleClick}
+          onMouseMove={(e) => setHoverRatio(getRatio(e))}
+          onMouseLeave={() => setHoverRatio(null)}
+          onKeyDown={handleKeyDown}
+          role="slider"
+          tabIndex={0}
+          aria-label="Seek track position"
+          aria-orientation="horizontal"
+          aria-valuemin={0}
+          aria-valuemax={safeDuration}
+          aria-valuenow={safeCurrentTime}
+          aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
+          className="flex h-8 cursor-pointer items-center gap-0.75 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 [@media(max-height:600px)]:h-5"
+        >
+          {bars.map((height, idx) => {
+            const barRatio = idx / bars.length;
+            const isPlayed = barRatio <= progressRatio;
+            const isPreview = hoverRatio !== null && !isPlayed && barRatio <= hoverRatio;
+            const isNearPlayhead = Math.abs(idx - playheadIdx) <= 2;
+            const shouldPulse = isPlaying && !isLive && isNearPlayhead;
 
-          return (
-            <motion.span
-              key={idx}
-              style={{ height: `${height}%`, originY: 0.5 }}
-              initial={{ scaleY: 0, opacity: 0 }}
-              animate={{
-                scaleY: isLive ? 1 : shouldPulse ? [1, 1.3, 1] : 1,
-                opacity: 1,
-              }}
-              transition={
-                isLive
-                  ? { duration: 0.08, ease: "linear" }
-                  : shouldPulse
-                    ? {
-                        duration: 0.7,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                        delay: Math.abs(idx - playheadIdx) * 0.08,
-                      }
-                    : { ...SPRING, delay: idx * 0.012 }
-              }
-              whileHover={{ scaleY: 1.12 }}
-              className={`flex-1 rounded-full transition-colors duration-200 ${
-                isPlayed
-                  ? "bg-linear-to-t from-[#0284c7] to-[#38bdf8] shadow-[0_0_8px_rgba(56,189,248,0.35)]"
-                  : isPreview
-                    ? "bg-[#38bdf8]/40"
-                    : "bg-slate-400/15"
-              }`}
-            />
-          );
-        })}
+            return (
+              <motion.span
+                key={idx}
+                style={{ height: `${height}%`, originY: 0.5 }}
+                initial={{ scaleY: 0, opacity: 0 }}
+                animate={{
+                  scaleY: isLive ? 1 : shouldPulse ? [1, 1.3, 1] : 1,
+                  opacity: 1,
+                }}
+                transition={
+                  isLive
+                    ? { duration: 0.08, ease: "linear" }
+                    : shouldPulse
+                      ? {
+                          duration: 0.7,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: Math.abs(idx - playheadIdx) * 0.08,
+                        }
+                      : { ...SPRING, delay: idx * 0.012 }
+                }
+                whileHover={{ scaleY: 1.12 }}
+                className={`flex-1 rounded-full transition-colors duration-200 ${
+                  isPlayed
+                    ? "bg-linear-to-t from-[#0284c7] to-[#38bdf8] shadow-[0_0_8px_rgba(56,189,248,0.35)]"
+                    : isPreview
+                      ? "bg-[#38bdf8]/40"
+                      : "bg-slate-400/15"
+                }`}
+              />
+            );
+          })}
+        </div>
+        {hoverRatio !== null && (
+          <div
+            className="pointer-events-none absolute -top-7 z-10 -translate-x-1/2 rounded-md border border-[#38bdf8]/25 bg-[#0f0c1b]/95 px-2 py-0.5 font-mono text-[10px] font-medium text-[#7dd3fc] tabular-nums shadow-[0_4px_12px_rgba(0,0,0,0.45)]"
+            style={{ left: `${clamp(hoverRatio * 100, 6, 94)}%` }}
+          >
+            {formatDuration(Math.round(hoverRatio * safeDuration))}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between font-mono text-xs font-medium text-slate-500 tabular-nums">
@@ -317,25 +328,6 @@ const TransportControls: FC<TransportControlsProps> = ({
   );
 };
 
-const EqualizerIcon: FC = () => (
-  <span aria-hidden="true" className="flex h-3.5 shrink-0 items-end gap-0.5">
-    {[0, 1, 2].map((i) => (
-      <motion.span
-        key={i}
-        className="w-0.75 rounded-full bg-[#38bdf8]"
-        style={{ height: "100%", originY: 1 }}
-        animate={{ scaleY: [0.3, 1, 0.5, 0.9, 0.3] }}
-        transition={{
-          duration: 0.9,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: i * 0.15,
-        }}
-      />
-    ))}
-  </span>
-);
-
 interface NextSongsListProps {
   tracks: Track[];
   currentTrackId: string;
@@ -423,7 +415,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                   </div>
 
                   {isCurrent && isPlaying ? (
-                    <EqualizerIcon />
+                    <PlayingBars className="h-3.5 shrink-0" />
                   ) : (
                     <span className="shrink-0 font-mono text-xs text-slate-500 tabular-nums [@media(max-height:600px)]:text-[11px]">
                       {formatDuration(track.duration)}

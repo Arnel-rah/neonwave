@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   List,
   LogOut,
+  Play,
   Search,
   Settings,
   X,
@@ -15,6 +16,7 @@ import {
 import type { FeedTab, Track } from "../types/music";
 import { Button } from "./ui/Button";
 import { IconButton } from "./ui/IconButton";
+import { PlayingBars } from "./ui/PlayingBars";
 import { TrackCard } from "./ui/TrackCard";
 
 type ViewMode = "grid" | "list";
@@ -220,7 +222,7 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative cursor-pointer pb-1.5 text-[16px] tracking-wide transition-colors ${
+                className={`relative cursor-pointer rounded-md pb-1.5 text-[16px] tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#38bdf8] ${
                   active
                     ? "font-semibold text-cyan-300 drop-shadow-[0_0_10px_rgba(56,189,248,0.45)]"
                     : "text-slate-400 hover:text-slate-200"
@@ -236,7 +238,7 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
 
         {searchOpen && (
-          <div className="flex w-64 items-center gap-2 rounded-full bg-[#19152a] px-3.5 py-1.5 shadow-[0_0_20px_rgba(56,189,248,0.12)] ring-1 ring-cyan-400/30">
+          <div className="flex w-64 items-center gap-2 rounded-full bg-[#19152a] px-3.5 py-1.5 shadow-[0_0_20px_rgba(56,189,248,0.12)] ring-1 ring-cyan-400/30 transition-shadow duration-200 focus-within:shadow-[0_0_22px_rgba(232,121,249,0.18)] focus-within:ring-fuchsia-400/50">
             <Search className="h-4 w-4 shrink-0 text-cyan-400" />
             <input
               ref={inputRef}
@@ -314,10 +316,32 @@ export const MainView: React.FC<MainViewProps> = ({
               <p className="truncate text-[15px] font-medium text-slate-300 sm:text-base">
                 {heroTrack.artist}
               </p>
+              <div className="flex items-center gap-2 pt-1 font-mono text-[11px] tracking-wider text-slate-400 uppercase">
+                {heroTrack.year && (
+                  <span className="rounded bg-white/[0.06] px-1.5 py-0.5 ring-1 ring-white/10">
+                    {heroTrack.year}
+                  </span>
+                )}
+                {heroTrack.duration > 0 && <span>{formatDuration(heroTrack.duration)}</span>}
+              </div>
             </div>
           </div>
 
-          <Button variant="primary" size="md" className="shrink-0" onClick={onPlayHero}>
+          <Button
+            variant="primary"
+            size="md"
+            className="shrink-0 gap-2"
+            onClick={onPlayHero}
+            aria-label={isHeroPlaying ? "Playing" : `Play ${heroTrack.title}`}
+          >
+            {isHeroPlaying ? (
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-white/60 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+              </span>
+            ) : (
+              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+            )}
             {isHeroPlaying ? "Playing" : "Listen Now"}
           </Button>
         </div>
@@ -340,6 +364,7 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={track.id}
                 track={track}
                 isActive={track.id === currentTrack.id}
+                isPlaying={track.id === currentTrack.id && isPlaying}
                 titleText={track.artist}
                 subtitleText={track.subtitle ?? track.title}
                 onSelect={onSelectTrack}
@@ -400,6 +425,7 @@ export const MainView: React.FC<MainViewProps> = ({
                 key={track.id}
                 track={track}
                 isActive={track.id === currentTrack.id}
+                isPlaying={track.id === currentTrack.id && isPlaying}
                 titleText={track.title}
                 subtitleText={track.artist}
                 onSelect={onSelectTrack}
@@ -413,7 +439,7 @@ export const MainView: React.FC<MainViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleSort("title")}
-                className="flex w-fit cursor-pointer items-center gap-1.5 uppercase hover:text-cyan-200"
+                className="flex w-fit cursor-pointer items-center gap-1.5 rounded uppercase hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
               >
                 <span>Track</span>
                 {renderSortIcon("title")}
@@ -421,7 +447,7 @@ export const MainView: React.FC<MainViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleSort("album")}
-                className="hidden w-fit cursor-pointer items-center gap-1.5 uppercase hover:text-cyan-200 sm:flex"
+                className="hidden w-fit cursor-pointer items-center gap-1.5 rounded uppercase hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] sm:flex"
               >
                 <span>Album</span>
                 {renderSortIcon("album")}
@@ -429,7 +455,7 @@ export const MainView: React.FC<MainViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleSort("duration")}
-                className="ml-auto flex w-fit cursor-pointer items-center gap-1.5 uppercase hover:text-cyan-200"
+                className="ml-auto flex w-fit cursor-pointer items-center gap-1.5 rounded uppercase hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8]"
               >
                 <span>Time</span>
                 {renderSortIcon("duration")}
@@ -454,7 +480,7 @@ export const MainView: React.FC<MainViewProps> = ({
                       setFocusedIndex(idx);
                       onSelectTrack(track);
                     }}
-                    className={`group grid w-full cursor-pointer grid-cols-[2.75rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem] items-center gap-3 px-2 py-2.5 text-left transition-colors ${
+                    className={`group grid w-full cursor-pointer grid-cols-[2.75rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem] items-center gap-3 px-2 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 focus-visible:outline-none focus-visible:ring-inset ${
                       isCurrent
                         ? "bg-gradient-to-r from-[#38bdf8]/15 via-[#e879f9]/10 to-transparent"
                         : isFocused
@@ -464,11 +490,7 @@ export const MainView: React.FC<MainViewProps> = ({
                   >
                     <span className="flex items-center font-mono text-[13px] text-slate-400">
                       {isTrackPlaying ? (
-                        <span className="inline-flex h-4 items-end gap-0.5" aria-hidden="true">
-                          <span className="h-4 w-0.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#38bdf8]" />
-                          <span className="h-2.5 w-0.5 rounded-full bg-fuchsia-400 shadow-[0_0_6px_#e879f9]" />
-                          <span className="h-4 w-0.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#38bdf8]" />
-                        </span>
+                        <PlayingBars className="h-4" />
                       ) : (
                         <span
                           className={
@@ -489,7 +511,7 @@ export const MainView: React.FC<MainViewProps> = ({
                         src={track.coverUrl}
                         alt={track.album}
                         decoding="async"
-                        className="h-11 w-11 shrink-0 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-md object-cover ring-1 ring-white/10"
                       />
                       <div className="min-w-0">
                         <p
