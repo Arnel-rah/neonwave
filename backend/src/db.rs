@@ -335,6 +335,135 @@ pub async fn listening_hours(
 }
 
 #[derive(Serialize, sqlx::FromRow)]
+pub struct TrendTotals {
+    pub scrobbles: i64,
+    pub listeners: i64,
+    pub artists: i64,
+    pub albums: i64,
+}
+
+pub async fn trend_totals(
+    pool: &PgPool,
+    since: Option<DateTime<Utc>>,
+) -> Result<TrendTotals, sqlx::Error> {
+    sqlx::query_as::<_, TrendTotals>(
+        "SELECT count(*) AS scrobbles, \
+                count(DISTINCT s.user_id) AS listeners, \
+                count(DISTINCT t.artist) AS artists, \
+                count(DISTINCT NULLIF(t.album, '')) AS albums \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         JOIN users u ON u.id = s.user_id \
+         WHERE u.is_public \
+           AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz)",
+    )
+    .bind(since)
+    .fetch_one(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TrendArtist {
+    pub artist: String,
+    pub plays: i64,
+    pub listeners: i64,
+    pub minutes: i64,
+}
+
+pub async fn trend_artists(
+    pool: &PgPool,
+    since: Option<DateTime<Utc>>,
+    limit: i64,
+) -> Result<Vec<TrendArtist>, sqlx::Error> {
+    sqlx::query_as::<_, TrendArtist>(
+        "SELECT t.artist, count(*) AS plays, \
+                count(DISTINCT s.user_id) AS listeners, \
+                (COALESCE(sum(s.listened_s), 0) / 60)::bigint AS minutes \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         JOIN users u ON u.id = s.user_id \
+         WHERE u.is_public \
+           AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz) \
+         GROUP BY t.artist \
+         ORDER BY plays DESC, listeners DESC, t.artist ASC \
+         LIMIT $2",
+    )
+    .bind(since)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TrendAlbum {
+    pub album: String,
+    pub artist: String,
+    pub plays: i64,
+    pub listeners: i64,
+    pub minutes: i64,
+    pub cover_url: Option<String>,
+}
+
+pub async fn trend_albums(
+    pool: &PgPool,
+    since: Option<DateTime<Utc>>,
+    limit: i64,
+) -> Result<Vec<TrendAlbum>, sqlx::Error> {
+    sqlx::query_as::<_, TrendAlbum>(
+        "SELECT t.album, t.artist, count(*) AS plays, \
+                count(DISTINCT s.user_id) AS listeners, \
+                (COALESCE(sum(s.listened_s), 0) / 60)::bigint AS minutes, \
+                max(t.cover_url) AS cover_url \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         JOIN users u ON u.id = s.user_id \
+         WHERE u.is_public \
+           AND t.album <> '' \
+           AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz) \
+         GROUP BY t.album, t.artist \
+         ORDER BY plays DESC, listeners DESC, t.album ASC \
+         LIMIT $2",
+    )
+    .bind(since)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TrendTrack {
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub plays: i64,
+    pub listeners: i64,
+    pub cover_url: Option<String>,
+}
+
+pub async fn trend_tracks(
+    pool: &PgPool,
+    since: Option<DateTime<Utc>>,
+    limit: i64,
+) -> Result<Vec<TrendTrack>, sqlx::Error> {
+    sqlx::query_as::<_, TrendTrack>(
+        "SELECT t.title, t.artist, t.album, count(*) AS plays, \
+                count(DISTINCT s.user_id) AS listeners, t.cover_url \
+         FROM scrobbles s \
+         JOIN tracks t ON t.id = s.track_id \
+         JOIN users u ON u.id = s.user_id \
+         WHERE u.is_public \
+           AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz) \
+         GROUP BY t.id, t.title, t.artist, t.album, t.cover_url \
+         ORDER BY plays DESC, listeners DESC, t.title ASC, t.artist ASC \
+         LIMIT $2",
+    )
+    .bind(since)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
 pub struct WrappedTotals {
     pub scrobbles: i64,
     pub minutes: i64,

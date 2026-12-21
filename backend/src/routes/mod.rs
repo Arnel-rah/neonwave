@@ -8,6 +8,7 @@ mod now_playing;
 mod playlists;
 mod rate_limit;
 mod scrobbles;
+mod trends;
 mod users;
 
 use axum::{
@@ -36,6 +37,7 @@ pub fn router(state: AppState) -> Router {
         .route("/favorites/{track_id}", delete(favorites::remove))
         .route("/playlists", get(playlists::list).post(playlists::create))
         .route("/discover/playlists", get(playlists::discover))
+        .route("/discover/trends", get(trends::trends))
         .route(
             "/playlists/{playlist_id}",
             get(playlists::detail)
