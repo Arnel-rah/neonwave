@@ -11,6 +11,7 @@ import { FollowButton } from "./FollowButton";
 import { describeError, formatMinutes } from "./format";
 import { PrivacyToggle } from "./PrivacyToggle";
 import { RecentList } from "./RecentList";
+import { readStatsPeriod, saveStatsPeriod } from "./statsPeriod";
 import { useApi } from "./useApi";
 import { useNowPlaying } from "./useNowPlaying";
 import { WrappedCard } from "./WrappedCard";
@@ -75,9 +76,14 @@ function StatCard({
 }
 
 function StatsPanel({ username }: { username: string }) {
-  const [period, setPeriod] = useState<Period>("week");
+  const [period, setPeriod] = useState<Period>(readStatsPeriod);
   const { data, error, loading } = useApi<Stats>(`/users/${username}/stats?period=${period}`);
   const maxHourScrobbles = data ? Math.max(1, ...data.hours.map((entry) => entry.scrobbles)) : 1;
+
+  function selectPeriod(next: Period) {
+    setPeriod(next);
+    saveStatsPeriod(next);
+  }
 
   return (
     <section className="space-y-4">
@@ -96,7 +102,7 @@ function StatsPanel({ username }: { username: string }) {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setPeriod(option.id)}
+                onClick={() => selectPeriod(option.id)}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-medium transition-all ${
                   active
                     ? "bg-[#38bdf8] text-[#07131f] shadow-[0_0_14px_rgba(56,189,248,0.35)]"

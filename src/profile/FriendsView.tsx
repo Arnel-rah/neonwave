@@ -23,7 +23,7 @@ function UserLookup() {
       return;
     }
     setInvalid(false);
-    window.open(`/u/${name}`, "_blank", "noopener,noreferrer");
+    window.location.assign(`/u/${name}`);
   }
 
   return (

@@ -155,8 +155,6 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
   return (
     <a
       href={`/u/${user.username}`}
-      target="_blank"
-      rel="noopener noreferrer"
       title="View your public profile"
       className="group flex flex-col items-center gap-2 pt-1 text-center"
     >
