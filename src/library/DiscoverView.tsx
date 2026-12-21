@@ -10,6 +10,7 @@ import { useApi } from "../profile/useApi";
 import type { PlaylistDetail, PublicPlaylist } from "../types/library";
 import type { Track } from "../types/music";
 import { formatDuration } from "../utils/player";
+import { TrendsPanel } from "./TrendsPanel";
 
 interface DiscoverViewProps {
   currentTrack: Track;
@@ -257,7 +258,7 @@ export function DiscoverView({
           <Compass className="h-5 w-5 text-[#38bdf8]" />
           <h1 className="text-[22px] font-bold text-slate-100">Discover</h1>
           <span className="font-mono text-[11px] tracking-[0.2em] text-[#38bdf8]/80 uppercase">
-            // COMMUNITY PLAYLISTS
+            // TRENDS &amp; PLAYLISTS
           </span>
         </div>
         <Button variant="surface" size="sm" onClick={() => setRefreshToken((value) => value + 1)}>
@@ -267,75 +268,91 @@ export function DiscoverView({
       </header>
 
       <p className="max-w-2xl text-sm leading-relaxed text-slate-400">
-        Public playlists shared by the community. Pick one, press play, and Auralus matches it with
-        your local library.
+        See what public profiles are playing across Auralus, then explore community playlists that
+        Auralus matches with your local library.
       </p>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
-        >
-          {describeError(error)}
-        </p>
-      )}
+      <TrendsPanel refreshToken={refreshToken} />
 
-      {loading && !data ? (
-        <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2, 3, 4, 5].map((index) => (
-            <div key={index} className="h-32 animate-pulse rounded-2xl bg-[#1c192b]" />
-          ))}
-        </div>
-      ) : data && data.items.length === 0 ? (
-        <div className="rounded-2xl bg-[#1c192b]/65 px-5 py-10 text-center shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
-          <Users className="mx-auto h-6 w-6 text-[#e879f9]/70" />
-          <p className="mt-3 text-sm font-medium text-slate-200">No public playlists yet</p>
-          <p className="mt-1 text-xs text-slate-400">
-            Make a playlist public and it will show up here for everyone.
+      <section aria-labelledby="community-playlists-heading" className="space-y-3">
+        <div>
+          <h2
+            id="community-playlists-heading"
+            className="text-xl font-bold tracking-tight text-slate-100"
+          >
+            Community playlists
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Shared by public profiles and matched with your local library when you press play.
           </p>
         </div>
-      ) : data ? (
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {data.items.map((playlist) => (
-            <li key={playlist.id} className="flex">
-              <button
-                type="button"
-                onClick={() => openPlaylist(playlist.id)}
-                className="group flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl bg-[#1c192b]/75 p-4 text-left shadow-[inset_0_1px_rgba(255,255,255,0.04),0_10px_24px_-16px_rgba(7,6,14,0.9)] transition-all hover:-translate-y-px hover:bg-[#221e35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
-              >
-                <div className="flex items-start gap-3.5">
-                  <Cover
-                    url={playlist.cover_url}
-                    alt={playlist.name}
-                    className="h-16 w-16 rounded-xl"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold text-slate-100 transition-colors group-hover:text-white">
-                      {playlist.name}
-                    </p>
-                    <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
-                      {playlist.description || "No description"}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-3 text-xs text-slate-400">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <OwnerAvatar
-                      username={playlist.owner_username}
-                      avatarUrl={playlist.owner_avatar_url}
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+          >
+            {describeError(error)}
+          </p>
+        )}
+
+        {loading && !data ? (
+          <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((index) => (
+              <div key={index} className="h-32 animate-pulse rounded-2xl bg-[#1c192b]" />
+            ))}
+          </div>
+        ) : data && data.items.length === 0 ? (
+          <div className="rounded-2xl bg-[#1c192b]/65 px-5 py-10 text-center shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
+            <Users className="mx-auto h-6 w-6 text-[#e879f9]/70" />
+            <p className="mt-3 text-sm font-medium text-slate-200">No public playlists yet</p>
+            <p className="mt-1 text-xs text-slate-400">
+              Make a playlist public and it will show up here for everyone.
+            </p>
+          </div>
+        ) : data ? (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {data.items.map((playlist) => (
+              <li key={playlist.id} className="flex">
+                <button
+                  type="button"
+                  onClick={() => openPlaylist(playlist.id)}
+                  className="group flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl bg-[#1c192b]/75 p-4 text-left shadow-[inset_0_1px_rgba(255,255,255,0.04),0_10px_24px_-16px_rgba(7,6,14,0.9)] transition-all hover:-translate-y-px hover:bg-[#221e35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <Cover
+                      url={playlist.cover_url}
+                      alt={playlist.name}
+                      className="h-16 w-16 rounded-xl"
                     />
-                    <span className="truncate">@{playlist.owner_username}</span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-slate-500">
-                    <ListMusic className="h-3 w-3" />
-                    {playlist.track_count}
-                  </span>
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[15px] font-semibold text-slate-100 transition-colors group-hover:text-white">
+                        {playlist.name}
+                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                        {playlist.description || "No description"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/5 pt-3 text-xs text-slate-400">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <OwnerAvatar
+                        username={playlist.owner_username}
+                        avatarUrl={playlist.owner_avatar_url}
+                      />
+                      <span className="truncate">@{playlist.owner_username}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-slate-500">
+                      <ListMusic className="h-3 w-3" />
+                      {playlist.track_count}
+                    </span>
+                  </div>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
     </main>
   );
 }
