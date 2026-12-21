@@ -199,7 +199,8 @@ export default function App() {
     onError: handleEngineError,
   });
 
-  const { selectTrack, togglePlay, syncCatalog, playNext, enqueue, removeAt } = engine;
+  const { selectTrack, togglePlay, syncCatalog, playNext, enqueue, removeAt, audioElement } =
+    engine;
   const currentTrack = engine.currentTrack ?? activeCatalog[0] ?? POPULAR_TRACKS[0];
 
   useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
@@ -433,11 +434,22 @@ export default function App() {
     }
 
     if (engine.currentTrack?.id === currentTrack.id) {
-      togglePlay();
+      const isAudioPlaying = engine.isPlaying || Boolean(audioElement && !audioElement.paused);
+      if (!isAudioPlaying) {
+        togglePlay();
+      }
       return;
     }
     selectTrack(currentTrack, activeCatalog, true);
-  }, [activeCatalog, currentTrack, engine.currentTrack?.id, selectTrack, togglePlay]);
+  }, [
+    activeCatalog,
+    audioElement,
+    currentTrack,
+    engine.currentTrack?.id,
+    engine.isPlaying,
+    selectTrack,
+    togglePlay,
+  ]);
 
   const togglePlayRef = useRef(togglePlay);
   useEffect(() => {
