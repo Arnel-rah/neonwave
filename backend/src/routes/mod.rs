@@ -67,6 +67,8 @@ pub fn router(state: AppState) -> Router {
         .route("/users/{pseudo}", get(users::profile))
         .route("/users/{pseudo}/recent", get(users::recent))
         .route("/users/{pseudo}/stats", get(users::stats))
+        .route("/users/{pseudo}/activity", get(users::activity))
+        .route("/users/{pseudo}/wrapped", get(users::wrapped))
         .route("/users/{pseudo}/playlists", get(users::playlists))
         .route("/users/{pseudo}/nowplaying", get(users::now_playing))
         .route(

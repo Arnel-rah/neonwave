@@ -9,13 +9,13 @@ use axum::{
         sse::{Event, KeepAlive, Sse},
     },
 };
-use chrono::Utc;
+use chrono::{DateTime, Datelike, Duration as ChronoDuration, NaiveDate, Utc};
 use futures_util::stream::{self, Stream};
 use serde::{Deserialize, Serialize};
 
 use crate::{
     auth::OptionalAuthUser,
-    db::{self, Profile, RecentItem, TopArtist, TopTrack},
+    db::{self, DailyActivity, HourCount, Profile, RecentItem, TopAlbum, TopArtist, TopTrack},
     domain::{cursor, period::Period},
     error::AppError,
     state::AppState,
@@ -25,7 +25,22 @@ use super::playlists::PlaylistList;
 
 const DEFAULT_LIMIT: i64 = 20;
 const MAX_LIMIT: i64 = 100;
+const ACTIVITY_DAYS: i64 = 365;
 const STREAM_POLL_INTERVAL: Duration = Duration::from_secs(3);
+
+fn utc_midnight(date: NaiveDate) -> DateTime<Utc> {
+    date.and_hms_opt(0, 0, 0)
+        .expect("midnight is always a valid time")
+        .and_utc()
+}
+
+fn year_bounds(year: i32) -> Result<(DateTime<Utc>, DateTime<Utc>), AppError> {
+    let start = NaiveDate::from_ymd_opt(year, 1, 1)
+        .ok_or_else(|| AppError::Validation("year must be between 1970 and 2100".to_owned()))?;
+    let end = NaiveDate::from_ymd_opt(year + 1, 1, 1)
+        .ok_or_else(|| AppError::Validation("year must be between 1970 and 2100".to_owned()))?;
+    Ok((utc_midnight(start), utc_midnight(end)))
+}
 
 async fn visible_profile(
     state: &AppState,
@@ -124,6 +139,8 @@ pub struct StatsResponse {
     minutes: i64,
     top_artists: Vec<TopArtist>,
     top_tracks: Vec<TopTrack>,
+    top_albums: Vec<TopAlbum>,
+    hours: Vec<HourCount>,
 }
 
 pub async fn stats(
@@ -139,10 +156,12 @@ pub async fn stats(
     })?;
     let since = period.since(Utc::now());
 
-    let (totals, top_artists, top_tracks) = tokio::try_join!(
-        db::stats_totals(&state.pool, profile.id, since),
-        db::top_artists(&state.pool, profile.id, since),
-        db::top_tracks(&state.pool, profile.id, since),
+    let (totals, top_artists, top_tracks, top_albums, hours) = tokio::try_join!(
+        db::stats_totals(&state.pool, profile.id, since, None),
+        db::top_artists(&state.pool, profile.id, since, None),
+        db::top_tracks(&state.pool, profile.id, since, None),
+        db::top_albums(&state.pool, profile.id, since, None),
+        db::listening_hours(&state.pool, profile.id, since, None),
     )?;
 
     Ok(Json(StatsResponse {
@@ -151,6 +170,107 @@ pub async fn stats(
         minutes: totals.1 / 60,
         top_artists,
         top_tracks,
+        top_albums,
+        hours,
+    }))
+}
+
+#[derive(Serialize)]
+pub struct ActivityResponse {
+    days: Vec<DailyActivity>,
+}
+
+pub async fn activity(
+    State(state): State<AppState>,
+    OptionalAuthUser(viewer): OptionalAuthUser,
+    Path(pseudo): Path<String>,
+) -> Result<Json<ActivityResponse>, AppError> {
+    let profile = visible_profile(&state, &pseudo, viewer).await?;
+    let today = Utc::now().date_naive();
+    let since = utc_midnight(today - ChronoDuration::days(ACTIVITY_DAYS - 1));
+    let until = utc_midnight(today + ChronoDuration::days(1));
+
+    let days = db::daily_activity(&state.pool, profile.id, since, until).await?;
+    Ok(Json(ActivityResponse { days }))
+}
+
+#[derive(Deserialize)]
+pub struct WrappedQuery {
+    year: Option<i32>,
+}
+
+#[derive(Serialize)]
+pub struct WrappedResponse {
+    year: i32,
+    scrobbles: i64,
+    minutes: i64,
+    unique_artists: i64,
+    unique_tracks: i64,
+    unique_albums: i64,
+    active_days: i64,
+    top_artists: Vec<TopArtist>,
+    top_tracks: Vec<TopTrack>,
+    top_albums: Vec<TopAlbum>,
+    busiest_day: Option<DailyActivity>,
+    top_hour: Option<HourCount>,
+}
+
+pub async fn wrapped(
+    State(state): State<AppState>,
+    OptionalAuthUser(viewer): OptionalAuthUser,
+    Path(pseudo): Path<String>,
+    Query(query): Query<WrappedQuery>,
+) -> Result<Json<WrappedResponse>, AppError> {
+    let profile = visible_profile(&state, &pseudo, viewer).await?;
+    let year = query.year.unwrap_or_else(|| Utc::now().year());
+    if !(1970..=2100).contains(&year) {
+        return Err(AppError::Validation(
+            "year must be between 1970 and 2100".to_owned(),
+        ));
+    }
+    let (start, end) = year_bounds(year)?;
+    let since = Some(start);
+    let until = Some(end);
+
+    let (totals, mut top_artists, mut top_tracks, mut top_albums, daily, hours) = tokio::try_join!(
+        db::wrapped_totals(&state.pool, profile.id, start, end),
+        db::top_artists(&state.pool, profile.id, since, until),
+        db::top_tracks(&state.pool, profile.id, since, until),
+        db::top_albums(&state.pool, profile.id, since, until),
+        db::daily_activity(&state.pool, profile.id, start, end),
+        db::listening_hours(&state.pool, profile.id, since, until),
+    )?;
+    top_artists.truncate(5);
+    top_tracks.truncate(5);
+    top_albums.truncate(5);
+
+    let busiest_day = daily.into_iter().max_by(|a, b| {
+        a.scrobbles
+            .cmp(&b.scrobbles)
+            .then_with(|| b.date.cmp(&a.date))
+    });
+    let top_hour = hours
+        .into_iter()
+        .filter(|entry| entry.scrobbles > 0)
+        .max_by(|a, b| {
+            a.scrobbles
+                .cmp(&b.scrobbles)
+                .then_with(|| b.hour.cmp(&a.hour))
+        });
+
+    Ok(Json(WrappedResponse {
+        year,
+        scrobbles: totals.scrobbles,
+        minutes: totals.minutes,
+        unique_artists: totals.unique_artists,
+        unique_tracks: totals.unique_tracks,
+        unique_albums: totals.unique_albums,
+        active_days: totals.active_days,
+        top_artists,
+        top_tracks,
+        top_albums,
+        busiest_day,
+        top_hour,
     }))
 }
 
