@@ -70,6 +70,7 @@ export function useAudioEngine({
   const repeatModeRef = useRef<RepeatMode>(repeatMode);
   const onErrorRef = useRef(onError);
   const currentTrackRef = useRef<Track | null>(currentTrack);
+  const stepNextRef = useRef(stepNext);
   const appliedInitialTrackRef = useRef(false);
   const pendingAutoplayRef = useRef(false);
 
@@ -109,6 +110,10 @@ export function useAudioEngine({
   useEffect(() => {
     currentTrackRef.current = currentTrack;
   }, [currentTrack]);
+
+  useEffect(() => {
+    stepNextRef.current = stepNext;
+  }, [stepNext]);
 
   useEffect(() => {
     if (appliedInitialTrackRef.current || !initialTrackId) return;
@@ -164,10 +169,21 @@ export function useAudioEngine({
         void safePlay(audio);
         return;
       }
-      const nextTrack = stepNext(true);
+
+      const playingTrack = currentTrackRef.current;
+      pendingAutoplayRef.current = true;
+      const nextTrack = stepNextRef.current(true);
       if (!nextTrack) {
+        pendingAutoplayRef.current = false;
         setIsPlaying(false);
         setCurrentTime(0);
+        return;
+      }
+      if (playingTrack && nextTrack.id === playingTrack.id) {
+        pendingAutoplayRef.current = false;
+        audio.currentTime = 0;
+        setCurrentTime(0);
+        void safePlay(audio);
       }
     };
 
@@ -196,7 +212,7 @@ export function useAudioEngine({
       audioRef.current = null;
       notifyAudioListeners();
     };
-  }, [notifyAudioListeners, safePlay, stepNext]);
+  }, [notifyAudioListeners, safePlay]);
 
   useEffect(() => {
     const audio = audioRef.current;
