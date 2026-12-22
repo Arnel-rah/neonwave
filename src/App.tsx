@@ -315,6 +315,7 @@ export default function App() {
         if (!matchedFile || matchedFile.size === 0) continue;
 
         const coverBlob = await blobUrlToBlob(track.coverUrl);
+        const fileData = await matchedFile.arrayBuffer();
 
         records.push({
           id: track.id,
@@ -328,7 +329,9 @@ export default function App() {
           relativePath: getRelativePath(matchedFile),
           size: matchedFile.size,
           lastModified: matchedFile.lastModified,
-          file: matchedFile,
+          fileData,
+          fileName: matchedFile.name,
+          fileType: matchedFile.type,
           coverBlob,
           importedAt: now + i,
         });
@@ -531,6 +534,7 @@ export default function App() {
               onPlayQueue={handlePlayLibraryQueue}
               initialPlaylistId={sharedPlaylistId}
               onInitialPlaylistConsumed={handleSharedPlaylistConsumed}
+              hasLocalLibrary={localTracks.length > 0}
             />
           ) : activeSection === "PLAYLISTS" ? (
             <PlaylistsView

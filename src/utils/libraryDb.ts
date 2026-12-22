@@ -17,7 +17,9 @@ export interface PersistedTrackRecord {
   relativePath: string;
   size: number;
   lastModified: number;
-  file: File;
+  fileData: ArrayBuffer;
+  fileName: string;
+  fileType: string;
   coverBlob?: Blob;
   importedAt: number;
 }
@@ -123,7 +125,11 @@ export function hydratePersistedTrack(
   track: Track;
   objectUrls: string[];
 } {
-  const audioUrl = URL.createObjectURL(record.file);
+  const file = new File([record.fileData], record.fileName, {
+    type: record.fileType,
+    lastModified: record.lastModified,
+  });
+  const audioUrl = URL.createObjectURL(file);
   const objectUrls = [audioUrl];
 
   let coverUrl: string;
