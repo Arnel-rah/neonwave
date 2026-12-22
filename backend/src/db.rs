@@ -96,6 +96,47 @@ pub async fn clear_now_playing(pool: &PgPool, user_id: i64) -> Result<(), sqlx::
     Ok(())
 }
 
+pub async fn get_cached_json(
+    pool: &PgPool,
+    cache_key: &str,
+) -> Result<Option<serde_json::Value>, sqlx::Error> {
+    let row: Option<(String,)> = sqlx::query_as(
+        "SELECT payload FROM jamendo_cache WHERE cache_key = $1 AND expires_at > now()",
+    )
+    .bind(cache_key)
+    .fetch_optional(pool)
+    .await?;
+
+    row
+        .map(|(payload,)| serde_json::from_str(&payload))
+        .transpose()
+        .map_err(|e| sqlx::Error::Decode(Box::new(e)))
+}
+
+pub async fn set_cached_json(
+    pool: &PgPool,
+    cache_key: &str,
+    payload: &serde_json::Value,
+    ttl_seconds: i64,
+) -> Result<(), sqlx::Error> {
+    let payload_json =
+        serde_json::to_string(payload).map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
+
+    sqlx::query(
+        "INSERT INTO jamendo_cache (cache_key, payload, expires_at) \
+         VALUES ($1, $2, now() + make_interval(secs => $3)) \
+         ON CONFLICT (cache_key) \
+         DO UPDATE SET payload = EXCLUDED.payload, expires_at = EXCLUDED.expires_at",
+    )
+    .bind(cache_key)
+    .bind(payload_json)
+    .bind(ttl_seconds)
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
+
 #[derive(Serialize, sqlx::FromRow)]
 pub struct Profile {
     #[serde(skip_serializing)]

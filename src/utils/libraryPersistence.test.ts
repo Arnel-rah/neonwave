@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { hydratePersistedTrack, type PersistedTrackRecord } from "./libraryDb";
+import {
+  clearPersistedTracks,
+  hydratePersistedTrack,
+  loadPersistedTracks,
+  savePersistedTracks,
+  type PersistedTrackRecord,
+  revokeObjectUrls,
+} from "./libraryDb";
 import { importLocalFolder } from "./localLibrary";
 
 class MockAudio {
@@ -51,7 +58,8 @@ function namedFile(name: string, relativePath: string, lastModified: number): Fi
 }
 
 describe("local library persistence", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await clearPersistedTracks();
     vi.stubGlobal("Audio", MockAudio);
     vi.spyOn(URL, "createObjectURL").mockImplementation(
       (value: Blob | MediaSource) => `blob:mock-${(value as File).name ?? "blob"}`,
@@ -77,7 +85,7 @@ describe("local library persistence", () => {
     expect(result.tracks[0].audioUrl).toBe(`blob:mock-${first.name}`);
   });
 
-  it("hydrates persisted records with their own metadata and a fallback cover", () => {
+  it("hydrates persisted records with their own metadata and a fallback cover", async () => {
     const file = namedFile("02 - Artist - Second.mp3", "Album/02 - Artist - Second.mp3", 2);
     const record: PersistedTrackRecord = {
       id: "local-Album/02 - Artist - Second.mp3-1-2",
@@ -90,7 +98,9 @@ describe("local library persistence", () => {
       relativePath: "Album/02 - Artist - Second.mp3",
       size: file.size,
       lastModified: 2,
-      file,
+      fileData: await file.arrayBuffer(),
+      fileName: file.name,
+      fileType: file.type,
       importedAt: 2,
     };
 
@@ -100,5 +110,39 @@ describe("local library persistence", () => {
     expect(track.title).toBe("Second");
     expect(track.audioUrl).toBe(`blob:mock-${file.name}`);
     expect(track.coverUrl.startsWith("data:image/svg+xml")).toBe(true);
+  });
+
+  it("saves, loads and hydrates a persisted track across reloads", async () => {
+    if (typeof indexedDB === "undefined") return;
+
+    const file = namedFile("01 - Artist - First.mp3", "Album/01 - Artist - First.mp3", 1);
+    const record: PersistedTrackRecord = {
+      id: "local-Album/01 - Artist - First.mp3-1-1",
+      title: "First",
+      artist: "Artist",
+      album: "Album",
+      number: "01",
+      year: "2024",
+      duration: 240,
+      relativePath: "Album/01 - Artist - First.mp3",
+      size: file.size,
+      lastModified: 1,
+      fileData: await file.arrayBuffer(),
+      fileName: file.name,
+      fileType: file.type,
+      importedAt: 1,
+    };
+
+    await savePersistedTracks([record]);
+
+    const records = await loadPersistedTracks();
+    expect(records).toHaveLength(1);
+    expect(records[0].fileName).toBe(file.name);
+
+    const { track, objectUrls } = hydratePersistedTrack(records[0]);
+    expect(track.id).toBe(record.id);
+    expect(track.title).toBe("First");
+    expect(track.audioUrl).toBe(`blob:mock-${file.name}`);
+    revokeObjectUrls(objectUrls);
   });
 });

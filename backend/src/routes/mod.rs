@@ -3,6 +3,7 @@ mod favorites;
 mod feed;
 mod follows;
 mod health;
+mod jamendo;
 mod me;
 mod now_playing;
 mod playlists;
@@ -38,6 +39,8 @@ pub fn router(state: AppState) -> Router {
         .route("/playlists", get(playlists::list).post(playlists::create))
         .route("/discover/playlists", get(playlists::discover))
         .route("/discover/trends", get(trends::trends))
+        .route("/discover/jamendo/tracks", get(jamendo::tracks))
+        .route("/discover/jamendo/trends", get(jamendo::trends))
         .route(
             "/playlists/{playlist_id}",
             get(playlists::detail)
