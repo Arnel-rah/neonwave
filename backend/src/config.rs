@@ -12,6 +12,7 @@ pub struct Config {
     pub github_client_secret: String,
     pub api_base_url: String,
     pub cookie_secure: bool,
+    pub jamendo_client_id: Option<String>,
 }
 
 #[derive(Debug, Error)]
@@ -51,6 +52,7 @@ impl Config {
             port,
             github_client_id: required("GITHUB_CLIENT_ID")?,
             github_client_secret: required("GITHUB_CLIENT_SECRET")?,
+            jamendo_client_id: env::var("JAMENDO_CLIENT_ID").ok(),
             api_base_url: env::var("API_BASE_URL")
                 .unwrap_or_else(|_| format!("http://localhost:{port}")),
             cookie_secure: env::var("COOKIE_SECURE").is_ok_and(|v| v == "true"),
