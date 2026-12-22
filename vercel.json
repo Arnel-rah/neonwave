@@ -1,15 +1,13 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://auralus-api.onrender.com/api/:path*" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/api/v1/:path*", "destination": "https://auralus-api.onrender.com/api/v1/:path*" }
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/api/v1/:path*",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Access-Control-Allow-Credentials", "value": "true" },
+        { "key": "Access-Control-Allow-Origin", "value": "https://prod-auralus.vercel.app" }
       ]
     }
   ]
