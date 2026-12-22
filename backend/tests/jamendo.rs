@@ -30,10 +30,12 @@ async fn jamendo_trends_requires_configuration(pool: sqlx::PgPool) {
 #[sqlx::test]
 async fn jamendo_cache_roundtrip(pool: sqlx::PgPool) {
     let key = "jamendo:test:roundtrip";
-    assert!(auralus_api::db::get_cached_json(&pool, key)
-        .await
-        .unwrap()
-        .is_none());
+    assert!(
+        auralus_api::db::get_cached_json(&pool, key)
+            .await
+            .unwrap()
+            .is_none()
+    );
 
     let payload = json!({ "results": [], "headers": {} });
     auralus_api::db::set_cached_json(&pool, key, &payload, 3600)
