@@ -41,6 +41,7 @@ pub fn router(state: AppState) -> Router {
         .route("/discover/trends", get(trends::trends))
         .route("/discover/jamendo/tracks", get(jamendo::tracks))
         .route("/discover/jamendo/trends", get(jamendo::trends))
+        .route("/discover/jamendo/audio/{track_id}", get(jamendo::audio))
         .route(
             "/playlists/{playlist_id}",
             get(playlists::detail)
