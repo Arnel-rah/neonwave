@@ -1,4 +1,5 @@
 import type { Track } from "../types/music";
+import { apiUrl } from "../lib/api";
 import { fallbackCoverDataUrl } from "../utils/localLibrary";
 import { useApi } from "../profile/useApi";
 
@@ -85,6 +86,10 @@ export function jamendoTrendsPath(params: JamendoTrendsParams = {}): string {
   return `/discover/jamendo/trends?${searchParams.toString()}`;
 }
 
+export function jamendoAudioPath(trackId: string | number): string {
+  return apiUrl(`/discover/jamendo/audio/${trackId}`);
+}
+
 export function mapJamendoTrack(track: JamendoTrack): Track {
   const title = track.name;
   const artist = track.artist_name;
@@ -101,7 +106,7 @@ export function mapJamendoTrack(track: JamendoTrack): Track {
     year,
     duration: track.duration ?? 0,
     coverUrl: track.image ?? fallbackCoverDataUrl(`${artist} ${album || title}`),
-    audioUrl: track.audio ?? track.audiodownload ?? undefined,
+    audioUrl: jamendoAudioPath(track.id),
   };
 }
 
