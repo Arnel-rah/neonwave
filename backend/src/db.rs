@@ -107,8 +107,7 @@ pub async fn get_cached_json(
     .fetch_optional(pool)
     .await?;
 
-    row
-        .map(|(payload,)| serde_json::from_str(&payload))
+    row.map(|(payload,)| serde_json::from_str(&payload))
         .transpose()
         .map_err(|e| sqlx::Error::Decode(Box::new(e)))
 }
