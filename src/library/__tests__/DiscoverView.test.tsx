@@ -60,6 +60,18 @@ const detail: PlaylistDetail = {
   ],
 };
 
+const jamendoTrack: Track = {
+  id: "jamendo-123",
+  number: "",
+  title: "Afterglow",
+  artist: "Neon Artist",
+  album: "Midnight Drive",
+  year: "2020",
+  duration: 240,
+  coverUrl: "https://example.com/cover.jpg",
+  audioUrl: "https://example.com/stream.mp3",
+};
+
 const trends: PublicTrends = {
   period: "week",
   scrobbles: 0,
@@ -75,6 +87,12 @@ function mockApi() {
   apiMock.mockImplementation(((path: string) => {
     if (path.startsWith("/discover/trends")) {
       return Promise.resolve(trends);
+    }
+    if (path.startsWith("/discover/jamendo/tracks")) {
+      return Promise.resolve({ results: [jamendoTrack] });
+    }
+    if (path.startsWith("/discover/jamendo/trends")) {
+      return Promise.resolve({ results: [jamendoTrack] });
     }
     if (path.startsWith("/discover/playlists")) {
       return Promise.resolve({ items: [publicPlaylist] });
@@ -106,6 +124,8 @@ describe("DiscoverView", () => {
 
     expect(await screen.findByText("Neon Nights")).toBeTruthy();
     expect(screen.getByText("Public trends")).toBeTruthy();
+    expect(screen.getByText("Catalogue Jamendo")).toBeTruthy();
+    expect(apiMock).toHaveBeenCalledWith(expect.stringContaining("/discover/jamendo/trends"));
     expect(screen.getByText("Community playlists")).toBeTruthy();
     expect(screen.getByText("@nel")).toBeTruthy();
     expect(screen.getByText("Synthwave mix")).toBeTruthy();
@@ -148,6 +168,9 @@ describe("DiscoverView", () => {
 
   it("shows an error when the playlist cannot be loaded", async () => {
     apiMock.mockImplementation(((path: string) => {
+      if (path.startsWith("/discover/jamendo")) {
+        return Promise.resolve({ results: [] });
+      }
       if (path.startsWith("/discover/trends")) {
         return Promise.resolve(trends);
       }

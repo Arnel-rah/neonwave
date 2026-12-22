@@ -3,7 +3,9 @@ import { ArrowLeft, Compass, Globe, ListMusic, Play, RefreshCw, Share2, Users } 
 
 import { Button } from "../components/ui/Button";
 import { syncSharedPlaylistParam } from "../library/discoverLink";
+import { mapJamendoTracks, useJamendoTracks, useJamendoTrends } from "../library/jamendo";
 import { playlistTrackToTrack, trackKey } from "../library/trackMapping";
+
 import { Cover } from "../profile/Cover";
 import { describeError, formatDateTime } from "../profile/format";
 import { useApi } from "../profile/useApi";
@@ -17,6 +19,7 @@ interface DiscoverViewProps {
   onPlayQueue: (tracks: Track[], startIndex?: number) => void;
   initialPlaylistId: number | null;
   onInitialPlaylistConsumed: () => void;
+  hasLocalLibrary?: boolean;
 }
 
 interface PublicPlaylistDetailProps {
@@ -214,6 +217,7 @@ export function DiscoverView({
   onPlayQueue,
   initialPlaylistId,
   onInitialPlaylistConsumed,
+  hasLocalLibrary = false,
 }: DiscoverViewProps) {
   const [selectedId, setSelectedId] = useState<number | null>(initialPlaylistId);
   const [refreshToken, setRefreshToken] = useState(0);
@@ -221,6 +225,22 @@ export function DiscoverView({
   const { data, error, loading } = useApi<{ items: PublicPlaylist[] }>(
     "/discover/playlists?limit=30",
     refreshToken,
+  );
+  const [jamendoSearch, setJamendoSearch] = useState("");
+  const {
+    data: jamendoTracksData,
+    error: jamendoTracksError,
+    loading: jamendoTracksLoading,
+  } = useJamendoTracks({ q: jamendoSearch || undefined, limit: 20 });
+  const { data: jamendoTrendsData } = useJamendoTrends({ limit: 6 });
+
+  const jamendoTracks = useMemo(
+    () => mapJamendoTracks(jamendoTracksData?.results),
+    [jamendoTracksData],
+  );
+  const jamendoTrends = useMemo(
+    () => mapJamendoTracks(jamendoTrendsData?.results),
+    [jamendoTrendsData],
   );
 
   useEffect(() => {
@@ -273,6 +293,132 @@ export function DiscoverView({
       </p>
 
       <TrendsPanel refreshToken={refreshToken} />
+
+      <section aria-labelledby="jamendo-catalog-heading" className="space-y-4">
+        <div>
+          <h2
+            id="jamendo-catalog-heading"
+            className="text-xl font-bold tracking-tight text-slate-100"
+          >
+            Catalogue Jamendo
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {hasLocalLibrary
+              ? "Découvrez aussi le catalogue Jamendo."
+              : "Aucune bibliothèque locale importée. Découvrez le catalogue Jamendo ci-dessous."}
+          </p>
+        </div>
+
+        <div className="flex gap-2">
+          <input
+            autoComplete="off"
+            value={jamendoSearch}
+            onChange={(e) => setJamendoSearch(e.target.value)}
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#1c192b]/75 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38bdf8]"
+            placeholder="Rechercher sur Jamendo…"
+          />
+          <Button variant="surface" size="sm" onClick={() => setJamendoSearch(jamendoSearch)}>
+            Rechercher
+          </Button>
+        </div>
+
+        {jamendoTracksError && (
+          <p
+            role="alert"
+            className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+          >
+            {jamendoTracksError.message}
+          </p>
+        )}
+
+        {jamendoTrends.length > 0 ? (
+          <>
+            <h3 className="text-sm font-semibold tracking-wider text-slate-300 uppercase">
+              Tendances Jamendo
+            </h3>
+            <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {jamendoTrends.map((track) => (
+                <li key={track.id} className="flex">
+                  <button
+                    type="button"
+                    onClick={() => onPlayQueue([track], 0)}
+                    className="group flex h-full w-full cursor-pointer flex-col gap-2 rounded-xl bg-[#1c192b]/75 p-3 text-left shadow-[inset_0_1px_rgba(255,255,255,0.04)] transition-all hover:bg-[#221e35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+                  >
+                    <Cover
+                      url={track.coverUrl}
+                      alt={track.title}
+                      className="h-14 w-14 shrink-0 rounded-lg"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-100 transition-colors group-hover:text-white">
+                        {track.title}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-slate-400">
+                        {track.artist}
+                        {track.album ? ` · ${track.album}` : ""}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-mono text-[10px] text-slate-500 tabular-nums">
+                      {formatDuration(track.duration)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        {jamendoSearch && (
+          <>
+            <h3 className="text-sm font-semibold tracking-wider text-slate-300 uppercase">
+              Résultats Jamendo
+            </h3>
+
+            {jamendoTracksLoading && !jamendoTracksData ? (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2, 3, 4, 5].map((index) => (
+                  <div key={index} className="h-40 animate-pulse rounded-xl bg-[#1c192b]" />
+                ))}
+              </div>
+            ) : jamendoTracks.length === 0 ? (
+              <div className="rounded-2xl bg-[#1c192b]/65 px-5 py-10 text-center shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
+                <ListMusic className="mx-auto h-6 w-6 text-[#38bdf8]/70" />
+                <p className="mt-3 text-sm font-medium text-slate-200">Aucun résultat Jamendo</p>
+              </div>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {jamendoTracks.map((track) => (
+                  <li key={track.id} className="flex">
+                    <button
+                      type="button"
+                      onClick={() => onPlayQueue([track], 0)}
+                      className="group flex h-full w-full cursor-pointer flex-col gap-2 rounded-xl bg-[#1c192b]/75 p-3 text-left shadow-[inset_0_1px_rgba(255,255,255,0.04)] transition-all hover:bg-[#221e35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+                    >
+                      <Cover
+                        url={track.coverUrl}
+                        alt={track.title}
+                        className="h-14 w-14 shrink-0 rounded-lg"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-100 transition-colors group-hover:text-white">
+                          {track.title}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-400">
+                          {track.artist}
+                          {track.album ? ` · ${track.album}` : ""}
+                        </p>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10px] text-slate-500 tabular-nums">
+                        {formatDuration(track.duration)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </section>
 
       <section aria-labelledby="community-playlists-heading" className="space-y-3">
         <div>

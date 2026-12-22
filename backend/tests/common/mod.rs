@@ -16,6 +16,7 @@ pub fn test_app(pool: PgPool) -> Router {
         port: 0,
         github_client_id: "test".to_owned(),
         github_client_secret: "test".to_owned(),
+        jamendo_client_id: None,
         api_base_url: "http://localhost:8080".to_owned(),
         cookie_secure: false,
     };
