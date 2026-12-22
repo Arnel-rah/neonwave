@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { JamendoTrack } from "../jamendo";
 import {
+  jamendoAudioPath,
   jamendoTracksPath,
   jamendoTrendsPath,
   mapJamendoTrack,
@@ -33,14 +34,21 @@ describe("mapJamendoTrack", () => {
     expect(mapped.year).toBe("2020");
     expect(mapped.duration).toBe(240);
     expect(mapped.coverUrl).toBe("https://example.com/cover.jpg");
-    expect(mapped.audioUrl).toBe("https://example.com/stream.mp3");
+    expect(mapped.audioUrl).toContain("/discover/jamendo/audio/123");
   });
 
   it("falls back cover and audio when missing", () => {
     const mapped = mapJamendoTrack({ id: 1, name: "Solo", artist_name: "Solo Artist" });
 
-    expect(mapped.audioUrl).toBeUndefined();
+    expect(mapped.audioUrl).toContain("/discover/jamendo/audio/1");
     expect(mapped.coverUrl).toContain("SA");
+  });
+});
+
+describe("jamendoAudioPath", () => {
+  it("builds the proxy audio URL for a Jamendo track", () => {
+    expect(jamendoAudioPath(123)).toContain("/discover/jamendo/audio/123");
+    expect(jamendoAudioPath("abc-42")).toContain("/discover/jamendo/audio/abc-42");
   });
 });
 
