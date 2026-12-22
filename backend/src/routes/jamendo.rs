@@ -1,6 +1,8 @@
 use axum::{
     Json,
-    extract::{Query, State},
+    body::Body,
+    extract::{Path, Query, State},
+    http::{HeaderMap, Response, header},
 };
 use reqwest::Url;
 use serde::Deserialize;
@@ -140,6 +142,79 @@ pub async fn trends(
     let _ = db::set_cached_json(&state.pool, &cache_key, &value, TRENDS_CACHE_TTL_SECONDS).await;
 
     Ok(Json(value))
+}
+
+pub async fn audio(
+    Path(track_id): Path<String>,
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Response<Body>, AppError> {
+    let client_id = state
+        .config
+        .jamendo_client_id
+        .as_deref()
+        .ok_or_else(|| AppError::Internal("Jamendo API is not configured".to_owned()))?;
+
+    let mut params = BTreeMap::new();
+    params.insert("client_id".to_owned(), client_id.to_owned());
+    params.insert("format".to_owned(), "json".to_owned());
+    params.insert("id".to_owned(), track_id);
+
+    let url = Url::parse_with_params(&format!("{}/tracks/", JAMENDO_BASE), &params)
+        .map_err(|e| AppError::Internal(e.to_string()))?;
+    let value = fetch_jamendo_json(&state.http, url).await?;
+
+    let audio_url = value
+        .get("results")
+        .and_then(|results| results.as_array())
+        .and_then(|tracks| tracks.first())
+        .and_then(|track| track.get("audio"))
+        .and_then(|audio| audio.as_str())
+        .ok_or_else(|| AppError::NotFound("track"))?;
+
+    let mut client_request = state.http.get(audio_url);
+    if let Some(range) = headers.get(header::RANGE) {
+        client_request = client_request.header(header::RANGE, range);
+    }
+    if let Some(if_range) = headers.get(header::IF_RANGE) {
+        client_request = client_request.header(header::IF_RANGE, if_range);
+    }
+
+    let jamendo_response = client_request
+        .send()
+        .await
+        .map_err(|e| AppError::Internal(format!("failed to fetch Jamendo audio: {e}")))?;
+
+    let status = jamendo_response.status();
+
+    let mut builder = Response::builder().status(status);
+
+    builder = builder.header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+    builder = builder.header(header::ACCESS_CONTROL_ALLOW_HEADERS, "range, if-range");
+    builder = builder.header(
+        header::ACCESS_CONTROL_EXPOSE_HEADERS,
+        "content-range, content-length",
+    );
+    builder = builder.header(header::ACCEPT_RANGES, "bytes");
+
+    if let Some(value) = jamendo_response.headers().get(header::CONTENT_TYPE) {
+        builder = builder.header(header::CONTENT_TYPE, value);
+    }
+    if let Some(value) = jamendo_response.headers().get(header::CONTENT_LENGTH) {
+        builder = builder.header(header::CONTENT_LENGTH, value);
+    }
+    if let Some(value) = jamendo_response.headers().get(header::CONTENT_RANGE) {
+        builder = builder.header(header::CONTENT_RANGE, value);
+    }
+
+    let bytes = jamendo_response
+        .bytes()
+        .await
+        .map_err(|e| AppError::Internal(format!("failed to read Jamendo audio body: {e}")))?;
+
+    builder
+        .body(Body::from(bytes))
+        .map_err(|e| AppError::Internal(e.to_string()))
 }
 
 fn validate_limit(limit: i64) -> Result<(), AppError> {
