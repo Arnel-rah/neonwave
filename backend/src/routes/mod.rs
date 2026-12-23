@@ -41,7 +41,6 @@ pub fn router(state: AppState) -> Router {
         .route("/discover/trends", get(trends::trends))
         .route("/discover/jamendo/tracks", get(jamendo::tracks))
         .route("/discover/jamendo/trends", get(jamendo::trends))
-        .route("/discover/jamendo/audio/{track_id}", get(jamendo::audio))
         .route(
             "/playlists/{playlist_id}",
             get(playlists::detail)
@@ -86,9 +85,11 @@ pub fn router(state: AppState) -> Router {
             rate_limit_middleware,
         ));
 
+    let media = Router::new().route("/discover/jamendo/audio/{track_id}", get(jamendo::audio));
+
     Router::new()
         .route("/healthz", get(health::health))
         .route("/livez", get(|| async { "ok" }))
-        .nest("/api/v1", api)
+        .nest("/api/v1", api.merge(media))
         .with_state(state)
 }
