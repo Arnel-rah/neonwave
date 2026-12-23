@@ -187,15 +187,9 @@ pub async fn audio(
 
     let status = jamendo_response.status();
 
-    let mut builder = Response::builder().status(status);
-
-    builder = builder.header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
-    builder = builder.header(header::ACCESS_CONTROL_ALLOW_HEADERS, "range, if-range");
-    builder = builder.header(
-        header::ACCESS_CONTROL_EXPOSE_HEADERS,
-        "content-range, content-length",
-    );
-    builder = builder.header(header::ACCEPT_RANGES, "bytes");
+    let mut builder = Response::builder()
+        .status(status)
+        .header(header::ACCEPT_RANGES, "bytes");
 
     if let Some(value) = jamendo_response.headers().get(header::CONTENT_TYPE) {
         builder = builder.header(header::CONTENT_TYPE, value);

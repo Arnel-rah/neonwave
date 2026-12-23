@@ -250,6 +250,37 @@ async fn preflight_allows_only_the_configured_origin(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn cors_normalizes_trailing_slash_in_allowed_origin(pool: PgPool) {
+    let preflight = Request::builder()
+        .method("OPTIONS")
+        .uri("/api/v1/me")
+        .header("origin", "http://localhost:1420")
+        .header("access-control-request-method", "GET")
+        .header("access-control-request-headers", "content-type, range")
+        .body(Body::empty())
+        .unwrap();
+
+    let response = common::test_app_with_origin(pool, "http://localhost:1420/")
+        .oneshot(preflight)
+        .await
+        .unwrap();
+    assert_eq!(
+        response.headers()["access-control-allow-origin"],
+        "http://localhost:1420"
+    );
+    assert_eq!(
+        response.headers()["access-control-allow-credentials"],
+        "true"
+    );
+    let allowed_headers = response.headers()["access-control-allow-headers"]
+        .to_str()
+        .unwrap();
+    assert!(allowed_headers.contains("content-type"));
+    assert!(allowed_headers.contains("range"));
+    assert!(allowed_headers.contains("if-range"));
+}
+
+#[sqlx::test]
 async fn livez_answers_without_touching_the_database(pool: PgPool) {
     let response = test_app(pool)
         .oneshot(request("GET", "/livez", None, None))
