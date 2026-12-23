@@ -1,4 +1,7 @@
-const API_URL = (import.meta.env.VITE_API_URL ?? "https://auralus-api.onrender.com").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL ?? "https://auralus-api.onrender.com").replace(
+  /\/$/,
+  "",
+);
 
 export const apiUrl = (path: string) => `${API_URL}/api/v1${path}`;
 
