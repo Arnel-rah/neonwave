@@ -20,7 +20,7 @@ pub fn build_cookie(
     Cookie::build((name, value))
         .http_only(true)
         .secure(state.config.cookie_secure)
-        .same_site(SameSite::Lax)
+        .same_site(SameSite::None)
         .path("/")
         .max_age(max_age)
         .build()
