@@ -104,12 +104,58 @@ describe("local library persistence", () => {
       importedAt: 2,
     };
 
-    const { track } = hydratePersistedTrack(record);
+    const hydrated = hydratePersistedTrack(record);
+    expect(hydrated).not.toBeNull();
+    if (!hydrated) return;
 
+    const { track } = hydrated;
     expect(track.id).toBe(record.id);
     expect(track.title).toBe("Second");
     expect(track.audioUrl).toBe(`blob:mock-${file.name}`);
     expect(track.coverUrl.startsWith("data:image/svg+xml")).toBe(true);
+  });
+
+  it("hydrates legacy records storing file as Blob", () => {
+    const legacyBlob = new Blob(["legacy-audio"], { type: "audio/mpeg" });
+    const record: PersistedTrackRecord = {
+      id: "legacy-1",
+      title: "Legacy Track",
+      artist: "Artist",
+      album: "Album",
+      number: "01",
+      year: "2024",
+      duration: 180,
+      relativePath: "Album/legacy.mp3",
+      size: legacyBlob.size,
+      lastModified: 1,
+      file: legacyBlob,
+      importedAt: 1,
+    };
+
+    const hydrated = hydratePersistedTrack(record);
+    expect(hydrated).not.toBeNull();
+    if (!hydrated) return;
+
+    expect(hydrated.track.id).toBe("legacy-1");
+    expect(hydrated.track.title).toBe("Legacy Track");
+    expect(hydrated.track.audioUrl).toBeDefined();
+    expect(hydrated.track.audioUrl?.startsWith("blob:mock-")).toBe(true);
+  });
+
+  it("returns null for corrupted records without audio data", () => {
+    const record: PersistedTrackRecord = {
+      id: "corrupted-1",
+      title: "Broken",
+      artist: "Artist",
+      album: "Album",
+      duration: 120,
+      relativePath: "Album/broken.mp3",
+      size: 0,
+      lastModified: 1,
+      importedAt: 1,
+    };
+
+    expect(hydratePersistedTrack(record)).toBeNull();
   });
 
   it("saves, loads and hydrates a persisted track across reloads", async () => {
@@ -139,7 +185,11 @@ describe("local library persistence", () => {
     expect(records).toHaveLength(1);
     expect(records[0].fileName).toBe(file.name);
 
-    const { track, objectUrls } = hydratePersistedTrack(records[0]);
+    const hydrated = hydratePersistedTrack(records[0]);
+    expect(hydrated).not.toBeNull();
+    if (!hydrated) return;
+
+    const { track, objectUrls } = hydrated;
     expect(track.id).toBe(record.id);
     expect(track.title).toBe("First");
     expect(track.audioUrl).toBe(`blob:mock-${file.name}`);
