@@ -38,7 +38,12 @@ pub fn build_app(state: AppState, allowed_origin: HeaderValue) -> Router {
                     Method::PATCH,
                     Method::DELETE,
                 ])
-                .allow_headers([header::CONTENT_TYPE, header::RANGE, header::IF_RANGE])
+                .allow_headers([
+                    header::AUTHORIZATION,
+                    header::CONTENT_TYPE,
+                    header::RANGE,
+                    header::IF_RANGE,
+                ])
                 .expose_headers([
                     header::ACCEPT_RANGES,
                     header::CONTENT_LENGTH,

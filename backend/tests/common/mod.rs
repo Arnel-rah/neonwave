@@ -8,7 +8,7 @@ use axum::{
 };
 use sqlx::PgPool;
 
-pub fn test_app_with_origin(pool: PgPool, origin: &str) -> Router {
+pub fn test_app_with_config(pool: PgPool, origin: &str, cookie_secure: bool) -> Router {
     let config = Config {
         database_url: String::new(),
         allowed_origin: origin.to_owned(),
@@ -18,10 +18,18 @@ pub fn test_app_with_origin(pool: PgPool, origin: &str) -> Router {
         github_client_secret: "test".to_owned(),
         jamendo_client_id: None,
         api_base_url: "http://localhost:8080".to_owned(),
-        cookie_secure: false,
+        cookie_secure,
     };
     let state = AppState::new(pool, config).unwrap();
     build_app(state, HeaderValue::from_str(origin).unwrap())
+}
+
+pub fn test_app_with_origin(pool: PgPool, origin: &str) -> Router {
+    test_app_with_config(pool, origin, false)
+}
+
+pub fn test_app_with_secure_cookie(pool: PgPool) -> Router {
+    test_app_with_config(pool, "http://localhost:1420", true)
 }
 
 pub fn test_app(pool: PgPool) -> Router {

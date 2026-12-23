@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
+import { isApiMediaUrl } from "../lib/api";
 import type { RepeatMode, Track } from "../types/music";
 import { clamp } from "../utils/player";
 import { useMediaSession } from "./useMediaSession";
@@ -188,7 +189,7 @@ export function useAudioEngine({
     };
 
     const handleError = () => {
-      if (!audio.src) return;
+      if (!audio.src || audio.error?.code === 1) return;
       setIsPlaying(false);
       onErrorRef.current?.("Audio stream failed to load.");
     };
@@ -243,6 +244,11 @@ export function useAudioEngine({
 
     const shouldPlay = pendingAutoplayRef.current || isPlayingRef.current;
     pendingAutoplayRef.current = false;
+
+    const nextCrossOrigin = isApiMediaUrl(trackUrl) ? "anonymous" : null;
+    if (audio.crossOrigin !== nextCrossOrigin) {
+      audio.crossOrigin = nextCrossOrigin;
+    }
 
     if (audio.src !== trackUrl) {
       audio.src = trackUrl;

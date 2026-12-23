@@ -14,6 +14,7 @@ use crate::{db, error::AppError, state::AppState};
 const JAMENDO_BASE: &str = "https://api.jamendo.com/v3.0";
 const TRACKS_CACHE_TTL_SECONDS: i64 = 3600;
 const TRENDS_CACHE_TTL_SECONDS: i64 = 21600;
+const AUDIO_URL_CACHE_TTL_SECONDS: i64 = 21600;
 const DEFAULT_LIMIT: i64 = 10;
 const MAX_LIMIT: i64 = 50;
 const DEFAULT_AUDIOFORMAT: &str = "mp32";
@@ -155,22 +156,42 @@ pub async fn audio(
         .as_deref()
         .ok_or_else(|| AppError::Internal("Jamendo API is not configured".to_owned()))?;
 
-    let mut params = BTreeMap::new();
-    params.insert("client_id".to_owned(), client_id.to_owned());
-    params.insert("format".to_owned(), "json".to_owned());
-    params.insert("id".to_owned(), track_id);
+    let cache_key = format!("jamendo:audio_url:{track_id}");
+    let cached_audio_url = db::get_cached_json(&state.pool, &cache_key)
+        .await?
+        .and_then(|value| value.as_str().map(str::to_owned));
 
-    let url = Url::parse_with_params(&format!("{}/tracks/", JAMENDO_BASE), &params)
-        .map_err(|e| AppError::Internal(e.to_string()))?;
-    let value = fetch_jamendo_json(&state.http, url).await?;
+    let audio_url = match cached_audio_url {
+        Some(url) => url,
+        None => {
+            let mut params = BTreeMap::new();
+            params.insert("client_id".to_owned(), client_id.to_owned());
+            params.insert("format".to_owned(), "json".to_owned());
+            params.insert("id".to_owned(), track_id);
 
-    let audio_url = value
-        .get("results")
-        .and_then(|results| results.as_array())
-        .and_then(|tracks| tracks.first())
-        .and_then(|track| track.get("audio"))
-        .and_then(|audio| audio.as_str())
-        .ok_or_else(|| AppError::NotFound("track"))?;
+            let url = Url::parse_with_params(&format!("{}/tracks/", JAMENDO_BASE), &params)
+                .map_err(|e| AppError::Internal(e.to_string()))?;
+            let value = fetch_jamendo_json(&state.http, url).await?;
+
+            let audio_url = value
+                .get("results")
+                .and_then(|results| results.as_array())
+                .and_then(|tracks| tracks.first())
+                .and_then(|track| track.get("audio"))
+                .and_then(|audio| audio.as_str())
+                .ok_or_else(|| AppError::NotFound("track"))?
+                .to_owned();
+
+            let _ = db::set_cached_json(
+                &state.pool,
+                &cache_key,
+                &serde_json::Value::String(audio_url.clone()),
+                AUDIO_URL_CACHE_TTL_SECONDS,
+            )
+            .await;
+            audio_url
+        }
+    };
 
     let mut client_request = state.http.get(audio_url);
     if let Some(range) = headers.get(header::RANGE) {
@@ -186,6 +207,11 @@ pub async fn audio(
         .map_err(|e| AppError::Internal(format!("failed to fetch Jamendo audio: {e}")))?;
 
     let status = jamendo_response.status();
+    if !status.is_success() {
+        return Err(AppError::Internal(format!(
+            "Jamendo audio returned {status}"
+        )));
+    }
 
     let mut builder = Response::builder()
         .status(status)
@@ -201,13 +227,8 @@ pub async fn audio(
         builder = builder.header(header::CONTENT_RANGE, value);
     }
 
-    let bytes = jamendo_response
-        .bytes()
-        .await
-        .map_err(|e| AppError::Internal(format!("failed to read Jamendo audio body: {e}")))?;
-
     builder
-        .body(Body::from(bytes))
+        .body(Body::from_stream(jamendo_response.bytes_stream()))
         .map_err(|e| AppError::Internal(e.to_string()))
 }
 
@@ -244,6 +265,7 @@ fn period_order(period: &str) -> Result<&'static str, AppError> {
 async fn fetch_jamendo_json(http: &reqwest::Client, url: Url) -> Result<Value, AppError> {
     let response = http
         .get(url)
+        .timeout(std::time::Duration::from_secs(10))
         .send()
         .await
         .map_err(|e| AppError::Internal(e.to_string()))?;
