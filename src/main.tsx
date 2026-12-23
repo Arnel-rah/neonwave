@@ -5,7 +5,10 @@ import App from "./App";
 import "./App.css";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ChooseUsername } from "./auth/ChooseUsername";
+import { consumeAuthFragment } from "./lib/session";
 import { ProfilePage } from "./profile/ProfilePage";
+
+consumeAuthFragment();
 
 const PROFILE_PATH = /^\/u\/([A-Za-z0-9_-]+)\/?$/;
 const { pathname } = window.location;

@@ -10,11 +10,10 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use axum_extra::extract::cookie::CookieJar;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::{auth::SESSION_COOKIE, error::AppError};
+use crate::{auth::session_id_from_headers, error::AppError};
 
 pub const MAX_REQUESTS_PER_MINUTE: u32 = 60;
 const WINDOW_SECS: u64 = 60;
@@ -65,9 +64,7 @@ impl RateLimitState {
 }
 
 fn session_id(req: &Request) -> Option<Uuid> {
-    CookieJar::from_headers(req.headers())
-        .get(SESSION_COOKIE)
-        .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
+    session_id_from_headers(req.headers())
 }
 
 fn client_ip(req: &Request) -> Option<String> {

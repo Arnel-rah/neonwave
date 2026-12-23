@@ -2,21 +2,21 @@ use axum::{
     Json,
     extract::{Query, State},
     http::{
-        StatusCode,
+        HeaderMap, StatusCode,
         header::{ACCEPT, USER_AGENT},
     },
     response::Redirect,
 };
 use axum_extra::extract::cookie::CookieJar;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use time::Duration;
 use uuid::Uuid;
 
 use super::me::UserResponse;
 use crate::{
     auth::{
-        SESSION_COOKIE, SESSION_DAYS, SIGNUP_COOKIE, STATE_COOKIE, build_cookie, clear_cookie,
-        create_session,
+        SESSION_COOKIE, SESSION_DAYS, SIGNUP_COOKIE, STATE_COOKIE, bearer_uuid, build_cookie,
+        clear_cookie, create_session, session_id_from_headers,
     },
     domain::username,
     error::AppError,
@@ -26,6 +26,14 @@ use crate::{
 const AUTHORIZE_URL: &str = "https://github.com/login/oauth/authorize";
 const TOKEN_URL: &str = "https://github.com/login/oauth/access_token";
 const USER_URL: &str = "https://api.github.com/user";
+
+fn session_redirect(origin: &str, session: Uuid) -> String {
+    format!("{origin}/#session={session}")
+}
+
+fn signup_redirect(origin: &str, pending_id: Uuid) -> String {
+    format!("{origin}/choose-username#signup={pending_id}")
+}
 
 fn redirect_uri(state: &AppState) -> String {
     format!(
@@ -79,6 +87,7 @@ async fn fetch_github_user(state: &AppState, code: &str) -> Result<GithubUser, A
     let token: TokenResponse = state
         .http
         .post(TOKEN_URL)
+        .timeout(std::time::Duration::from_secs(10))
         .header(ACCEPT, "application/json")
         .json(&serde_json::json!({
             "client_id": state.config.github_client_id,
@@ -100,6 +109,7 @@ async fn fetch_github_user(state: &AppState, code: &str) -> Result<GithubUser, A
     state
         .http
         .get(USER_URL)
+        .timeout(std::time::Duration::from_secs(10))
         .bearer_auth(access_token)
         .header(USER_AGENT, "auralus-api")
         .header(ACCEPT, "application/vnd.github+json")
@@ -119,7 +129,7 @@ pub async fn callback(
     Query(query): Query<CallbackQuery>,
 ) -> Result<(CookieJar, Redirect), AppError> {
     let expected_state = jar.get(STATE_COOKIE).map(|c| c.value().to_owned());
-    let jar = jar.remove(clear_cookie(STATE_COOKIE));
+    let jar = jar.remove(clear_cookie(&state, STATE_COOKIE));
 
     let (Some(code), Some(received_state)) = (query.code, query.state) else {
         return Err(AppError::Validation("missing code or state".to_owned()));
@@ -144,7 +154,7 @@ pub async fn callback(
             session.to_string(),
             Duration::days(i64::from(SESSION_DAYS)),
         ));
-        return Ok((jar, Redirect::to(&format!("{origin}/"))));
+        return Ok((jar, Redirect::to(&session_redirect(&origin, session))));
     }
 
     sqlx::query("DELETE FROM pending_signups WHERE expires_at < now()")
@@ -169,7 +179,7 @@ pub async fn callback(
         pending_id.to_string(),
         Duration::minutes(15),
     ));
-    Ok((jar, Redirect::to(&format!("{origin}/choose-username"))))
+    Ok((jar, Redirect::to(&signup_redirect(&origin, pending_id))))
 }
 
 #[derive(Deserialize)]
@@ -184,17 +194,27 @@ struct PendingSignup {
     avatar_url: Option<String>,
 }
 
+#[derive(Serialize)]
+pub struct SignupResponse {
+    #[serde(flatten)]
+    user: UserResponse,
+    session: String,
+}
+
 pub async fn signup(
     State(state): State<AppState>,
+    headers: HeaderMap,
     jar: CookieJar,
     Json(body): Json<SignupBody>,
-) -> Result<(StatusCode, CookieJar, Json<UserResponse>), AppError> {
+) -> Result<(StatusCode, CookieJar, Json<SignupResponse>), AppError> {
     let username = username::validate(&body.username)
         .map_err(|message| AppError::Validation(message.to_owned()))?;
 
-    let pending_id = jar
-        .get(SIGNUP_COOKIE)
-        .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
+    let pending_id = bearer_uuid(&headers)
+        .or_else(|| {
+            jar.get(SIGNUP_COOKIE)
+                .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
+        })
         .ok_or(AppError::Unauthorized)?;
 
     let mut tx = state.pool.begin().await?;
@@ -239,23 +259,30 @@ pub async fn signup(
     let session = create_session(&mut *tx, user.id).await?;
     tx.commit().await?;
 
-    let jar = jar.remove(clear_cookie(SIGNUP_COOKIE)).add(build_cookie(
-        &state,
-        SESSION_COOKIE,
-        session.to_string(),
-        Duration::days(i64::from(SESSION_DAYS)),
-    ));
-    Ok((StatusCode::CREATED, jar, Json(user)))
+    let jar = jar
+        .remove(clear_cookie(&state, SIGNUP_COOKIE))
+        .add(build_cookie(
+            &state,
+            SESSION_COOKIE,
+            session.to_string(),
+            Duration::days(i64::from(SESSION_DAYS)),
+        ));
+    Ok((
+        StatusCode::CREATED,
+        jar,
+        Json(SignupResponse {
+            user,
+            session: session.to_string(),
+        }),
+    ))
 }
 
 pub async fn logout(
     State(state): State<AppState>,
+    headers: HeaderMap,
     jar: CookieJar,
 ) -> Result<(CookieJar, StatusCode), AppError> {
-    if let Some(session_id) = jar
-        .get(SESSION_COOKIE)
-        .and_then(|cookie| Uuid::parse_str(cookie.value()).ok())
-    {
+    if let Some(session_id) = session_id_from_headers(&headers) {
         sqlx::query("DELETE FROM sessions WHERE id = $1")
             .bind(session_id)
             .execute(&state.pool)
@@ -263,7 +290,26 @@ pub async fn logout(
     }
 
     Ok((
-        jar.remove(clear_cookie(SESSION_COOKIE)),
+        jar.remove(clear_cookie(&state, SESSION_COOKIE)),
         StatusCode::NO_CONTENT,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{session_redirect, signup_redirect};
+    use uuid::Uuid;
+
+    #[test]
+    fn redirects_pass_tokens_in_the_fragment() {
+        let token = Uuid::nil();
+        assert_eq!(
+            session_redirect("https://prod-auralus.vercel.app", token),
+            "https://prod-auralus.vercel.app/#session=00000000-0000-0000-0000-000000000000"
+        );
+        assert_eq!(
+            signup_redirect("https://prod-auralus.vercel.app/", token),
+            "https://prod-auralus.vercel.app//choose-username#signup=00000000-0000-0000-0000-000000000000"
+        );
+    }
 }

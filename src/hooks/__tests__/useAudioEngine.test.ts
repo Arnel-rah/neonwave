@@ -2,6 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Track } from "../../types/music";
+import { apiUrl } from "../../lib/api";
 import { useAudioEngine } from "../useAudioEngine";
 
 type AudioListener = (event: Event) => void;
@@ -16,6 +17,8 @@ class MockAudio {
   volume = 1;
   muted = false;
   paused = true;
+  crossOrigin: string | null = null;
+  error: { code: number } | null = null;
 
   private listeners = new Map<string, Set<AudioListener>>();
 
@@ -184,6 +187,44 @@ describe("useAudioEngine", () => {
     expect(result.current.isPlaying).toBe(true);
     expect(audio.currentTime).toBe(0);
     expect(audio.play).toHaveBeenCalledTimes(2);
+  });
+
+  it("enables CORS for media served by the API", () => {
+    const track = {
+      ...makeTrack("api-1"),
+      audioUrl: apiUrl("/discover/jamendo/audio/1"),
+    };
+    const { result } = renderHook(() => useAudioEngine({ initialQueue: [track] }));
+    const audio = currentAudio();
+
+    expect(audio.crossOrigin).toBe("anonymous");
+    expect(audio.src).toBe(track.audioUrl);
+    expect(result.current.currentTrack?.id).toBe("api-1");
+  });
+
+  it("ignores aborted media loads and reports real stream failures", async () => {
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      useAudioEngine({ initialQueue: [makeTrack("t1")], onError }),
+    );
+    const audio = currentAudio();
+
+    act(() => {
+      result.current.togglePlay();
+    });
+    audio.error = { code: 1 };
+    act(() => {
+      audio.emit("error");
+    });
+    expect(onError).not.toHaveBeenCalled();
+    expect(result.current.isPlaying).toBe(true);
+
+    audio.error = { code: 4 };
+    act(() => {
+      audio.emit("error");
+    });
+    expect(onError).toHaveBeenCalledWith("Audio stream failed to load.");
+    expect(result.current.isPlaying).toBe(false);
   });
 
   it("keeps the same audio element when the repeat mode changes", () => {

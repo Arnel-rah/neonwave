@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { ApiError, loginUrl } from "../lib/api";
+import { clearSignupToken } from "../lib/session";
 import { useAuth } from "./AuthContext";
 
 const USERNAME_RE = /^[a-z0-9_-]{3,30}$/;
@@ -27,6 +28,7 @@ export function ChooseUsername() {
       await signup(username);
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 401) {
+        clearSignupToken();
         setExpired(true);
       } else if (caught instanceof ApiError) {
         setError(caught.message);
