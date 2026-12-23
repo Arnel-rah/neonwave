@@ -20,7 +20,7 @@ import { useScrobbler } from "./scrobbling/useScrobbler";
 import type { PlaylistSummary } from "./types/library";
 import type { FeedTab, NavSection, Track } from "./types/music";
 import {
-  hydratePersistedTrack,
+  hydratePersistedTracks,
   loadPersistedTracks,
   type PersistedTrackRecord,
   revokeObjectUrls,
@@ -219,16 +219,14 @@ export default function App() {
         const records = await loadPersistedTracks();
         if (!active || records.length === 0) return;
 
-        const hydratedTracks: Track[] = [];
-        const createdUrls: string[] = [];
-
-        records.forEach((record, index) => {
-          const { track, objectUrls } = hydratePersistedTrack(record, index);
-          hydratedTracks.push(track);
-          createdUrls.push(...objectUrls);
-        });
+        const { tracks: hydratedTracks, objectUrls: createdUrls } = hydratePersistedTracks(records);
 
         if (!active) {
+          revokeObjectUrls(createdUrls);
+          return;
+        }
+
+        if (hydratedTracks.length === 0) {
           revokeObjectUrls(createdUrls);
           return;
         }

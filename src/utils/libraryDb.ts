@@ -17,9 +17,10 @@ export interface PersistedTrackRecord {
   relativePath: string;
   size: number;
   lastModified: number;
-  fileData: ArrayBuffer;
-  fileName: string;
-  fileType: string;
+  fileData?: ArrayBuffer;
+  fileName?: string;
+  fileType?: string;
+  file?: Blob;
   coverBlob?: Blob;
   importedAt: number;
 }
@@ -124,16 +125,28 @@ export function hydratePersistedTrack(
 ): {
   track: Track;
   objectUrls: string[];
-} {
-  const file = new File([record.fileData], record.fileName, {
-    type: record.fileType,
-    lastModified: record.lastModified,
-  });
-  const audioUrl = URL.createObjectURL(file);
-  const objectUrls = [audioUrl];
+} | null {
+  const objectUrls: string[] = [];
+  let audioUrl: string;
+
+  if (record.fileData instanceof ArrayBuffer && record.fileData.byteLength > 0) {
+    const fileName = record.fileName || record.title || "track.mp3";
+    const fileType = record.fileType || "audio/mpeg";
+    const file = new File([record.fileData], fileName, {
+      type: fileType,
+      lastModified: record.lastModified,
+    });
+    audioUrl = URL.createObjectURL(file);
+    objectUrls.push(audioUrl);
+  } else if (record.file instanceof Blob && record.file.size > 0) {
+    audioUrl = URL.createObjectURL(record.file);
+    objectUrls.push(audioUrl);
+  } else {
+    return null;
+  }
 
   let coverUrl: string;
-  if (record.coverBlob) {
+  if (record.coverBlob instanceof Blob && record.coverBlob.size > 0) {
     coverUrl = URL.createObjectURL(record.coverBlob);
     objectUrls.push(coverUrl);
   } else {
@@ -155,6 +168,28 @@ export function hydratePersistedTrack(
     },
     objectUrls,
   };
+}
+
+export function hydratePersistedTracks(records: PersistedTrackRecord[]): {
+  tracks: Track[];
+  objectUrls: string[];
+  skippedIds: string[];
+} {
+  const tracks: Track[] = [];
+  const objectUrls: string[] = [];
+  const skippedIds: string[] = [];
+
+  records.forEach((record, index) => {
+    const hydrated = hydratePersistedTrack(record, index);
+    if (!hydrated) {
+      skippedIds.push(record.id);
+      return;
+    }
+    tracks.push(hydrated.track);
+    objectUrls.push(...hydrated.objectUrls);
+  });
+
+  return { tracks, objectUrls, skippedIds };
 }
 
 export function revokeObjectUrls(urls: string[]): void {
