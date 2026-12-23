@@ -129,7 +129,7 @@ pub async fn callback(
     }
 
     let github = fetch_github_user(&state, &code).await?;
-    let origin = state.config.allowed_origin.trim_end_matches('/').to_owned();
+    let origin = state.config.allowed_origin.clone();
 
     let existing: Option<i64> = sqlx::query_scalar("SELECT id FROM users WHERE github_id = $1")
         .bind(github.id)
