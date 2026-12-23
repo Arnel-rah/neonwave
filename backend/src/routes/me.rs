@@ -180,7 +180,7 @@ pub async fn delete_me(
         .await?;
 
     Ok((
-        jar.remove(clear_cookie(SESSION_COOKIE)),
+        jar.remove(clear_cookie(&state, SESSION_COOKIE)),
         StatusCode::NO_CONTENT,
     ))
 }

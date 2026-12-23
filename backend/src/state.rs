@@ -15,7 +15,8 @@ pub struct AppState {
 impl AppState {
     pub fn new(pool: PgPool, config: Config) -> Result<Self, reqwest::Error> {
         let http = reqwest::Client::builder()
-            .timeout(Duration::from_secs(10))
+            .connect_timeout(Duration::from_secs(10))
+            .read_timeout(Duration::from_secs(30))
             .build()?;
         Ok(Self {
             pool,
