@@ -1,9 +1,13 @@
+import { getSessionToken } from "./session";
+
 const API_URL = (import.meta.env.VITE_API_URL || "https://auralus-api.onrender.com").replace(
   /\/$/,
   "",
 );
 
 export const apiUrl = (path: string) => `${API_URL}/api/v1${path}`;
+
+export const isApiMediaUrl = (url: string) => url.startsWith(`${API_URL}/api/v1/`);
 
 export const loginUrl = apiUrl("/auth/github/login");
 
@@ -22,6 +26,10 @@ export class ApiError extends Error {
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
+  const token = getSessionToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
 
   const response = await fetch(apiUrl(path), {
     ...init,
