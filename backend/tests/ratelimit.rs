@@ -99,6 +99,38 @@ async fn anonymous_clients_are_limited_per_forwarded_ip(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn audio_stream_route_is_not_rate_limited(pool: PgPool) {
+    let app = test_app(pool);
+
+    for _ in 0..60 {
+        let response = app
+            .clone()
+            .oneshot(request_from("GET", "/api/v1/me", "203.0.113.9"))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+
+    let limited = app
+        .clone()
+        .oneshot(request_from("GET", "/api/v1/me", "203.0.113.9"))
+        .await
+        .unwrap();
+    assert_eq!(limited.status(), StatusCode::TOO_MANY_REQUESTS);
+
+    let audio = app
+        .oneshot(request_from(
+            "GET",
+            "/api/v1/discover/jamendo/audio/1",
+            "203.0.113.9",
+        ))
+        .await
+        .unwrap();
+    assert_eq!(audio.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert!(audio.headers().get("x-ratelimit-limit").is_none());
+}
+
+#[sqlx::test]
 async fn forged_session_cookies_cannot_bypass_the_limit(pool: PgPool) {
     let app = test_app(pool);
 
