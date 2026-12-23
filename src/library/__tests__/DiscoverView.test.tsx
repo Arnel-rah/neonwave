@@ -60,16 +60,14 @@ const detail: PlaylistDetail = {
   ],
 };
 
-const jamendoTrack: Track = {
-  id: "jamendo-123",
-  number: "",
-  title: "Afterglow",
-  artist: "Neon Artist",
-  album: "Midnight Drive",
-  year: "2020",
+const jamendoTrack = {
+  id: 123,
+  name: "Afterglow",
+  artist_name: "Neon Artist",
+  album_name: "Midnight Drive",
   duration: 240,
-  coverUrl: "https://example.com/cover.jpg",
-  audioUrl: "https://example.com/stream.mp3",
+  image: "https://example.com/cover.jpg",
+  release_date: "2020-05-01",
 };
 
 const trends: PublicTrends = {
@@ -126,6 +124,16 @@ describe("DiscoverView", () => {
     expect(screen.getByText("Public trends")).toBeTruthy();
     expect(screen.getByText("Catalogue Jamendo")).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith(expect.stringContaining("/discover/jamendo/trends"));
+    expect(await screen.findByText("Afterglow")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Afterglow/ }));
+    expect(onPlayQueue).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          audioUrl: expect.stringContaining("/discover/jamendo/audio/123"),
+        }),
+      ],
+      0,
+    );
     expect(screen.getByText("Community playlists")).toBeTruthy();
     expect(screen.getByText("@nel")).toBeTruthy();
     expect(screen.getByText("Synthwave mix")).toBeTruthy();
