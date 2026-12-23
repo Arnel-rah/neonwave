@@ -31,6 +31,10 @@ fn required(name: &'static str) -> Result<String, ConfigError> {
     env::var(name).map_err(|_| ConfigError::Missing(name))
 }
 
+pub fn normalize_origin(origin: &str) -> String {
+    origin.trim().trim_end_matches('/').to_owned()
+}
+
 impl Config {
     pub fn from_env() -> Result<Self, ConfigError> {
         let env_path = Path::new(env!("CARGO_MANIFEST_DIR")).join(".env");
@@ -47,7 +51,7 @@ impl Config {
 
         Ok(Self {
             database_url: required("DATABASE_URL")?,
-            allowed_origin: required("ALLOWED_ORIGIN")?,
+            allowed_origin: normalize_origin(&required("ALLOWED_ORIGIN")?),
             host,
             port,
             github_client_id: required("GITHUB_CLIENT_ID")?,
@@ -57,5 +61,22 @@ impl Config {
                 .unwrap_or_else(|_| format!("http://localhost:{port}")),
             cookie_secure: env::var("COOKIE_SECURE").is_ok_and(|v| v == "true"),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_origin;
+
+    #[test]
+    fn normalizes_trailing_slashes_and_whitespace() {
+        assert_eq!(
+            normalize_origin(" https://prod-auralus.vercel.app/ "),
+            "https://prod-auralus.vercel.app"
+        );
+        assert_eq!(
+            normalize_origin("https://prod-auralus.vercel.app"),
+            "https://prod-auralus.vercel.app"
+        );
     }
 }
