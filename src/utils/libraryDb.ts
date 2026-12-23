@@ -127,7 +127,7 @@ export function hydratePersistedTrack(
   objectUrls: string[];
 } | null {
   const objectUrls: string[] = [];
-  let audioUrl = "";
+  let audioUrl: string;
 
   if (record.fileData instanceof ArrayBuffer && record.fileData.byteLength > 0) {
     const fileName = record.fileName || record.title || "track.mp3";
