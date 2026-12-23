@@ -8,10 +8,10 @@ use axum::{
 };
 use sqlx::PgPool;
 
-pub fn test_app(pool: PgPool) -> Router {
+pub fn test_app_with_origin(pool: PgPool, origin: &str) -> Router {
     let config = Config {
         database_url: String::new(),
-        allowed_origin: "http://localhost:1420".to_owned(),
+        allowed_origin: origin.to_owned(),
         host: "127.0.0.1".parse().unwrap(),
         port: 0,
         github_client_id: "test".to_owned(),
@@ -21,7 +21,11 @@ pub fn test_app(pool: PgPool) -> Router {
         cookie_secure: false,
     };
     let state = AppState::new(pool, config).unwrap();
-    build_app(state, HeaderValue::from_static("http://localhost:1420"))
+    build_app(state, HeaderValue::from_str(origin).unwrap())
+}
+
+pub fn test_app(pool: PgPool) -> Router {
+    test_app_with_origin(pool, "http://localhost:1420")
 }
 
 pub fn request(
