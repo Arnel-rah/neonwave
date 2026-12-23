@@ -24,6 +24,9 @@ import type { Track } from "../types/music";
 import { formatDuration } from "../utils/player";
 import { TrendsPanel } from "./TrendsPanel";
 
+const JAMENDO_INITIAL_LIMIT = 8;
+const PLAYLISTS_INITIAL_LIMIT = 6;
+
 interface DiscoverViewProps {
   currentTrack: Track;
   onPlayQueue: (tracks: Track[], startIndex?: number) => void;
@@ -265,6 +268,8 @@ export function DiscoverView({
 }: DiscoverViewProps) {
   const [selectedId, setSelectedId] = useState<number | null>(initialPlaylistId);
   const [refreshToken, setRefreshToken] = useState(0);
+  const [showAllJamendo, setShowAllJamendo] = useState(false);
+  const [showAllPlaylists, setShowAllPlaylists] = useState(false);
   const consumedRef = useRef(false);
   const { data, error, loading } = useApi<{ items: PublicPlaylist[] }>(
     "/discover/playlists?limit=30",
@@ -310,6 +315,13 @@ export function DiscoverView({
   }
 
   const trimmedQuery = jamendoSearch.trim();
+  const visibleJamendoTracks = showAllJamendo
+    ? jamendoTracks
+    : jamendoTracks.slice(0, JAMENDO_INITIAL_LIMIT);
+  const allPlaylists = data?.items ?? [];
+  const visiblePlaylists = showAllPlaylists
+    ? allPlaylists
+    : allPlaylists.slice(0, PLAYLISTS_INITIAL_LIMIT);
 
   return (
     <main className="h-full min-w-0 flex-1 space-y-7 overflow-y-auto px-7 py-6 font-sans">
@@ -344,14 +356,20 @@ export function DiscoverView({
             <input
               autoComplete="off"
               value={jamendoSearch}
-              onChange={(e) => setJamendoSearch(e.target.value)}
+              onChange={(e) => {
+                setJamendoSearch(e.target.value);
+                setShowAllJamendo(false);
+              }}
               className="w-full rounded-full border border-white/10 bg-[#181526] py-1.5 pr-8 pl-8 text-xs text-slate-100 placeholder-slate-500 focus:border-[#38bdf8]/50 focus:outline-none"
               placeholder="Search Jamendo tracks…"
             />
             {jamendoSearch && (
               <button
                 type="button"
-                onClick={() => setJamendoSearch("")}
+                onClick={() => {
+                  setJamendoSearch("");
+                  setShowAllJamendo(false);
+                }}
                 aria-label="Clear Jamendo search"
                 className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-200"
               >
@@ -383,13 +401,26 @@ export function DiscoverView({
               <p className="mt-2 text-sm font-medium text-slate-200">No Jamendo tracks found</p>
             </div>
           ) : (
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {jamendoTracks.map((track) => (
-                <li key={track.id}>
-                  <TrackTile track={track} onPlay={() => onPlayQueue([track], 0)} />
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-3">
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {visibleJamendoTracks.map((track) => (
+                  <li key={track.id}>
+                    <TrackTile track={track} onPlay={() => onPlayQueue([track], 0)} />
+                  </li>
+                ))}
+              </ul>
+              {jamendoTracks.length > JAMENDO_INITIAL_LIMIT && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllJamendo((prev) => !prev)}
+                  className="cursor-pointer font-mono text-xs text-[#38bdf8] transition-colors hover:text-[#7dd3fc]"
+                >
+                  {showAllJamendo
+                    ? "Show less"
+                    : `Show more (${jamendoTracks.length - JAMENDO_INITIAL_LIMIT} more)`}
+                </button>
+              )}
+            </div>
           )
         ) : (
           jamendoTrends.length > 0 && (
@@ -413,7 +444,9 @@ export function DiscoverView({
             Community playlists
           </h2>
           {data && (
-            <span className="font-mono text-[11px] text-slate-500">{data.items.length} public</span>
+            <span className="font-mono text-[11px] text-slate-500">
+              {visiblePlaylists.length}/{data.items.length} public
+            </span>
           )}
         </div>
 
@@ -438,47 +471,60 @@ export function DiscoverView({
             <p className="mt-2.5 text-sm font-medium text-slate-200">No public playlists yet</p>
           </div>
         ) : data ? (
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {data.items.map((playlist) => (
-              <li key={playlist.id}>
-                <button
-                  type="button"
-                  onClick={() => openPlaylist(playlist.id)}
-                  className="group flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl bg-[#181526]/80 p-3.5 text-left ring-1 ring-white/[0.06] transition-all hover:-translate-y-0.5 hover:bg-[#211c33] hover:ring-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
-                >
-                  <div className="flex items-center gap-3">
-                    <Cover
-                      url={playlist.cover_url}
-                      alt={playlist.name}
-                      className="h-14 w-14 shrink-0 rounded-xl"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-100 group-hover:text-white">
-                        {playlist.name}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-slate-400">
-                        {playlist.description || "No description"}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-xs text-slate-400">
-                    <span className="flex min-w-0 items-center gap-1.5">
-                      <OwnerAvatar
-                        username={playlist.owner_username}
-                        avatarUrl={playlist.owner_avatar_url}
-                        className="h-4 w-4"
+          <div className="space-y-3">
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {visiblePlaylists.map((playlist) => (
+                <li key={playlist.id}>
+                  <button
+                    type="button"
+                    onClick={() => openPlaylist(playlist.id)}
+                    className="group flex h-full w-full cursor-pointer flex-col gap-3 rounded-2xl bg-[#181526]/80 p-3.5 text-left ring-1 ring-white/[0.06] transition-colors duration-200 hover:bg-[#1f1a30] hover:ring-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Cover
+                        url={playlist.cover_url}
+                        alt={playlist.name}
+                        className="h-14 w-14 shrink-0 rounded-xl"
                       />
-                      <span className="truncate">@{playlist.owner_username}</span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-slate-500 tabular-nums">
-                      <ListMusic className="h-3 w-3" />
-                      {playlist.track_count}
-                    </span>
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-100 group-hover:text-white">
+                          {playlist.name}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-400">
+                          {playlist.description || "No description"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5 text-xs text-slate-400">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <OwnerAvatar
+                          username={playlist.owner_username}
+                          avatarUrl={playlist.owner_avatar_url}
+                          className="h-4 w-4"
+                        />
+                        <span className="truncate">@{playlist.owner_username}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] text-slate-500 tabular-nums">
+                        <ListMusic className="h-3 w-3" />
+                        {playlist.track_count}
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {allPlaylists.length > PLAYLISTS_INITIAL_LIMIT && (
+              <button
+                type="button"
+                onClick={() => setShowAllPlaylists((prev) => !prev)}
+                className="cursor-pointer font-mono text-xs text-[#38bdf8] transition-colors hover:text-[#7dd3fc]"
+              >
+                {showAllPlaylists
+                  ? "Show less"
+                  : `Show more (${allPlaylists.length - PLAYLISTS_INITIAL_LIMIT} more)`}
+              </button>
+            )}
+          </div>
         ) : null}
       </section>
     </main>
