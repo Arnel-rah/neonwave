@@ -234,14 +234,8 @@ export function DiscoverView({
   } = useJamendoTracks({ q: jamendoSearch || undefined, limit: 20 });
   const { data: jamendoTrendsData } = useJamendoTrends({ limit: 6 });
 
-  const jamendoTracks = useMemo(
-    () => mapJamendoTracks(jamendoTracksData?.results),
-    [jamendoTracksData],
-  );
-  const jamendoTrends = useMemo(
-    () => mapJamendoTracks(jamendoTrendsData?.results),
-    [jamendoTrendsData],
-  );
+  const jamendoTracks = useMemo(() => mapJamendoTracks(jamendoTracksData), [jamendoTracksData]);
+  const jamendoTrends = useMemo(() => mapJamendoTracks(jamendoTrendsData), [jamendoTrendsData]);
 
   useEffect(() => {
     if (initialPlaylistId !== null && !consumedRef.current) {
