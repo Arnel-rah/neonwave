@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Globe, Play } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
-import { loginUrl } from "../lib/api";
 import type { PlaylistSummary } from "../types/library";
 import type { Period, Profile, Stats } from "../types/profile";
 import { ActivityHeatmap } from "./ActivityHeatmap";
@@ -389,7 +388,7 @@ function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: ()
   if (status === "anonymous") {
     return (
       <a
-        href={loginUrl}
+        href="/login"
         className="rounded-xl bg-[#26223b] px-4 py-2 text-sm font-semibold text-[#38bdf8] shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition-colors hover:bg-[#2f2a48]"
       >
         Sign in to follow

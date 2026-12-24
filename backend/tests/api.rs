@@ -398,3 +398,254 @@ async fn secure_sessions_use_same_site_none_and_secure(pool: PgPool) {
     assert!(session_cookie.contains("SameSite=None"));
     assert!(session_cookie.contains("Secure"));
 }
+
+#[sqlx::test]
+async fn register_creates_email_account_and_session(pool: PgPool) {
+    let response = test_app(pool.clone())
+        .oneshot(request(
+            "POST",
+            "/api/v1/auth/register",
+            None,
+            Some(
+                r#"{"email":" Nel@Example.COM ","password":"correct horse battery","username":"nel"}"#,
+            ),
+        ))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let cookies: Vec<_> = response
+        .headers()
+        .get_all("set-cookie")
+        .iter()
+        .map(|v| v.to_str().unwrap().to_owned())
+        .collect();
+    let cookie_value = cookies
+        .iter()
+        .find(|c| c.starts_with("auralus_session="))
+        .expect("session cookie")
+        .split(';')
+        .next()
+        .unwrap()
+        .to_owned();
+    assert!(
+        cookies
+            .iter()
+            .any(|c| c.starts_with("auralus_session=") && c.contains("SameSite=Lax"))
+    );
+
+    let body = body_json(response).await;
+    assert_eq!(body["username"], "nel");
+    assert!(body["display_name"].is_null());
+    assert!(body["email"].is_null());
+    assert!(body["password_hash"].is_null());
+    let session = body["session"].as_str().expect("session token");
+    assert!(Uuid::parse_str(session).is_ok());
+    assert_eq!(cookie_value, format!("auralus_session={session}"));
+
+    let (github_id, email, password_hash): (Option<i64>, Option<String>, Option<String>) =
+        sqlx::query_as("SELECT github_id, email, password_hash FROM users WHERE username = 'nel'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(github_id.is_none());
+    assert_eq!(email.as_deref(), Some("nel@example.com"));
+    let password_hash = password_hash.expect("password hash");
+    assert!(password_hash.starts_with("$argon2id$"));
+    assert!(!password_hash.contains("correct horse battery"));
+
+    let me = test_app(pool.clone())
+        .oneshot(request("GET", "/api/v1/me", Some(cookie_value), None))
+        .await
+        .unwrap();
+    assert_eq!(me.status(), StatusCode::OK);
+    assert_eq!(body_json(me).await["username"], "nel");
+
+    let me_request = Request::builder()
+        .method("GET")
+        .uri("/api/v1/me")
+        .header("authorization", format!("Bearer {session}"))
+        .body(Body::empty())
+        .unwrap();
+    let me = test_app(pool).oneshot(me_request).await.unwrap();
+    assert_eq!(me.status(), StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn register_rejects_invalid_fields_and_duplicate_accounts(pool: PgPool) {
+    seed_user(&pool, 1, "existing").await;
+    let app = test_app(pool.clone());
+
+    let response = app
+        .clone()
+        .oneshot(request(
+            "POST",
+            "/api/v1/auth/register",
+            None,
+            Some(
+                r#"{"email":"nel@example.com","password":"correct horse battery","username":"nel"}"#,
+            ),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+
+    for (body, expected_message) in [
+        (
+            r#"{"email":"other@example.com","password":"correct horse battery","username":"existing"}"#,
+            "username already taken",
+        ),
+        (
+            r#"{"email":"NEL@example.com","password":"correct horse battery","username":"other"}"#,
+            "email already registered",
+        ),
+        (
+            r#"{"email":"bad","password":"correct horse battery","username":"other2"}"#,
+            "invalid email address",
+        ),
+        (
+            r#"{"email":"other2@example.com","password":"short","username":"other2"}"#,
+            "password must be at least 8 characters",
+        ),
+        (
+            r#"{"email":"other2@example.com","password":"correct horse battery","username":"Bad Name"}"#,
+            "username may only contain lowercase letters, digits, '_' and '-'",
+        ),
+    ] {
+        let response = app
+            .clone()
+            .oneshot(request("POST", "/api/v1/auth/register", None, Some(body)))
+            .await
+            .unwrap();
+        assert_eq!(
+            response.status(),
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "{body} should be rejected"
+        );
+        let json = body_json(response).await;
+        assert_eq!(json["error"]["code"], "validation_failed");
+        assert_eq!(json["error"]["message"], expected_message);
+    }
+
+    let users: i64 = sqlx::query_scalar("SELECT count(*) FROM users")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(users, 2);
+}
+
+#[sqlx::test]
+async fn email_login_returns_session_and_rejects_bad_credentials(pool: PgPool) {
+    let app = test_app(pool.clone());
+    let response = app
+        .clone()
+        .oneshot(request(
+            "POST",
+            "/api/v1/auth/register",
+            None,
+            Some(
+                r#"{"email":"nel@example.com","password":"correct horse battery","username":"nel"}"#,
+            ),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+
+    let response = app
+        .clone()
+        .oneshot(request(
+            "POST",
+            "/api/v1/auth/login",
+            None,
+            Some(r#"{"email":" NEL@Example.com ","password":"correct horse battery"}"#),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response
+            .headers()
+            .get_all("set-cookie")
+            .iter()
+            .any(|v| v.to_str().unwrap().starts_with("auralus_session="))
+    );
+    let body = body_json(response).await;
+    assert_eq!(body["username"], "nel");
+    assert!(body["password_hash"].is_null());
+    let session = body["session"].as_str().expect("session token");
+
+    let me_request = Request::builder()
+        .method("GET")
+        .uri("/api/v1/me")
+        .header("authorization", format!("Bearer {session}"))
+        .body(Body::empty())
+        .unwrap();
+    let me = test_app(pool.clone()).oneshot(me_request).await.unwrap();
+    assert_eq!(me.status(), StatusCode::OK);
+    assert_eq!(body_json(me).await["username"], "nel");
+
+    for body in [
+        r#"{"email":"nel@example.com","password":"wrong password"}"#,
+        r#"{"email":"missing@example.com","password":"correct horse battery"}"#,
+    ] {
+        let response = app
+            .clone()
+            .oneshot(request("POST", "/api/v1/auth/login", None, Some(body)))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED, "{body}");
+        let json = body_json(response).await;
+        assert_eq!(json["error"]["code"], "invalid_credentials");
+        assert_eq!(json["error"]["message"], "invalid email or password");
+    }
+
+    for (body, expected_message) in [
+        (
+            r#"{"email":"not-an-email","password":"correct horse battery"}"#,
+            "invalid email address",
+        ),
+        (
+            r#"{"email":"nel@example.com","password":""}"#,
+            "password is required",
+        ),
+    ] {
+        let response = app
+            .clone()
+            .oneshot(request("POST", "/api/v1/auth/login", None, Some(body)))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            body_json(response).await["error"]["message"],
+            expected_message
+        );
+    }
+
+    let sessions: i64 = sqlx::query_scalar("SELECT count(*) FROM sessions")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(sessions, 2);
+}
+
+#[sqlx::test]
+async fn email_auth_database_constraints_hold(pool: PgPool) {
+    sqlx::query(
+        "INSERT INTO users (username, email, password_hash) VALUES ('nel', 'nel@example.com', 'hash')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    for query in [
+        "INSERT INTO users (username, email, password_hash) VALUES ('bad1', 'NEL@example.com', 'hash')",
+        "INSERT INTO users (username, email) VALUES ('bad2', 'bad2@example.com')",
+        "INSERT INTO users (username, password_hash) VALUES ('bad3', 'hash')",
+        "INSERT INTO users (username, email, password_hash) VALUES ('bad4', 'nel@example.com', 'hash')",
+    ] {
+        assert!(
+            sqlx::query(query).execute(&pool).await.is_err(),
+            "{query} should fail"
+        );
+    }
+}

@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/register", "destination": "/index.html" },
     { "source": "/choose-username", "destination": "/index.html" },
     { "source": "/u/:path*", "destination": "/index.html" }
   ]
