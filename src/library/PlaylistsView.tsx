@@ -626,7 +626,7 @@ export function PlaylistsView({
             Sign in to create playlists and sync them with your account.
           </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
-            Sign in with GitHub
+            Sign in
           </Button>
         </div>
       ) : (

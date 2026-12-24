@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 
-import { ApiError, loginUrl } from "../lib/api";
+import { ApiError } from "../lib/api";
 import { clearSignupToken } from "../lib/session";
 import { useAuth } from "./AuthContext";
 
@@ -146,10 +146,10 @@ export function ChooseUsername() {
           <div role="alert" className="space-y-3 text-sm">
             <p className="text-xs text-amber-300/90">Your signup session has expired.</p>
             <a
-              href={loginUrl}
+              href="/login"
               className="block w-full rounded-xl bg-[#26223b] px-3.5 py-2.5 text-center text-xs font-semibold text-[#38bdf8] shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition hover:bg-[#2f2a48]"
             >
-              Sign in again with GitHub
+              Sign in again
             </a>
           </div>
         ) : (

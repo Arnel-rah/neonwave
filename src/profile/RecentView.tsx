@@ -36,7 +36,7 @@ export function RecentView({ username, authStatus, onLogin, localTracks }: Recen
         <div className="space-y-3">
           <p className="text-sm text-slate-400">Sign in to see what you have been listening to.</p>
           <Button variant="primary" size="sm" onClick={onLogin}>
-            Sign in with GitHub
+            Sign in
           </Button>
         </div>
       ) : (

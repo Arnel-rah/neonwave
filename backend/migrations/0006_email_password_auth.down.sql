@@ -1,0 +1,10 @@
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_password_pair;
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_normalized;
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_key;
+
+DELETE FROM users WHERE github_id IS NULL;
+
+ALTER TABLE users DROP COLUMN IF EXISTS password_hash;
+ALTER TABLE users DROP COLUMN IF EXISTS email;
+
+ALTER TABLE users ALTER COLUMN github_id SET NOT NULL;

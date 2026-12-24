@@ -12,7 +12,7 @@ import { SavedView } from "./library/SavedView";
 import { resolvePlayableTrack } from "./library/trackMapping";
 import { useFavorites } from "./library/useFavorites";
 import { usePlaylists } from "./library/usePlaylists";
-import { api, loginUrl } from "./lib/api";
+import { api } from "./lib/api";
 import { FriendsView } from "./profile/FriendsView";
 import { RecentView } from "./profile/RecentView";
 import { toTrackPayload } from "./scrobbling/api";
@@ -492,7 +492,7 @@ export default function App() {
         onImportFolder={(files) => void handleImportFolder(files)}
         user={user}
         authStatus={authStatus}
-        onLogin={() => window.location.assign(loginUrl)}
+        onLogin={() => window.location.assign("/login")}
       />
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -517,14 +517,14 @@ export default function App() {
             <RecentView
               username={user?.username ?? null}
               authStatus={authStatus}
-              onLogin={() => window.location.assign(loginUrl)}
+              onLogin={() => window.location.assign("/login")}
               localTracks={localTracks}
             />
           ) : activeSection === "FRIENDS" ? (
             <FriendsView
               authStatus={authStatus}
               signedIn={user !== null}
-              onLogin={() => window.location.assign(loginUrl)}
+              onLogin={() => window.location.assign("/login")}
             />
           ) : activeSection === "BROWSE" ? (
             <DiscoverView
@@ -538,7 +538,7 @@ export default function App() {
             <PlaylistsView
               authStatus={authStatus}
               signedIn={user !== null}
-              onLogin={() => window.location.assign(loginUrl)}
+              onLogin={() => window.location.assign("/login")}
               playlists={playlists}
               currentTrack={currentTrack}
               catalog={activeCatalog}
@@ -548,7 +548,7 @@ export default function App() {
             <SavedView
               authStatus={authStatus}
               signedIn={user !== null}
-              onLogin={() => window.location.assign(loginUrl)}
+              onLogin={() => window.location.assign("/login")}
               favorites={favorites}
               currentTrack={currentTrack}
               onPlayQueue={handlePlayLibraryQueue}
