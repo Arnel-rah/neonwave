@@ -7,6 +7,8 @@ export type AuthStatus = "loading" | "authenticated" | "anonymous";
 export interface AuthContextValue {
   user: User | null;
   status: AuthStatus;
+  login: (email: string, password: string) => Promise<void>;
+  register: (username: string, email: string, password: string) => Promise<void>;
   signup: (username: string) => Promise<void>;
   logout: () => Promise<void>;
   setPublic: (isPublic: boolean) => Promise<void>;

@@ -57,6 +57,8 @@ vi.mock("./auth/AuthContext", () => ({
     user: null,
     status: "anonymous",
     logout: vi.fn(),
+    login: vi.fn(),
+    register: vi.fn(),
     signup: vi.fn(),
     setPublic: vi.fn(),
   }),

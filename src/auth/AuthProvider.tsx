@@ -35,19 +35,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signup = useCallback(async (username: string) => {
-    const signupToken = getSignupToken();
-    const response = await api<User & { session?: string }>("/auth/signup", {
-      method: "POST",
-      headers: signupToken ? { Authorization: `Bearer ${signupToken}` } : undefined,
-      body: JSON.stringify({ username }),
-    });
+  const acceptSession = useCallback((response: User & { session?: string }) => {
     const { session, ...me } = response;
     if (session) setSessionToken(session);
     clearSignupToken();
     setUser(me);
     setStatus("authenticated");
   }, []);
+
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const response = await api<User & { session?: string }>("/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      });
+      acceptSession(response);
+    },
+    [acceptSession],
+  );
+
+  const register = useCallback(
+    async (username: string, email: string, password: string) => {
+      const response = await api<User & { session?: string }>("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ username, email, password }),
+      });
+      acceptSession(response);
+    },
+    [acceptSession],
+  );
+
+  const signup = useCallback(
+    async (username: string) => {
+      const signupToken = getSignupToken();
+      const response = await api<User & { session?: string }>("/auth/signup", {
+        method: "POST",
+        headers: signupToken ? { Authorization: `Bearer ${signupToken}` } : undefined,
+        body: JSON.stringify({ username }),
+      });
+      acceptSession(response);
+    },
+    [acceptSession],
+  );
 
   const logout = useCallback(async () => {
     try {
@@ -69,8 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, signup, logout, setPublic }),
-    [user, status, signup, logout, setPublic],
+    () => ({ user, status, login, register, signup, logout, setPublic }),
+    [user, status, login, register, signup, logout, setPublic],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

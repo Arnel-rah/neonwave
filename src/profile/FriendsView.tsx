@@ -69,7 +69,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
             Sign in to follow people and see what they listen to.
           </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
-            Sign in with GitHub
+            Sign in
           </Button>
         </div>
       ) : (

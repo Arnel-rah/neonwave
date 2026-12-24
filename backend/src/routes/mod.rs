@@ -26,6 +26,8 @@ pub fn router(state: AppState) -> Router {
     let api = Router::new()
         .route("/auth/github/login", get(auth::login))
         .route("/auth/github/callback", get(auth::callback))
+        .route("/auth/register", post(auth::register))
+        .route("/auth/login", post(auth::email_login))
         .route("/auth/signup", post(auth::signup))
         .route("/auth/logout", post(auth::logout))
         .route(

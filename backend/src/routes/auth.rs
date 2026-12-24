@@ -18,7 +18,7 @@ use crate::{
         SESSION_COOKIE, SESSION_DAYS, SIGNUP_COOKIE, STATE_COOKIE, bearer_uuid, build_cookie,
         clear_cookie, create_session, session_id_from_headers,
     },
-    domain::username,
+    domain::{email, password, username},
     error::AppError,
     state::AppState,
 };
@@ -44,6 +44,34 @@ fn redirect_uri(state: &AppState) -> String {
 
 fn internal(error: reqwest::Error) -> AppError {
     AppError::Internal(error.without_url().to_string())
+}
+
+fn with_session_cookie(state: &AppState, jar: CookieJar, session: Uuid) -> CookieJar {
+    jar.remove(clear_cookie(state, SIGNUP_COOKIE))
+        .add(build_cookie(
+            state,
+            SESSION_COOKIE,
+            session.to_string(),
+            Duration::days(i64::from(SESSION_DAYS)),
+        ))
+}
+
+async fn hash_password(password: String) -> Result<String, AppError> {
+    tokio::task::spawn_blocking(move || password::hash(&password))
+        .await
+        .map_err(|error| AppError::Internal(error.to_string()))?
+        .map_err(|message| AppError::Internal(message.to_owned()))
+}
+
+async fn password_matches(
+    password: String,
+    encoded_hash: Option<String>,
+) -> Result<bool, AppError> {
+    tokio::task::spawn_blocking(move || {
+        password::verify_with_dummy(&password, encoded_hash.as_deref())
+    })
+    .await
+    .map_err(|error| AppError::Internal(error.to_string()))
 }
 
 pub async fn login(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, Redirect) {
@@ -195,10 +223,145 @@ struct PendingSignup {
 }
 
 #[derive(Serialize)]
-pub struct SignupResponse {
+pub struct AuthResponse {
     #[serde(flatten)]
     user: UserResponse,
     session: String,
+}
+
+#[derive(Deserialize)]
+pub struct RegisterBody {
+    username: String,
+    email: String,
+    password: String,
+}
+
+#[derive(Deserialize)]
+pub struct EmailLoginBody {
+    email: String,
+    password: String,
+}
+
+#[derive(sqlx::FromRow)]
+struct AccountRow {
+    id: i64,
+    username: String,
+    display_name: Option<String>,
+    avatar_url: Option<String>,
+    is_public: bool,
+    password_hash: Option<String>,
+}
+
+impl AccountRow {
+    fn split(self) -> (UserResponse, Option<String>) {
+        (
+            UserResponse {
+                id: self.id,
+                username: self.username,
+                display_name: self.display_name,
+                avatar_url: self.avatar_url,
+                is_public: self.is_public,
+            },
+            self.password_hash,
+        )
+    }
+}
+
+pub async fn register(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Json(body): Json<RegisterBody>,
+) -> Result<(StatusCode, CookieJar, Json<AuthResponse>), AppError> {
+    let username = username::validate(&body.username)
+        .map_err(|message| AppError::Validation(message.to_owned()))?;
+    let email = email::normalize(&body.email)
+        .map_err(|message| AppError::Validation(message.to_owned()))?;
+    password::validate(&body.password)
+        .map_err(|message| AppError::Validation(message.to_owned()))?;
+    let password_hash = hash_password(body.password).await?;
+
+    let mut tx = state.pool.begin().await?;
+    let inserted = sqlx::query_as::<_, UserResponse>(
+        "INSERT INTO users (email, password_hash, username) VALUES ($1, $2, $3) \
+         RETURNING id, username, display_name, avatar_url, is_public",
+    )
+    .bind(&email)
+    .bind(&password_hash)
+    .bind(&username)
+    .fetch_one(&mut *tx)
+    .await;
+
+    let user = match inserted {
+        Ok(user) => user,
+        Err(sqlx::Error::Database(error)) if error.is_unique_violation() => {
+            let message = match error.constraint() {
+                Some("users_email_key") => "email already registered",
+                _ => "username already taken",
+            };
+            return Err(AppError::Validation(message.to_owned()));
+        }
+        Err(error) => return Err(error.into()),
+    };
+
+    let session = create_session(&mut *tx, user.id).await?;
+    tx.commit().await?;
+
+    let jar = with_session_cookie(&state, jar, session);
+    Ok((
+        StatusCode::CREATED,
+        jar,
+        Json(AuthResponse {
+            user,
+            session: session.to_string(),
+        }),
+    ))
+}
+
+pub async fn email_login(
+    State(state): State<AppState>,
+    jar: CookieJar,
+    Json(body): Json<EmailLoginBody>,
+) -> Result<(CookieJar, Json<AuthResponse>), AppError> {
+    if body.password.is_empty() {
+        return Err(AppError::Validation("password is required".to_owned()));
+    }
+    if body.password.chars().count() > password::MAX_PASSWORD_LENGTH {
+        return Err(AppError::Validation(
+            "password must be at most 128 characters".to_owned(),
+        ));
+    }
+    let email = email::normalize(&body.email)
+        .map_err(|message| AppError::Validation(message.to_owned()))?;
+
+    let account = sqlx::query_as::<_, AccountRow>(
+        "SELECT id, username, display_name, avatar_url, is_public, password_hash \
+         FROM users WHERE email = $1",
+    )
+    .bind(&email)
+    .fetch_optional(&state.pool)
+    .await?;
+
+    let (user, encoded_hash) = match account {
+        Some(row) => {
+            let (user, encoded_hash) = row.split();
+            (Some(user), encoded_hash)
+        }
+        None => (None, None),
+    };
+    let matches = password_matches(body.password, encoded_hash).await?;
+    let (Some(user), true) = (user, matches) else {
+        return Err(AppError::InvalidCredentials);
+    };
+
+    let session = create_session(&state.pool, user.id).await?;
+    let jar = with_session_cookie(&state, jar, session);
+    Ok((
+        jar,
+        Json(AuthResponse {
+            user,
+            session: session.to_string(),
+        }),
+    ))
 }
 
 pub async fn signup(
@@ -206,7 +369,7 @@ pub async fn signup(
     headers: HeaderMap,
     jar: CookieJar,
     Json(body): Json<SignupBody>,
-) -> Result<(StatusCode, CookieJar, Json<SignupResponse>), AppError> {
+) -> Result<(StatusCode, CookieJar, Json<AuthResponse>), AppError> {
     let username = username::validate(&body.username)
         .map_err(|message| AppError::Validation(message.to_owned()))?;
 
@@ -259,18 +422,11 @@ pub async fn signup(
     let session = create_session(&mut *tx, user.id).await?;
     tx.commit().await?;
 
-    let jar = jar
-        .remove(clear_cookie(&state, SIGNUP_COOKIE))
-        .add(build_cookie(
-            &state,
-            SESSION_COOKIE,
-            session.to_string(),
-            Duration::days(i64::from(SESSION_DAYS)),
-        ));
+    let jar = with_session_cookie(&state, jar, session);
     Ok((
         StatusCode::CREATED,
         jar,
-        Json(SignupResponse {
+        Json(AuthResponse {
             user,
             session: session.to_string(),
         }),
