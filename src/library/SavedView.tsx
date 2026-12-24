@@ -81,7 +81,7 @@ export function SavedView({
             Sign in to keep your favorites and export them as M3U.
           </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
-            Sign in with GitHub
+            Sign in
           </Button>
         </div>
       ) : (
