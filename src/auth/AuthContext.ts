@@ -12,6 +12,7 @@ export interface AuthContextValue {
   signup: (username: string) => Promise<void>;
   logout: () => Promise<void>;
   setPublic: (isPublic: boolean) => Promise<void>;
+  setImportsPrivate: (isPrivate: boolean) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

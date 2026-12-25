@@ -4,7 +4,9 @@ mod feed;
 mod follows;
 mod friends;
 mod health;
+mod integrations;
 mod jamendo;
+mod listenbrainz;
 mod me;
 mod now_playing;
 mod playlists;
@@ -18,8 +20,13 @@ use axum::{
     routing::{delete, get, post, put},
 };
 
+use tower_http::limit::RequestBodyLimitLayer;
+
 use crate::state::AppState;
 use rate_limit::{RateLimitState, RateLimiter, rate_limit_middleware};
+
+const API_BODY_LIMIT: usize = 16 * 1024;
+const LISTENBRAINZ_BODY_LIMIT: usize = 1024 * 1024;
 
 pub fn router(state: AppState) -> Router {
     let rate_limit_state = RateLimitState::new(RateLimiter::new(), state.pool.clone());
@@ -36,6 +43,26 @@ pub fn router(state: AppState) -> Router {
             get(me::get_me).patch(me::update_me).delete(me::delete_me),
         )
         .route("/me/export", get(me::export_me))
+        .route(
+            "/me/listenbrainz/tokens",
+            get(integrations::list_listenbrainz_tokens)
+                .post(integrations::create_listenbrainz_token),
+        )
+        .route(
+            "/me/listenbrainz/tokens/{token_id}",
+            delete(integrations::delete_listenbrainz_token),
+        )
+        .route(
+            "/integrations/lastfm",
+            get(integrations::lastfm_status)
+                .put(integrations::connect_lastfm)
+                .delete(integrations::disconnect_lastfm),
+        )
+        .route(
+            "/integrations/lastfm/import",
+            post(integrations::import_lastfm),
+        )
+        .route("/integrations/lastfm/sync", post(integrations::sync_lastfm))
         .route("/scrobbles", post(scrobbles::create))
         .route("/favorites", get(favorites::list).put(favorites::add))
         .route("/favorites/{track_id}", delete(favorites::remove))
@@ -84,6 +111,7 @@ pub fn router(state: AppState) -> Router {
             "/users/{pseudo}/nowplaying/stream",
             get(users::now_playing_stream),
         )
+        .layer(RequestBodyLimitLayer::new(API_BODY_LIMIT))
         .layer(middleware::from_fn_with_state(
             rate_limit_state,
             rate_limit_middleware,
@@ -91,9 +119,15 @@ pub fn router(state: AppState) -> Router {
 
     let media = Router::new().route("/discover/jamendo/audio/{track_id}", get(jamendo::audio));
 
+    let listenbrainz = Router::new()
+        .route("/1/submit-listens", post(listenbrainz::submit_listens))
+        .route("/1/validate-token", get(listenbrainz::validate_token))
+        .layer(RequestBodyLimitLayer::new(LISTENBRAINZ_BODY_LIMIT));
+
     Router::new()
         .route("/healthz", get(health::health))
         .route("/livez", get(|| async { "ok" }))
         .nest("/api/v1", api.merge(media))
+        .merge(listenbrainz)
         .with_state(state)
 }

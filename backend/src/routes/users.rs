@@ -114,7 +114,9 @@ pub async fn recent(
         None => None,
     };
 
-    let mut items = db::recent_scrobbles(&state.pool, profile.id, before, limit + 1).await?;
+    let include_private = viewer == Some(profile.id);
+    let mut items =
+        db::recent_scrobbles(&state.pool, profile.id, before, limit + 1, include_private).await?;
     let next_cursor = if items.len() as i64 > limit {
         items.truncate(limit as usize);
         items
@@ -155,13 +157,14 @@ pub async fn stats(
         AppError::Validation("period must be week, month, year or all".to_owned())
     })?;
     let since = period.since(Utc::now());
+    let include_private = viewer == Some(profile.id);
 
     let (totals, top_artists, top_tracks, top_albums, hours) = tokio::try_join!(
-        db::stats_totals(&state.pool, profile.id, since, None),
-        db::top_artists(&state.pool, profile.id, since, None),
-        db::top_tracks(&state.pool, profile.id, since, None),
-        db::top_albums(&state.pool, profile.id, since, None),
-        db::listening_hours(&state.pool, profile.id, since, None),
+        db::stats_totals(&state.pool, profile.id, since, None, include_private),
+        db::top_artists(&state.pool, profile.id, since, None, include_private),
+        db::top_tracks(&state.pool, profile.id, since, None, include_private),
+        db::top_albums(&state.pool, profile.id, since, None, include_private),
+        db::listening_hours(&state.pool, profile.id, since, None, include_private),
     )?;
 
     Ok(Json(StatsResponse {
@@ -190,7 +193,8 @@ pub async fn activity(
     let since = utc_midnight(today - ChronoDuration::days(ACTIVITY_DAYS - 1));
     let until = utc_midnight(today + ChronoDuration::days(1));
 
-    let days = db::daily_activity(&state.pool, profile.id, since, until).await?;
+    let include_private = viewer == Some(profile.id);
+    let days = db::daily_activity(&state.pool, profile.id, since, until, include_private).await?;
     Ok(Json(ActivityResponse { days }))
 }
 
@@ -231,14 +235,15 @@ pub async fn wrapped(
     let (start, end) = year_bounds(year)?;
     let since = Some(start);
     let until = Some(end);
+    let include_private = viewer == Some(profile.id);
 
     let (totals, mut top_artists, mut top_tracks, mut top_albums, daily, hours) = tokio::try_join!(
-        db::wrapped_totals(&state.pool, profile.id, start, end),
-        db::top_artists(&state.pool, profile.id, since, until),
-        db::top_tracks(&state.pool, profile.id, since, until),
-        db::top_albums(&state.pool, profile.id, since, until),
-        db::daily_activity(&state.pool, profile.id, start, end),
-        db::listening_hours(&state.pool, profile.id, since, until),
+        db::wrapped_totals(&state.pool, profile.id, start, end, include_private),
+        db::top_artists(&state.pool, profile.id, since, until, include_private),
+        db::top_tracks(&state.pool, profile.id, since, until, include_private),
+        db::top_albums(&state.pool, profile.id, since, until, include_private),
+        db::daily_activity(&state.pool, profile.id, start, end, include_private),
+        db::listening_hours(&state.pool, profile.id, since, until, include_private),
     )?;
     top_artists.truncate(5);
     top_tracks.truncate(5);
@@ -280,11 +285,14 @@ pub async fn now_playing(
     Path(pseudo): Path<String>,
 ) -> Result<Response, AppError> {
     let profile = visible_profile(&state, &pseudo, viewer).await?;
+    let include_private = viewer == Some(profile.id);
 
-    Ok(match db::now_playing(&state.pool, profile.id).await? {
-        Some(row) => Json(row).into_response(),
-        None => StatusCode::NO_CONTENT.into_response(),
-    })
+    Ok(
+        match db::now_playing(&state.pool, profile.id, include_private).await? {
+            Some(row) => Json(row).into_response(),
+            None => StatusCode::NO_CONTENT.into_response(),
+        },
+    )
 }
 
 pub async fn now_playing_stream(
@@ -294,11 +302,12 @@ pub async fn now_playing_stream(
 ) -> Result<Sse<impl Stream<Item = Result<Event, Infallible>>>, AppError> {
     let profile = visible_profile(&state, &pseudo, viewer).await?;
     let user_id = profile.id;
+    let include_private = viewer == Some(profile.id);
     let pool = state.pool.clone();
 
     let events = stream::unfold((pool, None::<String>), move |(pool, mut last)| async move {
         loop {
-            if let Ok(row) = db::now_playing(&pool, user_id).await {
+            if let Ok(row) = db::now_playing(&pool, user_id, include_private).await {
                 let payload = serde_json::to_string(&row).unwrap_or_else(|_| "null".to_owned());
                 if last.as_deref() != Some(payload.as_str()) {
                     last = Some(payload.clone());

@@ -73,7 +73,7 @@ async fn export_returns_only_the_users_data_as_an_attachment(pool: PgPool) {
     assert!(disposition.contains("auralus-export-nel.json"));
 
     let body = body_json(response).await;
-    assert_eq!(body["schema_version"], "1.0");
+    assert_eq!(body["schema_version"], "1.1");
     assert_eq!(body["user"]["username"], "nel");
     assert!(body["user"]["created_at"].is_string());
     assert_eq!(body["scrobbles"].as_array().unwrap().len(), 1);

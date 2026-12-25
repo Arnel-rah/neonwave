@@ -27,7 +27,16 @@ pub async fn set(
     let started_at = body.started_at.map_or(now, |value| value.min(now));
 
     let track_id = db::upsert_track(&state.pool, &track).await?;
-    db::set_now_playing(&state.pool, user.id, track_id, started_at, track.duration_s).await?;
+    db::set_now_playing(
+        &state.pool,
+        user.id,
+        track_id,
+        started_at,
+        track.duration_s,
+        false,
+        "app",
+    )
+    .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

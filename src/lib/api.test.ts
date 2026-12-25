@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { api, apiUrl, isApiMediaUrl } from "./api";
+import { api, apiRootUrl, apiUrl, isApiMediaUrl } from "./api";
 import { clearSessionToken, setSessionToken } from "./session";
 
 function jsonResponse(body: unknown): Response {
@@ -65,5 +65,11 @@ describe("api client", () => {
   it("recognizes API media URLs", () => {
     expect(isApiMediaUrl(apiUrl("/discover/jamendo/audio/1"))).toBe(true);
     expect(isApiMediaUrl("https://example.com/track.mp3")).toBe(false);
+  });
+
+  it("builds root API URLs outside the versioned API prefix", () => {
+    const root = apiRootUrl("/1/submit-listens");
+    expect(root.endsWith("/1/submit-listens")).toBe(true);
+    expect(root).not.toContain("/api/v1");
   });
 });
