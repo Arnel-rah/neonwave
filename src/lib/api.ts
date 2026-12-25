@@ -7,6 +7,8 @@ const API_URL = (import.meta.env.VITE_API_URL || "https://auralus-api.onrender.c
 
 export const apiUrl = (path: string) => `${API_URL}/api/v1${path}`;
 
+export const apiRootUrl = (path: string) => `${API_URL}${path}`;
+
 export const isApiMediaUrl = (url: string) => url.startsWith(`${API_URL}/api/v1/`);
 
 export const loginUrl = apiUrl("/auth/github/login");

@@ -41,13 +41,17 @@ pub async fn create(
 
     scrobble::validate(track.duration_s, body.listened_s)?;
 
-    let track_id = db::upsert_track(&state.pool, &track).await?;
     let (id, created) = db::insert_scrobble(
         &state.pool,
-        user.id,
-        track_id,
-        body.played_at,
-        body.listened_s,
+        db::NewScrobble {
+            user_id: user.id,
+            track: &track,
+            played_at: body.played_at,
+            listened_s: body.listened_s,
+            source: "app",
+            external_id: None,
+            is_private: false,
+        },
     )
     .await?;
 

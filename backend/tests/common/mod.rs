@@ -9,6 +9,22 @@ use axum::{
 use sqlx::PgPool;
 
 pub fn test_app_with_config(pool: PgPool, origin: &str, cookie_secure: bool) -> Router {
+    test_app_with_lastfm(
+        pool,
+        origin,
+        cookie_secure,
+        None,
+        "https://ws.audioscrobbler.com/2.0/",
+    )
+}
+
+pub fn test_app_with_lastfm(
+    pool: PgPool,
+    origin: &str,
+    cookie_secure: bool,
+    lastfm_api_key: Option<&str>,
+    lastfm_api_url: &str,
+) -> Router {
     let config = Config {
         database_url: String::new(),
         allowed_origin: origin.to_owned(),
@@ -17,6 +33,8 @@ pub fn test_app_with_config(pool: PgPool, origin: &str, cookie_secure: bool) -> 
         github_client_id: "test".to_owned(),
         github_client_secret: "test".to_owned(),
         jamendo_client_id: None,
+        lastfm_api_key: lastfm_api_key.map(str::to_owned),
+        lastfm_api_url: lastfm_api_url.to_owned(),
         api_base_url: "http://localhost:8080".to_owned(),
         cookie_secure,
     };
