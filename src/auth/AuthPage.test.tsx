@@ -54,8 +54,8 @@ describe("AuthPage", () => {
     const githubLink = screen.getByRole("link", { name: "Continue with GitHub" });
     expect(githubLink.getAttribute("href")).toBe(loginUrl);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Create account" }));
-    expect(screen.getByRole("heading", { name: "Create your account" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Register" }));
+    expect(screen.getByRole("heading", { name: "Create account" })).toBeTruthy();
     expect(screen.getByLabelText("Username")).toBeTruthy();
     expect((screen.getByLabelText("Password") as HTMLInputElement).value).toBe("");
     expect(screen.queryByRole("alert")).toBeNull();
@@ -64,7 +64,7 @@ describe("AuthPage", () => {
   it("registers an account and shows server validation errors", async () => {
     render(<AuthPage initialMode="register" />);
 
-    expect(screen.getByRole("heading", { name: "Create your account" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Create account" })).toBeTruthy();
     const submit = screen.getByRole("button", { name: "Create account" }) as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
 
