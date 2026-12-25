@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "../lib/api";
 import { FriendsView } from "./FriendsView";
 
 const apiState = vi.hoisted(() => ({
@@ -112,6 +113,18 @@ describe("FriendsView", () => {
     expect(screen.getByText("No one here yet")).toBeTruthy();
     expect(screen.getByLabelText("Find someone by username")).toBeTruthy();
     expect(screen.queryByTestId("feed-list")).toBeNull();
+  });
+
+  it("shows a friends-specific error instead of a user lookup message", () => {
+    apiState.error = new ApiError(404, "not_found", "not found");
+
+    render(<FriendsView authStatus="authenticated" signedIn onLogin={vi.fn()} />);
+
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Could not load friends. Please try again in a moment.",
+    );
+    expect(screen.queryByText("User not found.")).toBeNull();
+    expect(screen.getByLabelText("Find someone by username")).toBeTruthy();
   });
 
   it("keeps the sign-in prompt for anonymous visitors", () => {
