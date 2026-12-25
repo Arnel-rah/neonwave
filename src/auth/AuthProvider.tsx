@@ -97,9 +97,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(me);
   }, []);
 
+  const setImportsPrivate = useCallback(async (isPrivate: boolean) => {
+    const me = await api<User>("/me", {
+      method: "PATCH",
+      body: JSON.stringify({ imports_private: isPrivate }),
+    });
+    setUser(me);
+  }, []);
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, login, register, signup, logout, setPublic }),
-    [user, status, login, register, signup, logout, setPublic],
+    () => ({ user, status, login, register, signup, logout, setPublic, setImportsPrivate }),
+    [user, status, login, register, signup, logout, setPublic, setImportsPrivate],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

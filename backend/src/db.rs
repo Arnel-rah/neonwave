@@ -1,10 +1,13 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 
 use crate::domain::track::TrackInput;
 
-pub async fn upsert_track(pool: &PgPool, track: &TrackInput) -> Result<i64, sqlx::Error> {
+pub async fn upsert_track<'e, E>(executor: E, track: &TrackInput) -> Result<i64, sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
     sqlx::query_scalar(
         "INSERT INTO tracks \
            (track_number, title, artist, subtitle, album, year, duration_s, cover_url) \
@@ -25,43 +28,89 @@ pub async fn upsert_track(pool: &PgPool, track: &TrackInput) -> Result<i64, sqlx
     .bind(track.year.map(|year| year as i16))
     .bind(track.duration_s)
     .bind(&track.cover_url)
-    .fetch_one(pool)
+    .fetch_one(executor)
     .await
+}
+
+pub struct NewScrobble<'a> {
+    pub user_id: i64,
+    pub track: &'a TrackInput,
+    pub played_at: DateTime<Utc>,
+    pub listened_s: i32,
+    pub source: &'a str,
+    pub external_id: Option<&'a str>,
+    pub is_private: bool,
 }
 
 pub async fn insert_scrobble(
     pool: &PgPool,
-    user_id: i64,
-    track_id: i64,
-    played_at: DateTime<Utc>,
-    listened_s: i32,
+    scrobble: NewScrobble<'_>,
 ) -> Result<(i64, bool), sqlx::Error> {
+    let NewScrobble {
+        user_id,
+        track,
+        played_at,
+        listened_s,
+        source,
+        external_id,
+        is_private,
+    } = scrobble;
+    let mut tx = pool.begin().await?;
+
+    if let Some(external_id) = external_id {
+        let existing: Option<i64> =
+            sqlx::query_scalar("SELECT id FROM scrobbles WHERE user_id = $1 AND external_id = $2")
+                .bind(user_id)
+                .bind(external_id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        if let Some(id) = existing {
+            tx.commit().await?;
+            return Ok((id, false));
+        }
+    }
+
+    let track_id = upsert_track(&mut *tx, track).await?;
     let inserted: Option<i64> = sqlx::query_scalar(
-        "INSERT INTO scrobbles (user_id, track_id, played_at, listened_s) \
-         VALUES ($1, $2, $3, $4) \
-         ON CONFLICT (user_id, track_id, played_at) DO NOTHING \
+        "INSERT INTO scrobbles \
+           (user_id, track_id, played_at, listened_s, source, external_id, is_private) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7) \
+         ON CONFLICT DO NOTHING \
          RETURNING id",
     )
     .bind(user_id)
     .bind(track_id)
     .bind(played_at)
     .bind(listened_s)
-    .fetch_optional(pool)
+    .bind(source)
+    .bind(external_id)
+    .bind(is_private)
+    .fetch_optional(&mut *tx)
     .await?;
 
-    if let Some(id) = inserted {
-        return Ok((id, true));
-    }
+    let (id, created) = match inserted {
+        Some(id) => (id, true),
+        None => {
+            let existing: i64 = sqlx::query_scalar(
+                "SELECT id FROM scrobbles \
+                 WHERE user_id = $1 \
+                   AND ((track_id = $2 AND played_at = $3) \
+                        OR ($4::text IS NOT NULL AND external_id = $4)) \
+                 ORDER BY id \
+                 LIMIT 1",
+            )
+            .bind(user_id)
+            .bind(track_id)
+            .bind(played_at)
+            .bind(external_id)
+            .fetch_one(&mut *tx)
+            .await?;
+            (existing, false)
+        }
+    };
 
-    let existing: i64 = sqlx::query_scalar(
-        "SELECT id FROM scrobbles WHERE user_id = $1 AND track_id = $2 AND played_at = $3",
-    )
-    .bind(user_id)
-    .bind(track_id)
-    .bind(played_at)
-    .fetch_one(pool)
-    .await?;
-    Ok((existing, false))
+    tx.commit().await?;
+    Ok((id, created))
 }
 
 pub async fn set_now_playing(
@@ -70,19 +119,26 @@ pub async fn set_now_playing(
     track_id: i64,
     started_at: DateTime<Utc>,
     duration_s: i32,
+    is_private: bool,
+    source: &str,
 ) -> Result<(), sqlx::Error> {
     sqlx::query(
-        "INSERT INTO now_playing (user_id, track_id, started_at, expires_at) \
-         VALUES ($1, $2, $3, now() + make_interval(secs => $4)) \
+        "INSERT INTO now_playing \
+           (user_id, track_id, started_at, expires_at, is_private, source) \
+         VALUES ($1, $2, $3, now() + make_interval(secs => $4), $5, $6) \
          ON CONFLICT (user_id) DO UPDATE SET \
            track_id = EXCLUDED.track_id, \
            started_at = EXCLUDED.started_at, \
-           expires_at = EXCLUDED.expires_at",
+           expires_at = EXCLUDED.expires_at, \
+           is_private = EXCLUDED.is_private, \
+           source = EXCLUDED.source",
     )
     .bind(user_id)
     .bind(track_id)
     .bind(started_at)
     .bind(f64::from(duration_s) + 30.0)
+    .bind(is_private)
+    .bind(source)
     .execute(pool)
     .await?;
     Ok(())
@@ -218,6 +274,7 @@ pub async fn recent_scrobbles(
     user_id: i64,
     before: Option<(DateTime<Utc>, i64)>,
     limit: i64,
+    include_private: bool,
 ) -> Result<Vec<RecentItem>, sqlx::Error> {
     let (before_at, before_id) = match before {
         Some((at, id)) => (Some(at), Some(id)),
@@ -230,6 +287,7 @@ pub async fn recent_scrobbles(
          FROM scrobbles s \
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
+           AND ($5 OR NOT s.is_private) \
            AND ($2::timestamptz IS NULL \
                 OR (s.played_at, s.id) < ($2::timestamptz, $3::bigint)) \
          ORDER BY s.played_at DESC, s.id DESC \
@@ -239,6 +297,7 @@ pub async fn recent_scrobbles(
     .bind(before_at)
     .bind(before_id)
     .bind(limit)
+    .bind(include_private)
     .fetch_all(pool)
     .await
 }
@@ -248,17 +307,20 @@ pub async fn stats_totals(
     user_id: i64,
     since: Option<DateTime<Utc>>,
     until: Option<DateTime<Utc>>,
+    include_private: bool,
 ) -> Result<(i64, i64), sqlx::Error> {
     sqlx::query_as::<_, (i64, i64)>(
         "SELECT count(*), COALESCE(sum(listened_s), 0)::bigint \
          FROM scrobbles \
          WHERE user_id = $1 \
+           AND ($4 OR NOT is_private) \
            AND ($2::timestamptz IS NULL OR played_at >= $2::timestamptz) \
            AND ($3::timestamptz IS NULL OR played_at < $3::timestamptz)",
     )
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_one(pool)
     .await
 }
@@ -275,6 +337,7 @@ pub async fn top_artists(
     user_id: i64,
     since: Option<DateTime<Utc>>,
     until: Option<DateTime<Utc>>,
+    include_private: bool,
 ) -> Result<Vec<TopArtist>, sqlx::Error> {
     sqlx::query_as::<_, TopArtist>(
         "SELECT t.artist, count(*) AS plays, \
@@ -282,6 +345,7 @@ pub async fn top_artists(
          FROM scrobbles s \
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
+           AND ($4 OR NOT s.is_private) \
            AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
            AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
          GROUP BY t.artist \
@@ -291,6 +355,7 @@ pub async fn top_artists(
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_all(pool)
     .await
 }
@@ -307,12 +372,14 @@ pub async fn top_tracks(
     user_id: i64,
     since: Option<DateTime<Utc>>,
     until: Option<DateTime<Utc>>,
+    include_private: bool,
 ) -> Result<Vec<TopTrack>, sqlx::Error> {
     sqlx::query_as::<_, TopTrack>(
         "SELECT t.title, t.artist, count(*) AS plays \
          FROM scrobbles s \
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
+           AND ($4 OR NOT s.is_private) \
            AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
            AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
          GROUP BY t.id, t.title, t.artist \
@@ -322,6 +389,7 @@ pub async fn top_tracks(
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_all(pool)
     .await
 }
@@ -339,6 +407,7 @@ pub async fn top_albums(
     user_id: i64,
     since: Option<DateTime<Utc>>,
     until: Option<DateTime<Utc>>,
+    include_private: bool,
 ) -> Result<Vec<TopAlbum>, sqlx::Error> {
     sqlx::query_as::<_, TopAlbum>(
         "SELECT t.album, t.artist, count(*) AS plays, \
@@ -347,6 +416,7 @@ pub async fn top_albums(
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
            AND t.album <> '' \
+           AND ($4 OR NOT s.is_private) \
            AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
            AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
          GROUP BY t.album, t.artist \
@@ -356,6 +426,7 @@ pub async fn top_albums(
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_all(pool)
     .await
 }
@@ -372,6 +443,7 @@ pub async fn daily_activity(
     user_id: i64,
     since: DateTime<Utc>,
     until: DateTime<Utc>,
+    include_private: bool,
 ) -> Result<Vec<DailyActivity>, sqlx::Error> {
     sqlx::query_as::<_, DailyActivity>(
         "SELECT (played_at AT TIME ZONE 'UTC')::date AS date, \
@@ -379,6 +451,7 @@ pub async fn daily_activity(
                 (COALESCE(sum(listened_s), 0) / 60)::bigint AS minutes \
          FROM scrobbles \
          WHERE user_id = $1 \
+           AND ($4 OR NOT is_private) \
            AND played_at >= $2 AND played_at < $3 \
          GROUP BY (played_at AT TIME ZONE 'UTC')::date \
          ORDER BY date ASC",
@@ -386,6 +459,7 @@ pub async fn daily_activity(
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_all(pool)
     .await
 }
@@ -401,12 +475,14 @@ pub async fn listening_hours(
     user_id: i64,
     since: Option<DateTime<Utc>>,
     until: Option<DateTime<Utc>>,
+    include_private: bool,
 ) -> Result<Vec<HourCount>, sqlx::Error> {
     sqlx::query_as::<_, HourCount>(
         "SELECT gs.hour, count(s.id) AS scrobbles \
          FROM generate_series(0, 23) AS gs(hour) \
          LEFT JOIN scrobbles s \
            ON s.user_id = $1 \
+          AND ($4 OR NOT s.is_private) \
           AND EXTRACT(HOUR FROM s.played_at AT TIME ZONE 'UTC')::int = gs.hour \
           AND ($2::timestamptz IS NULL OR s.played_at >= $2::timestamptz) \
           AND ($3::timestamptz IS NULL OR s.played_at < $3::timestamptz) \
@@ -416,6 +492,7 @@ pub async fn listening_hours(
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_all(pool)
     .await
 }
@@ -441,6 +518,7 @@ pub async fn trend_totals(
          JOIN tracks t ON t.id = s.track_id \
          JOIN users u ON u.id = s.user_id \
          WHERE u.is_public \
+           AND NOT s.is_private \
            AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz)",
     )
     .bind(since)
@@ -469,6 +547,7 @@ pub async fn trend_artists(
          JOIN tracks t ON t.id = s.track_id \
          JOIN users u ON u.id = s.user_id \
          WHERE u.is_public \
+           AND NOT s.is_private \
            AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz) \
          GROUP BY t.artist \
          ORDER BY plays DESC, listeners DESC, t.artist ASC \
@@ -504,6 +583,7 @@ pub async fn trend_albums(
          JOIN tracks t ON t.id = s.track_id \
          JOIN users u ON u.id = s.user_id \
          WHERE u.is_public \
+           AND NOT s.is_private \
            AND t.album <> '' \
            AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz) \
          GROUP BY t.album, t.artist \
@@ -538,6 +618,7 @@ pub async fn trend_tracks(
          JOIN tracks t ON t.id = s.track_id \
          JOIN users u ON u.id = s.user_id \
          WHERE u.is_public \
+           AND NOT s.is_private \
            AND ($1::timestamptz IS NULL OR s.played_at >= $1::timestamptz) \
          GROUP BY t.id, t.title, t.artist, t.album, t.cover_url \
          ORDER BY plays DESC, listeners DESC, t.title ASC, t.artist ASC \
@@ -564,6 +645,7 @@ pub async fn wrapped_totals(
     user_id: i64,
     since: DateTime<Utc>,
     until: DateTime<Utc>,
+    include_private: bool,
 ) -> Result<WrappedTotals, sqlx::Error> {
     sqlx::query_as::<_, WrappedTotals>(
         "SELECT count(*) AS scrobbles, \
@@ -575,11 +657,13 @@ pub async fn wrapped_totals(
          FROM scrobbles s \
          JOIN tracks t ON t.id = s.track_id \
          WHERE s.user_id = $1 \
+           AND ($4 OR NOT s.is_private) \
            AND s.played_at >= $2 AND s.played_at < $3",
     )
     .bind(user_id)
     .bind(since)
     .bind(until)
+    .bind(include_private)
     .fetch_one(pool)
     .await
 }
@@ -598,15 +682,18 @@ pub struct NowPlayingRow {
 pub async fn now_playing(
     pool: &PgPool,
     user_id: i64,
+    include_private: bool,
 ) -> Result<Option<NowPlayingRow>, sqlx::Error> {
     sqlx::query_as::<_, NowPlayingRow>(
         "SELECT t.title, t.artist, t.album, t.duration_s, t.cover_url, \
                 np.started_at, np.expires_at \
          FROM now_playing np \
          JOIN tracks t ON t.id = np.track_id \
-         WHERE np.user_id = $1 AND np.expires_at > now()",
+         WHERE np.user_id = $1 AND np.expires_at > now() \
+           AND ($2 OR NOT np.is_private)",
     )
     .bind(user_id)
+    .bind(include_private)
     .fetch_optional(pool)
     .await
 }
@@ -701,6 +788,7 @@ pub async fn feed(
          JOIN users u ON u.id = s.user_id \
          JOIN tracks t ON t.id = s.track_id \
          WHERE u.is_public \
+           AND NOT s.is_private \
            AND ($2::timestamptz IS NULL \
                 OR (s.played_at, s.id) < ($2::timestamptz, $3::bigint)) \
          ORDER BY s.played_at DESC, s.id DESC \
@@ -1094,4 +1182,248 @@ pub async fn reorder_playlist_tracks(
         .await?;
     tx.commit().await?;
     Ok(())
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct ListenBrainzTokenRow {
+    pub id: i64,
+    pub label: String,
+    pub token_prefix: String,
+    pub created_at: DateTime<Utc>,
+    pub last_used_at: Option<DateTime<Utc>>,
+}
+
+pub struct ListenBrainzTokenUser {
+    pub token_id: i64,
+    pub user_id: i64,
+    pub username: String,
+    pub imports_private: bool,
+}
+
+pub async fn list_listenbrainz_tokens(
+    pool: &PgPool,
+    user_id: i64,
+) -> Result<Vec<ListenBrainzTokenRow>, sqlx::Error> {
+    sqlx::query_as::<_, ListenBrainzTokenRow>(
+        "SELECT id, label, token_prefix, created_at, last_used_at \
+         FROM listenbrainz_tokens \
+         WHERE user_id = $1 \
+         ORDER BY id DESC",
+    )
+    .bind(user_id)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn count_listenbrainz_tokens(pool: &PgPool, user_id: i64) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar("SELECT count(*) FROM listenbrainz_tokens WHERE user_id = $1")
+        .bind(user_id)
+        .fetch_one(pool)
+        .await
+}
+
+pub async fn create_listenbrainz_token(
+    pool: &PgPool,
+    user_id: i64,
+    label: &str,
+    token_prefix: &str,
+    token_hash: &[u8],
+) -> Result<ListenBrainzTokenRow, sqlx::Error> {
+    sqlx::query_as::<_, ListenBrainzTokenRow>(
+        "INSERT INTO listenbrainz_tokens (user_id, label, token_prefix, token_hash) \
+         VALUES ($1, $2, $3, $4) \
+         RETURNING id, label, token_prefix, created_at, last_used_at",
+    )
+    .bind(user_id)
+    .bind(label)
+    .bind(token_prefix)
+    .bind(token_hash)
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn delete_listenbrainz_token(
+    pool: &PgPool,
+    user_id: i64,
+    token_id: i64,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query("DELETE FROM listenbrainz_tokens WHERE id = $1 AND user_id = $2")
+        .bind(token_id)
+        .bind(user_id)
+        .execute(pool)
+        .await?;
+    Ok(result.rows_affected() > 0)
+}
+
+pub async fn listenbrainz_token_user(
+    pool: &PgPool,
+    token_hash: &[u8],
+) -> Result<Option<ListenBrainzTokenUser>, sqlx::Error> {
+    let row: Option<(i64, i64, String, bool)> = sqlx::query_as(
+        "SELECT t.id, u.id, u.username, u.imports_private \
+         FROM listenbrainz_tokens t \
+         JOIN users u ON u.id = t.user_id \
+         WHERE t.token_hash = $1",
+    )
+    .bind(token_hash)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(
+        |(token_id, user_id, username, imports_private)| ListenBrainzTokenUser {
+            token_id,
+            user_id,
+            username,
+            imports_private,
+        },
+    ))
+}
+
+pub async fn touch_listenbrainz_token(pool: &PgPool, token_id: i64) -> Result<(), sqlx::Error> {
+    sqlx::query("UPDATE listenbrainz_tokens SET last_used_at = now() WHERE id = $1")
+        .bind(token_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+pub async fn user_imports_private(
+    pool: &PgPool,
+    user_id: i64,
+) -> Result<Option<bool>, sqlx::Error> {
+    sqlx::query_scalar("SELECT imports_private FROM users WHERE id = $1")
+        .bind(user_id)
+        .fetch_optional(pool)
+        .await
+}
+
+#[derive(Serialize, sqlx::FromRow, Clone)]
+pub struct LastFmConnectionRow {
+    pub lastfm_username: String,
+    pub newest_played_at: Option<DateTime<Utc>>,
+    pub oldest_played_at: Option<DateTime<Utc>>,
+    pub last_synced_at: Option<DateTime<Utc>>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+pub async fn lastfm_connection(
+    pool: &PgPool,
+    user_id: i64,
+) -> Result<Option<LastFmConnectionRow>, sqlx::Error> {
+    sqlx::query_as::<_, LastFmConnectionRow>(
+        "SELECT lastfm_username, newest_played_at, oldest_played_at, last_synced_at, \
+                created_at, updated_at \
+         FROM lastfm_connections \
+         WHERE user_id = $1",
+    )
+    .bind(user_id)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn connect_lastfm(
+    pool: &PgPool,
+    user_id: i64,
+    username: &str,
+) -> Result<LastFmConnectionRow, sqlx::Error> {
+    sqlx::query_as::<_, LastFmConnectionRow>(
+        "INSERT INTO lastfm_connections (user_id, lastfm_username) \
+         VALUES ($1, $2) \
+         ON CONFLICT (user_id) DO UPDATE SET \
+           newest_played_at = CASE \
+             WHEN lastfm_connections.lastfm_username = EXCLUDED.lastfm_username \
+             THEN lastfm_connections.newest_played_at \
+             ELSE NULL \
+           END, \
+           oldest_played_at = CASE \
+             WHEN lastfm_connections.lastfm_username = EXCLUDED.lastfm_username \
+             THEN lastfm_connections.oldest_played_at \
+             ELSE NULL \
+           END, \
+           last_synced_at = CASE \
+             WHEN lastfm_connections.lastfm_username = EXCLUDED.lastfm_username \
+             THEN lastfm_connections.last_synced_at \
+             ELSE NULL \
+           END, \
+           lastfm_username = EXCLUDED.lastfm_username, \
+           updated_at = now() \
+         RETURNING lastfm_username, newest_played_at, oldest_played_at, last_synced_at, \
+                   created_at, updated_at",
+    )
+    .bind(user_id)
+    .bind(username)
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn record_lastfm_import(
+    pool: &PgPool,
+    user_id: i64,
+    newest_played_at: Option<DateTime<Utc>>,
+    oldest_played_at: Option<DateTime<Utc>>,
+) -> Result<Option<LastFmConnectionRow>, sqlx::Error> {
+    sqlx::query_as::<_, LastFmConnectionRow>(
+        "UPDATE lastfm_connections \
+         SET newest_played_at = CASE \
+               WHEN $2::timestamptz IS NULL THEN newest_played_at \
+               ELSE GREATEST(COALESCE(newest_played_at, $2), $2) \
+             END, \
+             oldest_played_at = CASE \
+               WHEN $3::timestamptz IS NULL THEN oldest_played_at \
+               ELSE LEAST(COALESCE(oldest_played_at, $3), $3) \
+             END, \
+             last_synced_at = now(), \
+             updated_at = now() \
+         WHERE user_id = $1 \
+         RETURNING lastfm_username, newest_played_at, oldest_played_at, last_synced_at, \
+                   created_at, updated_at",
+    )
+    .bind(user_id)
+    .bind(newest_played_at)
+    .bind(oldest_played_at)
+    .fetch_optional(pool)
+    .await
+}
+
+pub async fn disconnect_lastfm(pool: &PgPool, user_id: i64) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM lastfm_connections WHERE user_id = $1")
+        .bind(user_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+pub async fn lastfm_imported_count(pool: &PgPool, user_id: i64) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar("SELECT count(*) FROM scrobbles WHERE user_id = $1 AND source = 'lastfm'")
+        .bind(user_id)
+        .fetch_one(pool)
+        .await
+}
+
+pub struct KnownTrack {
+    pub duration_s: i32,
+    pub cover_url: Option<String>,
+}
+
+pub async fn find_known_track(
+    pool: &PgPool,
+    artist: &str,
+    title: &str,
+) -> Result<Option<KnownTrack>, sqlx::Error> {
+    let row: Option<(i32, Option<String>)> = sqlx::query_as(
+        "SELECT duration_s, cover_url \
+         FROM tracks \
+         WHERE lower(artist) = lower($1) AND lower(title) = lower($2) \
+           AND duration_s > 30 \
+         ORDER BY id \
+         LIMIT 1",
+    )
+    .bind(artist)
+    .bind(title)
+    .fetch_optional(pool)
+    .await?;
+    Ok(row.map(|(duration_s, cover_url)| KnownTrack {
+        duration_s,
+        cover_url,
+    }))
 }

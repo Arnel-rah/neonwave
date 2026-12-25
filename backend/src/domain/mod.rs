@@ -1,5 +1,7 @@
 pub mod cursor;
 pub mod email;
+pub mod interop;
+pub mod listenbrainz;
 pub mod password;
 pub mod period;
 pub mod scrobble;

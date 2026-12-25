@@ -23,6 +23,7 @@ pub struct UserResponse {
     pub display_name: Option<String>,
     pub avatar_url: Option<String>,
     pub is_public: bool,
+    pub imports_private: bool,
 }
 
 pub async fn get_me(
@@ -30,7 +31,8 @@ pub async fn get_me(
     user: AuthUser,
 ) -> Result<Json<UserResponse>, AppError> {
     sqlx::query_as::<_, UserResponse>(
-        "SELECT id, username, display_name, avatar_url, is_public FROM users WHERE id = $1",
+        "SELECT id, username, display_name, avatar_url, is_public, imports_private \
+         FROM users WHERE id = $1",
     )
     .bind(user.id)
     .fetch_optional(&state.pool)
@@ -41,7 +43,8 @@ pub async fn get_me(
 
 #[derive(Deserialize)]
 pub struct UpdateMe {
-    is_public: bool,
+    is_public: Option<bool>,
+    imports_private: Option<bool>,
 }
 
 pub async fn update_me(
@@ -49,16 +52,41 @@ pub async fn update_me(
     user: AuthUser,
     ApiJson(body): ApiJson<UpdateMe>,
 ) -> Result<Json<UserResponse>, AppError> {
-    sqlx::query_as::<_, UserResponse>(
-        "UPDATE users SET is_public = $2 WHERE id = $1 \
-         RETURNING id, username, display_name, avatar_url, is_public",
+    let mut tx = state.pool.begin().await?;
+    let updated = sqlx::query_as::<_, UserResponse>(
+        "UPDATE users \
+         SET is_public = COALESCE($2, is_public), \
+             imports_private = COALESCE($3, imports_private) \
+         WHERE id = $1 \
+         RETURNING id, username, display_name, avatar_url, is_public, imports_private",
     )
     .bind(user.id)
     .bind(body.is_public)
-    .fetch_optional(&state.pool)
-    .await?
-    .map(Json)
-    .ok_or(AppError::Unauthorized)
+    .bind(body.imports_private)
+    .fetch_optional(&mut *tx)
+    .await?;
+
+    if let Some(imports_private) = body.imports_private {
+        sqlx::query(
+            "UPDATE scrobbles SET is_private = $2 \
+             WHERE user_id = $1 AND source <> 'app'",
+        )
+        .bind(user.id)
+        .bind(imports_private)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query(
+            "UPDATE now_playing SET is_private = $2 \
+             WHERE user_id = $1 AND source <> 'app'",
+        )
+        .bind(user.id)
+        .bind(imports_private)
+        .execute(&mut *tx)
+        .await?;
+    }
+    tx.commit().await?;
+
+    updated.map(Json).ok_or(AppError::Unauthorized)
 }
 
 #[derive(Serialize, sqlx::FromRow)]
@@ -68,6 +96,7 @@ pub struct ExportedUser {
     pub display_name: Option<String>,
     pub avatar_url: Option<String>,
     pub is_public: bool,
+    pub imports_private: bool,
     pub created_at: DateTime<Utc>,
 }
 
@@ -81,6 +110,8 @@ pub struct ExportedScrobble {
     pub album: String,
     pub duration_s: i32,
     pub cover_url: Option<String>,
+    pub source: String,
+    pub is_private: bool,
 }
 
 #[derive(Serialize)]
@@ -99,7 +130,7 @@ pub async fn export_me(
     user: AuthUser,
 ) -> Result<Response<Body>, AppError> {
     let exported_user = sqlx::query_as::<_, ExportedUser>(
-        "SELECT id, username, display_name, avatar_url, is_public, created_at \
+        "SELECT id, username, display_name, avatar_url, is_public, imports_private, created_at \
          FROM users WHERE id = $1",
     )
     .bind(user.id)
@@ -110,7 +141,7 @@ pub async fn export_me(
     let (scrobbles, following, followers, now_playing) = tokio::try_join!(
         sqlx::query_as::<_, ExportedScrobble>(
             "SELECT s.id, s.played_at, s.listened_s, t.title, t.artist, t.album, \
-                    t.duration_s, t.cover_url \
+                    t.duration_s, t.cover_url, s.source, s.is_private \
              FROM scrobbles s \
              JOIN tracks t ON t.id = s.track_id \
              WHERE s.user_id = $1 \
@@ -136,12 +167,12 @@ pub async fn export_me(
         )
         .bind(user.id)
         .fetch_all(&state.pool),
-        db::now_playing(&state.pool, user.id),
+        db::now_playing(&state.pool, user.id, true),
     )?;
 
     let payload = UserExport {
         exported_at: Utc::now(),
-        schema_version: "1.0",
+        schema_version: "1.1",
         user: exported_user,
         scrobbles,
         following,

@@ -249,6 +249,7 @@ struct AccountRow {
     display_name: Option<String>,
     avatar_url: Option<String>,
     is_public: bool,
+    imports_private: bool,
     password_hash: Option<String>,
 }
 
@@ -261,6 +262,7 @@ impl AccountRow {
                 display_name: self.display_name,
                 avatar_url: self.avatar_url,
                 is_public: self.is_public,
+                imports_private: self.imports_private,
             },
             self.password_hash,
         )
@@ -283,7 +285,7 @@ pub async fn register(
     let mut tx = state.pool.begin().await?;
     let inserted = sqlx::query_as::<_, UserResponse>(
         "INSERT INTO users (email, password_hash, username) VALUES ($1, $2, $3) \
-         RETURNING id, username, display_name, avatar_url, is_public",
+         RETURNING id, username, display_name, avatar_url, is_public, imports_private",
     )
     .bind(&email)
     .bind(&password_hash)
@@ -334,7 +336,7 @@ pub async fn email_login(
         .map_err(|message| AppError::Validation(message.to_owned()))?;
 
     let account = sqlx::query_as::<_, AccountRow>(
-        "SELECT id, username, display_name, avatar_url, is_public, password_hash \
+        "SELECT id, username, display_name, avatar_url, is_public, imports_private, password_hash \
          FROM users WHERE email = $1",
     )
     .bind(&email)
@@ -394,7 +396,7 @@ pub async fn signup(
     let inserted = sqlx::query_as::<_, UserResponse>(
         "INSERT INTO users (github_id, username, display_name, avatar_url) \
          VALUES ($1, $2, $3, $4) \
-         RETURNING id, username, display_name, avatar_url, is_public",
+         RETURNING id, username, display_name, avatar_url, is_public, imports_private",
     )
     .bind(pending.github_id)
     .bind(&username)
