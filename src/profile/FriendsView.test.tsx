@@ -42,7 +42,7 @@ describe("FriendsView", () => {
     cleanup();
   });
 
-  it("shows followed friends as circular links without a recent activity section", () => {
+  it("shows followed friends as social cards with follow controls", () => {
     apiState.data = {
       friends: [
         {
@@ -68,17 +68,21 @@ describe("FriendsView", () => {
     expect(alice.getAttribute("href")).toBe("/u/alice");
     expect(alice.getAttribute("title")).toBe("Alice (@alice)");
     expect(alice.querySelector("img")?.getAttribute("src")).toBe("https://example.com/alice.jpg");
+    expect(screen.getByRole("link", { name: "Alice" }).getAttribute("href")).toBe("/u/alice");
 
     const bob = screen.getByRole("link", { name: "Profile: @bob" });
     expect(bob.getAttribute("href")).toBe("/u/bob");
     expect(bob.textContent).toBe("b");
     expect(bob.querySelector("img")).toBeNull();
+    expect(screen.getByRole("link", { name: "bob" }).getAttribute("href")).toBe("/u/bob");
 
-    expect(screen.queryByRole("heading", { name: "Suggested profiles" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Following" })).toHaveLength(2);
+    expect(screen.queryByRole("heading", { name: "People you may know" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Recent activity" })).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("shows suggestions without the feed when no friends are followed", () => {
+  it("shows suggested profiles with follow controls and no friends heading", () => {
     apiState.data = {
       friends: [],
       suggestions: [
@@ -93,21 +97,24 @@ describe("FriendsView", () => {
 
     render(<FriendsView authStatus="authenticated" signedIn onLogin={vi.fn()} />);
 
-    expect(screen.getByRole("heading", { name: "Suggested profiles" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "People you may know" })).toBeTruthy();
     const charlie = screen.getByRole("link", { name: "Profile: @charlie" });
     expect(charlie.getAttribute("href")).toBe("/u/charlie");
     expect(charlie.textContent).toBe("c");
+    expect(screen.getByRole("button", { name: "Follow" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Your friends" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Recent activity" })).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("shows the empty state and keeps the username lookup available", () => {
+  it("shows the empty state without a username lookup field", () => {
     apiState.data = { friends: [], suggestions: [] };
 
     render(<FriendsView authStatus="authenticated" signedIn onLogin={vi.fn()} />);
 
     expect(screen.getByText("No one here yet")).toBeTruthy();
-    expect(screen.getByLabelText("Find someone by username")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByLabelText("Find someone by username")).toBeNull();
   });
 
   it("shows a friends-specific error instead of a user lookup message", () => {
@@ -119,15 +126,16 @@ describe("FriendsView", () => {
       "Could not load friends. Please try again in a moment.",
     );
     expect(screen.queryByText("User not found.")).toBeNull();
-    expect(screen.getByLabelText("Find someone by username")).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
   it("keeps the sign-in prompt for anonymous visitors", () => {
     const onLogin = vi.fn();
     render(<FriendsView authStatus="anonymous" signedIn={false} onLogin={onLogin} />);
 
+    expect(screen.getByRole("heading", { name: "Your circle starts here" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(onLogin).toHaveBeenCalledTimes(1);
-    expect(screen.queryByLabelText("Find someone by username")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 });
