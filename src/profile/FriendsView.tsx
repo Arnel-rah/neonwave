@@ -3,7 +3,6 @@ import { useState, type FormEvent } from "react";
 import type { AuthStatus } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import type { FriendsData, ProfileCard } from "../types/profile";
-import { FeedList } from "./FeedList";
 import { parseUsername } from "./format";
 import { useApi } from "./useApi";
 
@@ -152,15 +151,6 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
                 Follow someone to see their activity, or search for a username below.
               </p>
             </div>
-          )}
-
-          {hasFriends && (
-            <section className="space-y-3">
-              <h2 className="text-sm font-semibold tracking-tight text-slate-100">
-                Recent activity
-              </h2>
-              <FeedList />
-            </section>
           )}
 
           <UserLookup />
