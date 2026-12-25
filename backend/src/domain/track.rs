@@ -7,7 +7,7 @@ const MIN_YEAR: i32 = 1000;
 const MAX_YEAR: i32 = 9999;
 const MAX_DURATION_S: i32 = 36_000;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct TrackInput {
     #[serde(default)]
     pub number: String,

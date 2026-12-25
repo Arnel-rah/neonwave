@@ -33,14 +33,16 @@ const user = {
   display_name: null,
   avatar_url: null,
   is_public: true,
+  imports_private: true,
 };
 
 function Probe() {
-  const { status, user: currentUser, login, register } = useAuth();
+  const { status, user: currentUser, login, register, setImportsPrivate } = useAuth();
   return (
     <div>
       <span data-testid="status">{status}</span>
       <span data-testid="username">{currentUser?.username ?? "none"}</span>
+      <span data-testid="imports-private">{String(currentUser?.imports_private ?? true)}</span>
       <button type="button" onClick={() => void login("nel@example.com", "correct horse battery")}>
         login
       </button>
@@ -49,6 +51,12 @@ function Probe() {
         onClick={() => void register("nel", "nel@example.com", "correct horse battery")}
       >
         register
+      </button>
+      <button
+        type="button"
+        onClick={() => void setImportsPrivate(!(currentUser?.imports_private ?? true))}
+      >
+        toggle imports
       </button>
     </div>
   );
@@ -121,5 +129,38 @@ describe("AuthProvider", () => {
     });
     expect(getSessionToken()).toBe("session-1");
     expect(screen.getByTestId("username").textContent).toBe("nel");
+  });
+
+  it("updates the imported listens privacy preference", async () => {
+    apiMock.mockImplementation((path: string, init?: RequestInit) => {
+      if (path === "/me" && init?.method === "PATCH") {
+        return Promise.resolve({ ...user, imports_private: false });
+      }
+      if (path === "/me") return new Promise(() => {});
+      if (path === "/auth/login") {
+        return Promise.resolve({ ...user, session: "session-1" });
+      }
+      return Promise.reject(new Error(`unexpected path: ${path}`));
+    });
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "login" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("imports-private").textContent).toBe("true");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "toggle imports" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("imports-private").textContent).toBe("false");
+    });
+    expect(apiMock).toHaveBeenCalledWith("/me", {
+      method: "PATCH",
+      body: JSON.stringify({ imports_private: false }),
+    });
   });
 });

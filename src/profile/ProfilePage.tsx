@@ -7,6 +7,7 @@ import type { Period, Profile, Stats } from "../types/profile";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { Cover } from "./Cover";
 import { FollowButton } from "./FollowButton";
+import { InteropPanel } from "./InteropPanel";
 import { describeError, formatMinutes } from "./format";
 import { PrivacyToggle } from "./PrivacyToggle";
 import { RecentList } from "./RecentList";
@@ -481,6 +482,7 @@ export function ProfilePage({ username }: { username: string }) {
               />
             </header>
 
+            {profile.data.is_me && <InteropPanel />}
             <NowPlayingCard username={profile.data.username} />
             <WrappedCard username={profile.data.username} />
             <StatsPanel username={profile.data.username} />

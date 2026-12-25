@@ -4,6 +4,7 @@ pub mod db;
 pub mod domain;
 pub mod error;
 pub mod extract;
+pub mod lastfm;
 pub mod routes;
 pub mod state;
 
@@ -11,7 +12,7 @@ use axum::{
     Router,
     http::{HeaderValue, Method, header},
 };
-use tower_http::{cors::CorsLayer, limit::RequestBodyLimitLayer, trace::TraceLayer};
+use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 use crate::{config::normalize_origin, state::AppState};
 
@@ -51,6 +52,5 @@ pub fn build_app(state: AppState, allowed_origin: HeaderValue) -> Router {
                 ])
                 .allow_credentials(true),
         )
-        .layer(RequestBodyLimitLayer::new(16 * 1024))
         .layer(TraceLayer::new_for_http())
 }

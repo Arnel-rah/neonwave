@@ -61,6 +61,7 @@ vi.mock("./auth/AuthContext", () => ({
     register: vi.fn(),
     signup: vi.fn(),
     setPublic: vi.fn(),
+    setImportsPrivate: vi.fn(),
   }),
 }));
 

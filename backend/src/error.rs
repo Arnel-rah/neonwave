@@ -24,6 +24,10 @@ pub enum AppError {
     ScrobbleTooShort(String),
     #[error("rate limit exceeded")]
     RateLimited { retry_after_s: u64 },
+    #[error("{0}")]
+    IntegrationNotConfigured(&'static str),
+    #[error("{0}")]
+    ExternalService(&'static str),
     #[error("database query failed: {0}")]
     Database(#[from] sqlx::Error),
     #[error("internal error: {0}")]
@@ -51,6 +55,11 @@ impl AppError {
             Self::Validation(_) => (StatusCode::UNPROCESSABLE_ENTITY, "validation_failed"),
             Self::ScrobbleTooShort(_) => (StatusCode::UNPROCESSABLE_ENTITY, "scrobble_too_short"),
             Self::RateLimited { .. } => (StatusCode::TOO_MANY_REQUESTS, "rate_limited"),
+            Self::IntegrationNotConfigured(_) => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                "integration_not_configured",
+            ),
+            Self::ExternalService(_) => (StatusCode::BAD_GATEWAY, "external_service_error"),
             Self::Database(_) => (StatusCode::SERVICE_UNAVAILABLE, "service_unavailable"),
             Self::Internal(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal_error"),
         }
@@ -63,10 +72,17 @@ impl IntoResponse for AppError {
 
         let message = if status.is_server_error() {
             tracing::error!(error = %self, "API request failed");
-            status
-                .canonical_reason()
-                .unwrap_or("server error")
-                .to_owned()
+            if matches!(
+                self,
+                Self::IntegrationNotConfigured(_) | Self::ExternalService(_)
+            ) {
+                self.to_string()
+            } else {
+                status
+                    .canonical_reason()
+                    .unwrap_or("server error")
+                    .to_owned()
+            }
         } else {
             self.to_string()
         };
