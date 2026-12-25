@@ -110,6 +110,83 @@ async fn social_routes_require_a_session(pool: PgPool) {
 
     let feed = call(&pool, "GET", "/api/v1/feed", None, None).await;
     assert_eq!(feed.status(), StatusCode::UNAUTHORIZED);
+
+    let friends = call(&pool, "GET", "/api/v1/friends", None, None).await;
+    assert_eq!(friends.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[sqlx::test]
+async fn friends_returns_followed_profiles_without_suggestions(pool: PgPool) {
+    let nel = seed_user(&pool, 1, "nel").await;
+    let yumei = seed_user(&pool, 2, "yumei").await;
+    seed_user(&pool, 3, "stranger").await;
+    sqlx::query(
+        "UPDATE users SET display_name = 'Yumei', avatar_url = 'https://example.com/yumei.jpg' \
+         WHERE id = $1",
+    )
+    .bind(yumei)
+    .execute(&pool)
+    .await
+    .unwrap();
+    let cookie = session_cookie(&pool, nel).await;
+    call(
+        &pool,
+        "PUT",
+        "/api/v1/follows/yumei",
+        Some(cookie.clone()),
+        None,
+    )
+    .await;
+
+    let body = body_json(call(&pool, "GET", "/api/v1/friends", Some(cookie), None).await).await;
+
+    let friends = body["friends"].as_array().unwrap();
+    assert_eq!(friends.len(), 1);
+    assert_eq!(friends[0]["username"], "yumei");
+    assert_eq!(friends[0]["display_name"], "Yumei");
+    assert_eq!(friends[0]["avatar_url"], "https://example.com/yumei.jpg");
+    assert_eq!(friends[0]["is_public"], true);
+    assert!(body["suggestions"].as_array().unwrap().is_empty());
+}
+
+#[sqlx::test]
+async fn friends_suggests_other_public_profiles_when_none_followed(pool: PgPool) {
+    let nel = seed_user(&pool, 1, "nel").await;
+    seed_user(&pool, 2, "yumei").await;
+    let hidden = seed_user(&pool, 3, "hidden").await;
+    seed_user(&pool, 4, "mika").await;
+    sqlx::query("UPDATE users SET is_public = false WHERE id = $1")
+        .bind(hidden)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let cookie = session_cookie(&pool, nel).await;
+
+    let body =
+        body_json(call(&pool, "GET", "/api/v1/friends", Some(cookie.clone()), None).await).await;
+
+    assert!(body["friends"].as_array().unwrap().is_empty());
+    let suggested: Vec<_> = body["suggestions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|profile| profile["username"].as_str().unwrap())
+        .collect();
+    assert_eq!(suggested, vec!["yumei", "mika"]);
+    assert!(suggested.iter().all(|username| *username != "nel"));
+
+    call(
+        &pool,
+        "PUT",
+        "/api/v1/follows/yumei",
+        Some(cookie.clone()),
+        None,
+    )
+    .await;
+    let after_follow =
+        body_json(call(&pool, "GET", "/api/v1/friends", Some(cookie), None).await).await;
+    assert_eq!(after_follow["friends"].as_array().unwrap().len(), 1);
+    assert!(after_follow["suggestions"].as_array().unwrap().is_empty());
 }
 
 #[sqlx::test]

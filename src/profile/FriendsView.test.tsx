@@ -1,0 +1,125 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { FriendsView } from "./FriendsView";
+
+const apiState = vi.hoisted(() => ({
+  data: null as {
+    friends: {
+      username: string;
+      display_name: string | null;
+      avatar_url: string | null;
+      is_public: boolean;
+    }[];
+    suggestions: {
+      username: string;
+      display_name: string | null;
+      avatar_url: string | null;
+      is_public: boolean;
+    }[];
+  } | null,
+  error: null as Error | null,
+  loading: false,
+}));
+
+vi.mock("./useApi", () => ({
+  useApi: () => ({
+    data: apiState.data,
+    error: apiState.error,
+    loading: apiState.loading,
+  }),
+}));
+
+vi.mock("./FeedList", () => ({
+  FeedList: () => <div data-testid="feed-list" />,
+}));
+
+describe("FriendsView", () => {
+  beforeEach(() => {
+    apiState.data = null;
+    apiState.error = null;
+    apiState.loading = false;
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("shows followed friends as circular links and keeps their activity", () => {
+    apiState.data = {
+      friends: [
+        {
+          username: "alice",
+          display_name: "Alice",
+          avatar_url: "https://example.com/alice.jpg",
+          is_public: true,
+        },
+        {
+          username: "bob",
+          display_name: null,
+          avatar_url: null,
+          is_public: true,
+        },
+      ],
+      suggestions: [],
+    };
+
+    render(<FriendsView authStatus="authenticated" signedIn onLogin={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { name: "Your friends" })).toBeTruthy();
+    const alice = screen.getByRole("link", { name: "Profile: @alice" });
+    expect(alice.getAttribute("href")).toBe("/u/alice");
+    expect(alice.getAttribute("title")).toBe("Alice (@alice)");
+    expect(alice.querySelector("img")?.getAttribute("src")).toBe("https://example.com/alice.jpg");
+
+    const bob = screen.getByRole("link", { name: "Profile: @bob" });
+    expect(bob.getAttribute("href")).toBe("/u/bob");
+    expect(bob.textContent).toBe("b");
+    expect(bob.querySelector("img")).toBeNull();
+
+    expect(screen.queryByRole("heading", { name: "Suggested profiles" })).toBeNull();
+    expect(screen.getByTestId("feed-list")).toBeTruthy();
+  });
+
+  it("shows suggestions without the feed when no friends are followed", () => {
+    apiState.data = {
+      friends: [],
+      suggestions: [
+        {
+          username: "charlie",
+          display_name: "Charlie",
+          avatar_url: null,
+          is_public: true,
+        },
+      ],
+    };
+
+    render(<FriendsView authStatus="authenticated" signedIn onLogin={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { name: "Suggested profiles" })).toBeTruthy();
+    const charlie = screen.getByRole("link", { name: "Profile: @charlie" });
+    expect(charlie.getAttribute("href")).toBe("/u/charlie");
+    expect(charlie.textContent).toBe("c");
+    expect(screen.queryByRole("heading", { name: "Your friends" })).toBeNull();
+    expect(screen.queryByTestId("feed-list")).toBeNull();
+  });
+
+  it("shows the empty state and keeps the username lookup available", () => {
+    apiState.data = { friends: [], suggestions: [] };
+
+    render(<FriendsView authStatus="authenticated" signedIn onLogin={vi.fn()} />);
+
+    expect(screen.getByText("No one here yet")).toBeTruthy();
+    expect(screen.getByLabelText("Find someone by username")).toBeTruthy();
+    expect(screen.queryByTestId("feed-list")).toBeNull();
+  });
+
+  it("keeps the sign-in prompt for anonymous visitors", () => {
+    const onLogin = vi.fn();
+    render(<FriendsView authStatus="anonymous" signedIn={false} onLogin={onLogin} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(onLogin).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText("Find someone by username")).toBeNull();
+  });
+});
