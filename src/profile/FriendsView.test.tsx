@@ -31,10 +31,6 @@ vi.mock("./useApi", () => ({
   }),
 }));
 
-vi.mock("./FeedList", () => ({
-  FeedList: () => <div data-testid="feed-list" />,
-}));
-
 describe("FriendsView", () => {
   beforeEach(() => {
     apiState.data = null;
@@ -46,7 +42,7 @@ describe("FriendsView", () => {
     cleanup();
   });
 
-  it("shows followed friends as circular links and keeps their activity", () => {
+  it("shows followed friends as circular links without a recent activity section", () => {
     apiState.data = {
       friends: [
         {
@@ -79,7 +75,7 @@ describe("FriendsView", () => {
     expect(bob.querySelector("img")).toBeNull();
 
     expect(screen.queryByRole("heading", { name: "Suggested profiles" })).toBeNull();
-    expect(screen.getByTestId("feed-list")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Recent activity" })).toBeNull();
   });
 
   it("shows suggestions without the feed when no friends are followed", () => {
@@ -102,7 +98,7 @@ describe("FriendsView", () => {
     expect(charlie.getAttribute("href")).toBe("/u/charlie");
     expect(charlie.textContent).toBe("c");
     expect(screen.queryByRole("heading", { name: "Your friends" })).toBeNull();
-    expect(screen.queryByTestId("feed-list")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Recent activity" })).toBeNull();
   });
 
   it("shows the empty state and keeps the username lookup available", () => {
@@ -112,7 +108,6 @@ describe("FriendsView", () => {
 
     expect(screen.getByText("No one here yet")).toBeTruthy();
     expect(screen.getByLabelText("Find someone by username")).toBeTruthy();
-    expect(screen.queryByTestId("feed-list")).toBeNull();
   });
 
   it("shows a friends-specific error instead of a user lookup message", () => {
