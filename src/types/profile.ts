@@ -9,6 +9,18 @@ export interface Profile {
   is_me: boolean;
 }
 
+export interface ProfileCard {
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  is_public: boolean;
+}
+
+export interface FriendsData {
+  friends: ProfileCard[];
+  suggestions: ProfileCard[];
+}
+
 export interface RecentItem {
   id: number;
   played_at: string;

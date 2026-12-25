@@ -156,6 +156,52 @@ pub async fn find_profile(pool: &PgPool, username: &str) -> Result<Option<Profil
 }
 
 #[derive(Serialize, sqlx::FromRow)]
+pub struct ProfileCard {
+    pub username: String,
+    pub display_name: Option<String>,
+    pub avatar_url: Option<String>,
+    pub is_public: bool,
+}
+
+pub async fn followed_profiles(
+    pool: &PgPool,
+    follower_id: i64,
+) -> Result<Vec<ProfileCard>, sqlx::Error> {
+    sqlx::query_as::<_, ProfileCard>(
+        "SELECT u.username, u.display_name, u.avatar_url, u.is_public \
+         FROM follows f \
+         JOIN users u ON u.id = f.followed_id \
+         WHERE f.follower_id = $1 \
+         ORDER BY f.created_at DESC, u.id \
+         LIMIT 100",
+    )
+    .bind(follower_id)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn suggested_profiles(
+    pool: &PgPool,
+    viewer_id: i64,
+) -> Result<Vec<ProfileCard>, sqlx::Error> {
+    sqlx::query_as::<_, ProfileCard>(
+        "SELECT u.username, u.display_name, u.avatar_url, u.is_public \
+         FROM users u \
+         WHERE u.id <> $1 \
+           AND u.is_public \
+           AND NOT EXISTS ( \
+               SELECT 1 FROM follows f \
+               WHERE f.follower_id = $1 AND f.followed_id = u.id \
+           ) \
+         ORDER BY u.id \
+         LIMIT 24",
+    )
+    .bind(viewer_id)
+    .fetch_all(pool)
+    .await
+}
+
+#[derive(Serialize, sqlx::FromRow)]
 pub struct RecentItem {
     pub id: i64,
     pub played_at: DateTime<Utc>,

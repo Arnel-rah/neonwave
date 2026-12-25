@@ -2,6 +2,7 @@ mod auth;
 mod favorites;
 mod feed;
 mod follows;
+mod friends;
 mod health;
 mod jamendo;
 mod me;
@@ -71,6 +72,7 @@ pub fn router(state: AppState) -> Router {
             put(follows::follow).delete(follows::unfollow),
         )
         .route("/feed", get(feed::get_feed))
+        .route("/friends", get(friends::list))
         .route("/users/{pseudo}", get(users::profile))
         .route("/users/{pseudo}/recent", get(users::recent))
         .route("/users/{pseudo}/stats", get(users::stats))
