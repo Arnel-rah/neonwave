@@ -4,7 +4,7 @@ import type { AuthStatus } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import type { FriendsData, ProfileCard } from "../types/profile";
 import { FeedList } from "./FeedList";
-import { describeError, parseUsername } from "./format";
+import { parseUsername } from "./format";
 import { useApi } from "./useApi";
 
 interface FriendsViewProps {
@@ -130,7 +130,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
               role="alert"
               className="rounded-2xl bg-[#1c192b]/80 px-4 py-3 text-xs text-rose-300 shadow-[inset_2px_0_0_#fb7185,inset_0_1px_rgba(255,255,255,0.04)]"
             >
-              {describeError(friendsApi.error)}
+              Could not load friends. Please try again in a moment.
             </p>
           ) : hasFriends || suggestions.length > 0 ? (
             <section
