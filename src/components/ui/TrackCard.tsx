@@ -29,26 +29,24 @@ export const TrackCard: FC<TrackCardProps> = ({
       aria-label={`Play ${track.title} by ${track.artist}`}
       className="group w-full min-w-0 cursor-pointer text-left focus-visible:outline-none"
     >
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#1c192b]">
+      <div className="bg-subtle ring-line-soft relative aspect-square w-full overflow-hidden rounded-lg ring-1">
         <img
           src={track.coverUrl}
           alt={track.title}
           decoding="async"
-          className={`h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${
-            isActive ? "saturate-[1.1]" : ""
-          }`}
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
 
         {!isActive && (
-          <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-colors duration-200 group-hover:bg-black/25 group-hover:opacity-100 group-focus-visible:bg-black/25 group-focus-visible:opacity-100">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#12101c]">
+          <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-colors duration-200 group-hover:bg-black/20 group-hover:opacity-100 group-focus-visible:bg-black/20 group-focus-visible:opacity-100">
+            <span className="bg-surface text-ink flex h-10 w-10 items-center justify-center rounded-full shadow-sm">
               <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
             </span>
           </span>
         )}
 
         {isActive && (
-          <span className="absolute bottom-2 left-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#12101c]/85 text-[#38bdf8]">
+          <span className="bg-surface text-accent absolute bottom-2 left-2 flex h-7 w-7 items-center justify-center rounded-full shadow-sm">
             {showPlaying ? (
               <PlayingBars className="h-3" />
             ) : (
@@ -59,13 +57,13 @@ export const TrackCard: FC<TrackCardProps> = ({
       </div>
 
       <p
-        className={`mt-2.5 truncate text-sm font-medium transition-colors duration-200 ${
-          isActive ? "text-[#38bdf8]" : "text-slate-100 group-hover:text-white"
+        className={`mt-2.5 truncate text-sm font-semibold transition-colors duration-200 ${
+          isActive ? "text-accent" : "text-ink group-hover:text-ink"
         }`}
       >
         {titleText}
       </p>
-      <p className="mt-0.5 truncate text-xs text-slate-500 transition-colors duration-200 group-hover:text-slate-400">
+      <p className="text-muted group-hover:text-ink-2 mt-0.5 truncate text-xs transition-colors duration-200">
         {subtitleText}
       </p>
     </button>

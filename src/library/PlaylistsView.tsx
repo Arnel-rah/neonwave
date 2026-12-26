@@ -258,24 +258,24 @@ function PlaylistDetailPanel({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-5 overflow-y-auto px-7 py-6 font-sans">
+    <main className="bg-page h-full min-w-0 flex-1 space-y-5 overflow-y-auto px-7 py-6 font-sans">
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-[#38bdf8]"
+        className="text-muted hover:text-ink inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         All playlists
       </button>
 
       {loading && !data && (
-        <div aria-hidden="true" className="h-44 animate-pulse rounded-2xl bg-[#1c192b]" />
+        <div aria-hidden="true" className="bg-subtle h-44 animate-pulse rounded-xl" />
       )}
 
       {error && !data && (
         <p
           role="alert"
-          className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+          className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
         >
           {describePlaylistError(error)}
         </p>
@@ -283,13 +283,9 @@ function PlaylistDetailPanel({
 
       {data && (
         <>
-          <header className="relative overflow-hidden rounded-2xl bg-[#1c192b]/85 p-5 shadow-[0_20px_44px_-16px_rgba(7,6,14,0.92),inset_0_1px_rgba(255,255,255,0.06)]">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-[#38bdf8]/65 via-[#e879f9]/65 to-transparent"
-            />
+          <header className="border-line bg-surface rounded-xl border p-5">
             <div className="flex items-center gap-5">
-              <Cover url={data.cover_url} alt={data.name} className="h-24 w-24 rounded-2xl" />
+              <Cover url={data.cover_url} alt={data.name} className="h-24 w-24 rounded-lg" />
               <div className="min-w-0 flex-1 space-y-1.5">
                 {editingName ? (
                   <form onSubmit={handleRename} className="flex flex-wrap items-center gap-2">
@@ -299,7 +295,7 @@ function PlaylistDetailPanel({
                       onChange={(event) => setNameDraft(event.target.value)}
                       maxLength={100}
                       aria-label="Playlist name"
-                      className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#12101c] px-2.5 py-1.5 text-lg font-bold text-slate-100 outline-none focus:border-[#38bdf8]/70"
+                      className="border-line bg-page text-ink focus:border-accent min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-lg font-bold outline-none"
                     />
                     <Button
                       type="submit"
@@ -322,7 +318,7 @@ function PlaylistDetailPanel({
                   </form>
                 ) : (
                   <div className="flex items-center gap-2">
-                    <h1 className="truncate text-2xl font-bold tracking-tight text-slate-100">
+                    <h1 className="text-ink truncate text-2xl font-bold tracking-tight">
                       {data.name}
                     </h1>
                     <IconButton
@@ -335,14 +331,14 @@ function PlaylistDetailPanel({
                     </IconButton>
                   </div>
                 )}
-                <p className="text-sm leading-relaxed text-slate-400">
+                <p className="text-muted text-sm leading-relaxed">
                   {data.description || "No description"}
                 </p>
-                <p className="flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                <p className="text-muted flex items-center gap-1.5 text-[11px]">
                   {data.is_public ? (
-                    <Globe className="h-3 w-3 text-[#38bdf8]/80" />
+                    <Globe className="text-muted h-3 w-3" />
                   ) : (
-                    <Lock className="h-3 w-3 text-[#e879f9]/80" />
+                    <Lock className="text-muted h-3 w-3" />
                   )}
                   <span>
                     {data.track_count} {data.track_count === 1 ? "track" : "tracks"}
@@ -422,7 +418,7 @@ function PlaylistDetailPanel({
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void handleDelete()}
-                  className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-rose-500/15 px-3.5 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-danger inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#d63c49] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Confirm delete
@@ -432,7 +428,7 @@ function PlaylistDetailPanel({
               <Button
                 variant="ghost"
                 size="sm"
-                className="ml-auto hover:text-rose-300"
+                className="hover:text-danger ml-auto"
                 onClick={() => setConfirmDelete(true)}
               >
                 <Trash2 className="mr-1.5 h-3.5 w-3.5" />
@@ -444,7 +440,7 @@ function PlaylistDetailPanel({
           {feedback && (
             <p
               role="status"
-              className="rounded-xl bg-[#38bdf8]/10 px-4 py-2.5 text-xs text-[#7dd3fc] shadow-[inset_2px_0_0_#38bdf8]"
+              className="border-accent/20 bg-accent-soft text-ink rounded-lg border px-4 py-2.5 text-xs"
             >
               {feedback}
             </p>
@@ -452,16 +448,16 @@ function PlaylistDetailPanel({
           {actionError && (
             <p
               role="alert"
-              className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+              className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-2.5 text-xs"
             >
               {actionError}
             </p>
           )}
 
           {data.tracks.length === 0 ? (
-            <div className="rounded-2xl bg-[#1c192b]/60 px-5 py-10 text-center">
-              <p className="text-sm font-medium text-slate-200">This playlist is empty</p>
-              <p className="mt-1 text-xs text-slate-400">
+            <div className="border-line bg-surface rounded-xl border px-5 py-10 text-center">
+              <p className="text-ink text-sm font-medium">This playlist is empty</p>
+              <p className="text-muted mt-1 text-xs">
                 Add the current track or import an M3U file to get started.
               </p>
             </div>
@@ -472,35 +468,33 @@ function PlaylistDetailPanel({
                 return (
                   <li
                     key={item.id}
-                    className={`group flex items-center gap-2 rounded-xl px-2 py-2 transition-colors ${
-                      isCurrent
-                        ? "bg-[#1c192b]/90 shadow-[inset_2px_0_0_#38bdf8]"
-                        : "hover:bg-[#1c192b]/60"
+                    className={`group flex items-center gap-2 rounded-lg px-2 py-2 transition-colors ${
+                      isCurrent ? "bg-accent-soft" : "hover:bg-subtle"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => onPlayQueue(detailTracks, index)}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+                      className="focus-visible:ring-accent/50 flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus:outline-none focus-visible:ring-2"
                     >
-                      <span className="w-6 shrink-0 text-center font-mono text-xs text-slate-500 tabular-nums">
+                      <span className="text-muted w-6 shrink-0 text-center text-xs tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <Cover url={item.cover_url} alt={item.title} className="h-10 w-10" />
                       <span className="min-w-0 flex-1">
                         <span
                           className={`block truncate text-sm font-semibold ${
-                            isCurrent ? "text-[#38bdf8]" : "text-slate-100"
+                            isCurrent ? "text-accent" : "text-ink"
                           }`}
                         >
                           {item.title}
                         </span>
-                        <span className="block truncate text-xs text-slate-400">
+                        <span className="text-muted block truncate text-xs">
                           {item.artist}
                           {item.album ? ` · ${item.album}` : ""}
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-xs text-slate-500 tabular-nums">
+                      <span className="text-muted shrink-0 text-xs tabular-nums">
                         {formatDuration(item.duration_s)}
                       </span>
                     </button>
@@ -527,7 +521,7 @@ function PlaylistDetailPanel({
                       <IconButton
                         aria-label={`Remove ${item.title} from playlist`}
                         title="Remove from playlist"
-                        className="p-1.5 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-30"
+                        className="hover:text-danger p-1.5 disabled:cursor-not-allowed disabled:opacity-30"
                         disabled={busy !== null}
                         onClick={() => void handleRemoveTrack(item.id)}
                       >
@@ -595,12 +589,12 @@ export function PlaylistsView({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto px-7 py-6 font-sans">
+    <main className="bg-page h-full min-w-0 flex-1 space-y-6 overflow-y-auto px-7 py-6 font-sans">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h1 className="text-[22px] font-bold text-slate-100">Playlists</h1>
-          <span className="font-mono text-[11px] tracking-[0.2em] text-[#38bdf8]/80 uppercase">
-            // YOUR COLLECTION
+          <h1 className="text-ink text-[22px] font-bold">Playlists</h1>
+          <span className="text-muted text-[11px] font-medium tracking-[0.2em] uppercase">
+            Your collection
           </span>
         </div>
         {signedIn && (
@@ -619,10 +613,10 @@ export function PlaylistsView({
       </header>
 
       {authStatus === "loading" ? (
-        <div aria-hidden="true" className="h-24 animate-pulse rounded-2xl bg-[#1c192b]" />
+        <div aria-hidden="true" className="bg-subtle h-24 animate-pulse rounded-xl" />
       ) : !signedIn ? (
         <div className="space-y-3">
-          <p className="text-sm text-slate-400">
+          <p className="text-muted text-sm">
             Sign in to create playlists and sync them with your account.
           </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
@@ -634,7 +628,7 @@ export function PlaylistsView({
           {creating && (
             <form
               onSubmit={handleCreate}
-              className="space-y-3 rounded-2xl bg-[#1c192b]/80 p-4 shadow-[inset_0_1px_rgba(255,255,255,0.04)]"
+              className="border-line bg-surface space-y-3 rounded-xl border p-4"
             >
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
                 <input
@@ -644,7 +638,7 @@ export function PlaylistsView({
                   maxLength={100}
                   placeholder="Playlist name"
                   aria-label="Playlist name"
-                  className="rounded-lg border border-white/10 bg-[#12101c] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-[#38bdf8]/70"
+                  className="border-line bg-page text-ink placeholder:text-faint focus:border-accent focus:bg-surface rounded-lg border px-3 py-2 text-sm outline-none"
                 />
                 <input
                   value={description}
@@ -652,16 +646,16 @@ export function PlaylistsView({
                   maxLength={500}
                   placeholder="Description (optional)"
                   aria-label="Playlist description"
-                  className="rounded-lg border border-white/10 bg-[#12101c] px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-600 focus:border-[#38bdf8]/70"
+                  className="border-line bg-page text-ink placeholder:text-faint focus:border-accent focus:bg-surface rounded-lg border px-3 py-2 text-sm outline-none"
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <label className="text-ink-2 flex cursor-pointer items-center gap-2 text-xs">
                   <input
                     type="checkbox"
                     checked={isPublic}
                     onChange={(event) => setIsPublic(event.target.checked)}
-                    className="accent-[#38bdf8]"
+                    className="accent-accent"
                   />
                   Public playlist
                 </label>
@@ -687,7 +681,7 @@ export function PlaylistsView({
                 </div>
               </div>
               {formError && (
-                <p role="alert" className="text-xs text-rose-300">
+                <p role="alert" className="text-danger text-xs">
                   {formError}
                 </p>
               )}
@@ -697,7 +691,7 @@ export function PlaylistsView({
           {playlists.error && (
             <p
               role="alert"
-              className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+              className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
             >
               {playlists.error}
             </p>
@@ -706,13 +700,13 @@ export function PlaylistsView({
           {playlists.loading && playlists.items.length === 0 ? (
             <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
               {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="h-22 animate-pulse rounded-2xl bg-[#1c192b]" />
+                <div key={index} className="bg-subtle h-22 animate-pulse rounded-xl" />
               ))}
             </div>
           ) : playlists.items.length === 0 ? (
-            <div className="rounded-2xl bg-[#1c192b]/65 px-5 py-10 text-center shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
-              <p className="text-sm font-medium text-slate-200">No playlists yet</p>
-              <p className="mt-1 text-xs text-slate-400">
+            <div className="border-line bg-surface rounded-xl border px-5 py-10 text-center">
+              <p className="text-ink text-sm font-medium">No playlists yet</p>
+              <p className="text-muted mt-1 text-xs">
                 Create your first playlist, then add tracks from the player.
               </p>
             </div>
@@ -723,25 +717,23 @@ export function PlaylistsView({
                   <button
                     type="button"
                     onClick={() => setSelectedId(playlist.id)}
-                    className="group flex w-full cursor-pointer items-center gap-3.5 rounded-2xl bg-[#1c192b]/75 p-3 text-left shadow-[inset_0_1px_rgba(255,255,255,0.04),0_10px_24px_-16px_rgba(7,6,14,0.9)] transition-all hover:bg-[#221e35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+                    className="group border-line bg-surface hover:bg-page focus-visible:ring-accent/50 flex w-full cursor-pointer items-center gap-3.5 rounded-xl border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2"
                   >
                     <Cover
                       url={playlist.cover_url}
                       alt={playlist.name}
-                      className="h-16 w-16 rounded-xl"
+                      className="h-16 w-16 rounded-lg"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[15px] font-semibold text-slate-100 transition-colors group-hover:text-white">
-                        {playlist.name}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-slate-400">
+                      <p className="text-ink truncate text-[15px] font-semibold">{playlist.name}</p>
+                      <p className="text-muted mt-0.5 truncate text-xs">
                         {playlist.description || "No description"}
                       </p>
-                      <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-slate-500">
+                      <p className="text-muted mt-1.5 flex items-center gap-1.5 text-[11px]">
                         {playlist.is_public ? (
-                          <Globe className="h-3 w-3 text-[#38bdf8]/80" />
+                          <Globe className="text-muted h-3 w-3" />
                         ) : (
-                          <Lock className="h-3 w-3 text-[#e879f9]/80" />
+                          <Lock className="text-muted h-3 w-3" />
                         )}
                         <span>
                           {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}

@@ -23,22 +23,22 @@ export function RecentList({
     return (
       <div
         aria-hidden="true"
-        className="overflow-hidden rounded-2xl bg-[#161324]/80 p-2 ring-1 ring-white/[0.06]"
+        className="border-line bg-surface overflow-hidden rounded-xl border p-2"
       >
         <div className="space-y-1.5">
           {[0, 1, 2, 3].map((index) => (
             <div
               key={index}
-              className="flex animate-pulse items-center gap-3 rounded-xl px-3 py-2.5"
+              className="flex animate-pulse items-center gap-3 rounded-lg px-3 py-2.5"
             >
-              <div className="h-11 w-11 shrink-0 rounded-lg bg-white/[0.07]" />
+              <div className="bg-subtle h-11 w-11 shrink-0 rounded-lg" />
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="h-3.5 w-2/5 rounded bg-white/[0.08]" />
-                <div className="h-3 w-1/4 rounded bg-white/[0.05]" />
+                <div className="bg-subtle h-3.5 w-2/5 rounded" />
+                <div className="bg-line-soft h-3 w-1/4 rounded" />
               </div>
               <div className="space-y-1.5 text-right">
-                <div className="ml-auto h-3 w-16 rounded bg-white/[0.07]" />
-                <div className="ml-auto h-2.5 w-20 rounded bg-white/[0.05]" />
+                <div className="bg-subtle ml-auto h-3 w-16 rounded" />
+                <div className="bg-line-soft ml-auto h-2.5 w-20 rounded" />
               </div>
             </div>
           ))}
@@ -51,21 +51,19 @@ export function RecentList({
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-rose-400/20 bg-rose-500/[0.06] px-4 py-3.5 text-sm text-rose-200"
+        className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3.5 text-sm"
       >
-        <p className="font-mono text-[11px] tracking-wider text-rose-300/80 uppercase">
-          History unavailable
-        </p>
-        <p className="mt-1 text-slate-300">{describeError(list.error)}</p>
+        <p className="text-[11px] font-semibold tracking-wider uppercase">History unavailable</p>
+        <p className="text-ink-2 mt-1">{describeError(list.error)}</p>
       </div>
     );
   }
 
   if (list.items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-white/10 bg-[#161324]/50 px-5 py-8 text-center">
-        <p className="font-mono text-xs tracking-wide text-slate-300 uppercase">No listens yet</p>
-        <p className="mt-1 text-xs text-slate-500">
+      <div className="border-line bg-surface rounded-xl border border-dashed px-5 py-8 text-center">
+        <p className="text-ink text-xs font-semibold tracking-wide uppercase">No listens yet</p>
+        <p className="text-muted mt-1 text-xs">
           Play a track to start building your scrobble timeline.
         </p>
       </div>
@@ -74,57 +72,52 @@ export function RecentList({
 
   return (
     <div className="space-y-3">
-      <div className="overflow-hidden rounded-2xl bg-[#161324]/80 ring-1 ring-white/[0.06]">
-        <ul className="divide-y divide-white/[0.05]">
+      <div className="border-line bg-surface overflow-hidden rounded-xl border">
+        <ul className="divide-line-soft divide-y">
           {list.items.map((item) => {
             const pct = completionRatio(item.listened_s, item.duration_s);
 
             return (
               <li
                 key={item.id}
-                className="group relative flex items-center gap-3.5 px-3.5 py-2.5 transition-colors hover:bg-[#211c36]/80"
+                className="group hover:bg-page relative flex items-center gap-3.5 px-3.5 py-2.5 transition-colors"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute inset-y-1.5 left-0 w-0.5 rounded-r bg-sky-400/0 transition-colors group-hover:bg-sky-400/75"
+                  className="bg-accent/0 group-hover:bg-accent absolute inset-y-1.5 left-0 w-0.5 rounded-r transition-colors"
                 />
 
-                <div className="relative shrink-0 overflow-hidden rounded-lg ring-1 ring-white/10">
+                <div className="relative shrink-0 overflow-hidden rounded-lg">
                   <Cover url={item.cover_url ?? resolveCover?.(item) ?? null} alt={item.title} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-100 transition-colors group-hover:text-white">
-                    {item.title}
-                  </p>
-                  <p className="truncate text-xs text-slate-400">
+                  <p className="text-ink truncate text-sm font-semibold">{item.title}</p>
+                  <p className="text-muted truncate text-xs">
                     {item.artist}
                     {item.album ? (
                       <>
-                        <span className="mx-1.5 text-slate-600">·</span>
-                        <span className="text-slate-500">{item.album}</span>
+                        <span className="text-faint mx-1.5">·</span>
+                        <span>{item.album}</span>
                       </>
                     ) : null}
                   </p>
                 </div>
 
-                <div className="w-28 shrink-0 text-right font-mono text-[11px] tabular-nums">
-                  <p className="text-slate-300">
+                <div className="w-28 shrink-0 text-right text-[11px] tabular-nums">
+                  <p className="text-ink-2">
                     {formatDuration(item.listened_s)}
-                    <span className="text-slate-600"> / </span>
-                    <span className="text-slate-500">{formatDuration(item.duration_s)}</span>
+                    <span className="text-faint"> / </span>
+                    <span className="text-muted">{formatDuration(item.duration_s)}</span>
                   </p>
                   <div className="mt-1 flex items-center justify-end gap-2">
                     <div
                       aria-hidden="true"
-                      className="h-1 w-10 overflow-hidden rounded-full bg-white/[0.08]"
+                      className="bg-subtle h-1 w-10 overflow-hidden rounded-full"
                     >
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-sky-400/80 to-fuchsia-400/80"
-                        style={{ width: `${pct}%` }}
-                      />
+                      <div className="bg-accent h-full rounded-full" style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="truncate text-[10px] text-slate-500">
+                    <span className="text-muted truncate text-[10px]">
                       {formatDateTime(item.played_at)}
                     </span>
                   </div>

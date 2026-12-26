@@ -40,45 +40,15 @@ export function ChooseUsername() {
   }
 
   return (
-    <main className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#12101c] p-6 font-sans text-slate-100">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute h-96 w-96 rounded-full opacity-25 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(circle at 25% 25%, rgba(56,189,248,0.48), transparent 60%), radial-gradient(circle at 80% 80%, rgba(232,121,249,0.42), transparent 60%)",
-        }}
-      />
-
+    <main className="bg-page text-ink flex h-screen w-screen items-center justify-center overflow-hidden p-6 font-sans">
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-sm space-y-5 overflow-hidden rounded-2xl bg-[#1c192b]/95 p-6 shadow-[0_24px_48px_-16px_rgba(7,6,14,0.92),inset_0_1px_rgba(255,255,255,0.06)]"
+        className="border-line bg-surface w-full max-w-sm space-y-5 rounded-xl border p-6 sm:p-7"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-[#38bdf8]/60 via-[#e879f9]/60 to-transparent"
-        />
-
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 rounded-tl-xs border-t-2 border-l-2 border-[#38bdf8]/75"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-2.5 bottom-2.5 h-3 w-3 rounded-br-xs border-r-2 border-b-2 border-[#e879f9]/75"
-        />
-
-        <header className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-[10px] tracking-[0.2em] text-[#38bdf8]/90 uppercase">
-              // AUTH // HANDLE
-            </p>
-            <span className="font-mono text-[10px] tracking-widest text-[#e879f9]/80 uppercase">
-              AURALIS
-            </span>
-          </div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-100">Choose your username</h1>
-          <p className="text-xs leading-relaxed text-slate-400">
+        <header className="space-y-1.5 text-center">
+          <p className="text-ink text-3xl font-bold tracking-tight">Auralis</p>
+          <h1 className="text-ink text-base font-semibold">Choose your username</h1>
+          <p className="text-muted text-xs leading-relaxed">
             It will appear on your public profile. 3 to 30 characters: lowercase letters, numbers,
             "_" and "-".
           </p>
@@ -86,12 +56,12 @@ export function ChooseUsername() {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="username" className="text-xs font-medium text-slate-300">
+            <label htmlFor="username" className="text-ink-2 text-xs font-medium">
               Username
             </label>
             <span
               className={`font-mono text-[11px] tabular-nums transition-colors ${
-                valid ? "text-[#38bdf8]" : "text-slate-500"
+                valid ? "text-accent" : "text-faint"
               }`}
             >
               {username.length}/30
@@ -99,11 +69,11 @@ export function ChooseUsername() {
           </div>
 
           <div
-            className={`flex items-center rounded-xl bg-[#12101c]/90 px-3 py-2.5 shadow-[inset_0_1px_rgba(255,255,255,0.04)] transition focus-within:ring-2 focus-within:ring-[#38bdf8]/75 ${
-              valid ? "shadow-[inset_2px_0_0_#38bdf8]" : ""
+            className={`bg-page focus-within:border-accent focus-within:bg-surface flex items-center rounded-lg border px-3 py-2.5 transition-colors ${
+              valid ? "border-accent/50" : "border-line"
             }`}
           >
-            <span className="mr-1.5 font-mono text-sm text-[#e879f9]/90 select-none">@</span>
+            <span className="text-muted mr-1.5 text-sm select-none">@</span>
             <input
               id="username"
               name="username"
@@ -115,28 +85,26 @@ export function ChooseUsername() {
               maxLength={30}
               placeholder="your_username"
               aria-invalid={username.length > 0 && !valid}
-              className="w-full bg-transparent font-mono text-sm text-slate-100 outline-none placeholder:text-slate-600"
+              className="text-ink placeholder:text-faint w-full bg-transparent text-sm outline-none"
             />
           </div>
 
-          <p className="truncate font-mono text-[11px] text-slate-500">
+          <p className="text-muted truncate text-xs">
             profile:{" "}
-            <span className={valid ? "text-[#38bdf8]/90" : "text-slate-400"}>
+            <span className={valid ? "text-accent font-medium" : "text-ink-2"}>
               /u/{username || "your_username"}
             </span>
           </p>
 
           {username.length > 0 && !valid && (
-            <p className="font-mono text-xs text-amber-300/90">
-              Invalid format ([a-z0-9_-], 3-30 chars).
-            </p>
+            <p className="text-warning text-xs">Invalid format ([a-z0-9_-], 3-30 chars).</p>
           )}
         </div>
 
         {error && (
           <p
             role="alert"
-            className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+            className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-3 py-2 text-xs"
           >
             {error}
           </p>
@@ -144,10 +112,10 @@ export function ChooseUsername() {
 
         {expired ? (
           <div role="alert" className="space-y-3 text-sm">
-            <p className="text-xs text-amber-300/90">Your signup session has expired.</p>
+            <p className="text-warning text-xs">Your signup session has expired.</p>
             <a
               href="/login"
-              className="block w-full rounded-xl bg-[#26223b] px-3.5 py-2.5 text-center text-xs font-semibold text-[#38bdf8] shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition hover:bg-[#2f2a48]"
+              className="bg-accent hover:bg-accent-hover block w-full rounded-lg px-3.5 py-2.5 text-center text-xs font-semibold text-white transition-colors"
             >
               Sign in again
             </a>
@@ -156,7 +124,7 @@ export function ChooseUsername() {
           <button
             type="submit"
             disabled={!valid || submitting}
-            className="w-full cursor-pointer rounded-xl border border-[#f5d0fe]/60 bg-linear-to-br from-[#e879f9] via-[#d946ef] to-[#a21caf] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_7px_22px_rgba(217,70,239,0.28),inset_0_1px_rgba(255,255,255,0.32)] transition duration-150 hover:-translate-y-px hover:shadow-[0_9px_26px_rgba(217,70,239,0.36)] hover:brightness-[1.04] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+            className="bg-accent hover:bg-accent-hover focus-visible:outline-accent w-full cursor-pointer rounded-lg px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {submitting ? "Creating account…" : "Create my account"}
           </button>

@@ -4,11 +4,7 @@ interface PlayingBarsProps {
   className?: string;
 }
 
-const BAR_CLASSES = [
-  "bg-cyan-400 shadow-[0_0_6px_#38bdf8]",
-  "bg-fuchsia-400 shadow-[0_0_6px_#e879f9]",
-  "bg-cyan-400 shadow-[0_0_6px_#38bdf8]",
-];
+const BAR_CLASSES = ["bg-accent", "bg-accent", "bg-accent"];
 
 export function PlayingBars({ className = "" }: PlayingBarsProps) {
   const shouldReduceMotion = useReducedMotion();

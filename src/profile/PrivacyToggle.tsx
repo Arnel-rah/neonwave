@@ -36,34 +36,22 @@ export function PrivacyToggle() {
           aria-checked={isPublic}
           disabled={busy}
           onClick={() => void handleClick()}
-          whileHover={busy ? undefined : { y: -1 }}
-          whileTap={busy ? undefined : { scale: 0.96 }}
+          whileTap={busy ? undefined : { scale: 0.98 }}
           transition={TAP_SPRING}
-          className={`group inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[#12101c]/90 py-1.5 pr-3.5 pl-2 text-xs font-medium shadow-[inset_0_1px_rgba(255,255,255,0.06),0_8px_18px_-10px_rgba(7,6,14,0.9)] transition-colors duration-300 hover:bg-[#191627] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/75 disabled:cursor-not-allowed disabled:opacity-50 ${
-            isPublic
-              ? "text-slate-100 hover:shadow-[0_0_18px_rgba(56,189,248,0.18)]"
-              : "text-slate-300 hover:shadow-[0_0_18px_rgba(232,121,249,0.16)]"
-          }`}
+          className="group border-line bg-surface text-ink hover:bg-page focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-3.5 pl-2 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span
             aria-hidden="true"
-            className={`relative flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-300 ease-out ${
-              isPublic
-                ? "bg-[#38bdf8]/25 shadow-[inset_0_0_0_1px_rgba(56,189,248,0.55)]"
-                : "bg-[#26223b] shadow-[inset_0_0_0_1px_rgba(232,121,249,0.35)]"
+            className={`relative flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ease-out ${
+              isPublic ? "bg-accent" : "bg-line"
             }`}
           >
             <motion.span
               layout
               initial={false}
               animate={{ x: isPublic ? 16 : 0 }}
-              whileTap={busy ? undefined : { scaleX: 1.18 }}
               transition={THUMB_SPRING}
-              className={`h-4 w-4 rounded-full transition-colors duration-300 ${
-                isPublic
-                  ? "bg-[#38bdf8] shadow-[0_0_10px_#38bdf8]"
-                  : "bg-[#e879f9]/90 shadow-[0_0_8px_rgba(232,121,249,0.45)]"
-              }`}
+              className="bg-surface h-4 w-4 rounded-full shadow-sm"
             />
           </span>
 
@@ -90,7 +78,7 @@ export function PrivacyToggle() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="rounded-lg bg-rose-500/10 px-2.5 py-1 font-mono text-[11px] text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+              className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-2.5 py-1 text-[11px]"
             >
               Could not update. Try again.
             </motion.p>
