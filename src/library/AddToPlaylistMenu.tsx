@@ -91,8 +91,8 @@ export function AddToPlaylistMenu({
       </IconButton>
 
       {open && (
-        <div className="absolute top-full right-0 z-30 mt-2 w-60 rounded-xl bg-[#1c192b] p-2 text-left shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)] ring-1 ring-white/10">
-          <p className="px-2 pt-1 pb-1.5 font-mono text-[10px] tracking-[0.18em] text-[#38bdf8]/80 uppercase">
+        <div className="border-line bg-surface absolute top-full right-0 z-30 mt-2 w-60 rounded-xl border p-2 text-left shadow-lg">
+          <p className="text-muted px-2 pt-1 pb-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase">
             Add to playlist
           </p>
 
@@ -104,10 +104,10 @@ export function AddToPlaylistMenu({
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void handleAdd(playlist.id)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-slate-200 transition-colors hover:bg-[#26223b] disabled:opacity-50"
+                    className="text-ink hover:bg-subtle flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-50"
                   >
                     <span className="truncate">{playlist.name}</span>
-                    <span className="shrink-0 font-mono text-[11px] text-slate-500 tabular-nums">
+                    <span className="text-muted shrink-0 text-[11px] tabular-nums">
                       {busy === `playlist:${playlist.id}` ? "…" : playlist.track_count}
                     </span>
                   </button>
@@ -115,10 +115,13 @@ export function AddToPlaylistMenu({
               ))}
             </ul>
           ) : (
-            <p className="px-2 pb-1.5 text-xs text-slate-400">No playlists yet.</p>
+            <p className="text-muted px-2 pb-1.5 text-xs">No playlists yet.</p>
           )}
 
-          <form onSubmit={handleCreate} className="mt-2 flex gap-1.5 border-t border-white/5 pt-2">
+          <form
+            onSubmit={handleCreate}
+            className="border-line-soft mt-2 flex gap-1.5 border-t pt-2"
+          >
             <input
               ref={inputRef}
               value={name}
@@ -126,19 +129,19 @@ export function AddToPlaylistMenu({
               maxLength={100}
               placeholder="New playlist…"
               aria-label="New playlist name"
-              className="min-w-0 flex-1 rounded-lg bg-[#12101c] px-2 py-1.5 text-xs text-slate-100 outline-none placeholder:text-slate-500 focus:ring-1 focus:ring-[#38bdf8]/70"
+              className="border-line bg-page text-ink placeholder:text-faint focus:border-accent focus:bg-surface min-w-0 flex-1 rounded-lg border px-2 py-1.5 text-xs outline-none"
             />
             <button
               type="submit"
               disabled={!name.trim() || busy !== null}
-              className="cursor-pointer rounded-lg bg-[#38bdf8]/15 px-2.5 text-xs font-semibold text-[#38bdf8] transition-colors hover:bg-[#38bdf8]/25 disabled:cursor-not-allowed disabled:opacity-40"
+              className="bg-accent-soft text-accent hover:bg-subtle cursor-pointer rounded-lg px-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
               {busy === "create" ? "…" : "Create"}
             </button>
           </form>
 
           {failed && (
-            <p role="alert" className="mt-1.5 px-2 text-[11px] text-rose-300">
+            <p role="alert" className="text-danger mt-1.5 px-2 text-[11px]">
               {failed}
             </p>
           )}

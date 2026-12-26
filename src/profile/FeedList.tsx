@@ -13,21 +13,21 @@ export function FeedList() {
         {[0, 1, 2, 3].map((index) => (
           <div
             key={index}
-            className="flex items-center justify-between gap-3 rounded-2xl bg-[#1c192b]/75 p-2.5 shadow-[inset_0_1px_rgba(255,255,255,0.04)]"
+            className="border-line-soft bg-surface flex items-center justify-between gap-3 rounded-xl border p-2.5"
           >
             <div className="flex min-w-0 flex-1 items-center gap-3">
-              <div className="h-11 w-11 shrink-0 animate-pulse rounded-xl bg-[#26223b]" />
+              <div className="bg-subtle h-11 w-11 shrink-0 animate-pulse rounded-lg" />
               <div className="min-w-0 flex-1 space-y-2">
-                <div className="h-3.5 w-2/5 animate-pulse rounded bg-[#26223b]" />
-                <div className="h-3 w-1/4 animate-pulse rounded bg-[#26223b]/70" />
+                <div className="bg-subtle h-3.5 w-2/5 animate-pulse rounded" />
+                <div className="bg-line-soft h-3 w-1/4 animate-pulse rounded" />
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
               <div className="space-y-1.5 text-right">
-                <div className="ml-auto h-3 w-16 animate-pulse rounded bg-[#26223b]" />
-                <div className="ml-auto h-2.5 w-20 animate-pulse rounded bg-[#26223b]/70" />
+                <div className="bg-subtle ml-auto h-3 w-16 animate-pulse rounded" />
+                <div className="bg-line-soft ml-auto h-2.5 w-20 animate-pulse rounded" />
               </div>
-              <div className="h-8 w-8 animate-pulse rounded-full bg-[#26223b]" />
+              <div className="bg-subtle h-8 w-8 animate-pulse rounded-full" />
             </div>
           </div>
         ))}
@@ -39,7 +39,7 @@ export function FeedList() {
     return (
       <div
         role="alert"
-        className="rounded-2xl bg-[#1c192b]/80 px-4 py-3 text-xs text-rose-300 shadow-[inset_2px_0_0_#fb7185,inset_0_1px_rgba(255,255,255,0.04)]"
+        className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-xs"
       >
         {describeError(list.error)}
       </div>
@@ -48,11 +48,9 @@ export function FeedList() {
 
   if (list.items.length === 0) {
     return (
-      <div className="rounded-2xl bg-[#1c192b]/65 px-5 py-8 text-center shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
-        <p className="text-sm font-medium text-slate-200">Nothing here yet</p>
-        <p className="mt-1 text-xs text-slate-400">
-          Follow people to see what they are listening to.
-        </p>
+      <div className="border-line bg-surface rounded-xl border px-5 py-8 text-center">
+        <p className="text-ink text-sm font-medium">Nothing here yet</p>
+        <p className="text-muted mt-1 text-xs">Follow people to see what they are listening to.</p>
       </div>
     );
   }
@@ -63,30 +61,30 @@ export function FeedList() {
         {list.items.map((item) => (
           <li
             key={item.id}
-            className="group/row flex items-center justify-between gap-3.5 rounded-2xl bg-[#1c192b]/70 p-2.5 shadow-[inset_0_1px_rgba(255,255,255,0.04),0_8px_20px_-14px_rgba(7,6,14,0.85)] transition-all duration-150 hover:bg-[#221e35] hover:shadow-[inset_0_1px_rgba(255,255,255,0.07),0_10px_24px_-12px_rgba(7,6,14,0.95)]"
+            className="group/row border-line-soft bg-surface hover:bg-page flex items-center justify-between gap-3.5 rounded-xl border p-2.5 transition-colors duration-150"
           >
             <div className="flex min-w-0 flex-1 items-center gap-3.5">
-              <div className="relative shrink-0 overflow-hidden rounded-xl shadow-[0_6px_16px_rgba(7,6,14,0.65)] transition-transform duration-200 group-hover/row:scale-[1.03]">
+              <div className="relative shrink-0 overflow-hidden rounded-lg">
                 <Cover url={item.cover_url} alt={item.title} />
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold tracking-tight text-slate-100 transition-colors group-hover/row:text-white">
+                <p className="text-ink truncate text-sm font-semibold tracking-tight">
                   {item.title}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-slate-400">{item.artist}</p>
+                <p className="text-muted mt-0.5 truncate text-xs">{item.artist}</p>
               </div>
             </div>
 
             <a
               href={`/u/${item.username}`}
-              className="group/user flex shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 transition-colors hover:bg-[#12101c]/65 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70"
+              className="group/user hover:bg-subtle focus-visible:ring-accent/50 flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-1 transition-colors focus:outline-none focus-visible:ring-2"
             >
               <span className="text-right">
-                <span className="block text-xs font-medium text-slate-200 transition-colors group-hover/user:text-[#38bdf8]">
+                <span className="text-ink-2 group-hover/user:text-accent block text-xs font-medium transition-colors">
                   @{item.username}
                 </span>
-                <span className="mt-0.5 block font-mono text-[11px] text-slate-500 tabular-nums">
+                <span className="text-muted mt-0.5 block text-[11px] tabular-nums">
                   {formatDateTime(item.played_at)}
                 </span>
               </span>
@@ -97,19 +95,19 @@ export function FeedList() {
                     src={item.avatar_url}
                     alt=""
                     loading="lazy"
-                    className="h-8 w-8 rounded-full object-cover ring-1 ring-white/10 transition-all duration-150 group-hover/user:ring-[#38bdf8]/60"
+                    className="border-line group-hover/user:border-accent h-8 w-8 rounded-full border object-cover transition-colors"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[#26223b] font-mono text-[11px] font-semibold text-[#e879f9] uppercase ring-1 ring-white/10"
+                    className="border-line bg-subtle text-ink flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-semibold uppercase"
                   >
                     {item.username.slice(0, 1)}
                   </span>
                 )}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full bg-[#38bdf8] shadow-[0_0_8px_#38bdf8]"
+                  className="border-surface bg-accent pointer-events-none absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full border"
                 />
               </span>
             </a>

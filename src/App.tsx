@@ -487,15 +487,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative isolate flex h-screen w-screen overflow-hidden bg-[#12101c] text-slate-100">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -top-40 -left-32 h-[28rem] w-[28rem] rounded-full bg-[#38bdf8]/10 blur-[120px]" />
-        <div className="absolute -right-28 -bottom-40 h-[30rem] w-[30rem] rounded-full bg-[#e879f9]/10 blur-[130px]" />
-      </div>
-
+    <div className="bg-page text-ink relative isolate flex h-screen w-screen overflow-hidden">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
@@ -510,13 +502,13 @@ export default function App() {
         {engineError && (
           <div
             role="status"
-            className="mx-7 mt-4 flex items-center justify-between gap-3 rounded-xl bg-amber-500/10 px-4 py-2 text-xs text-amber-200 shadow-[inset_2px_0_0_#fbbf24] ring-1 ring-amber-400/20"
+            className="border-danger/20 bg-danger-soft text-danger mx-6 mt-4 flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-xs"
           >
             <span>{engineError}</span>
             <button
               type="button"
               onClick={() => setEngineError(null)}
-              className="cursor-pointer rounded font-mono text-[11px] text-amber-300 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              className="text-danger focus-visible:outline-accent cursor-pointer rounded font-mono text-[11px] font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Dismiss
             </button>
@@ -528,7 +520,7 @@ export default function App() {
             fallback={
               <div
                 role="status"
-                className="flex min-w-0 flex-1 items-center justify-center font-mono text-xs tracking-[0.18em] text-slate-400 uppercase"
+                className="text-muted flex min-w-0 flex-1 items-center justify-center font-mono text-xs tracking-[0.18em] uppercase"
               >
                 Loading…
               </div>
