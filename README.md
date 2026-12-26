@@ -1,29 +1,37 @@
 # Auralus
 
-Desktop audio-player UI built with Tauri 2, React, and TypeScript. The native
-Rust backend exposes Tauri commands; the responsive interface lives in `src/`.
+Auralus is a music player and social listening app with a React/TypeScript
+frontend and a Rust/Axum API. The frontend runs in the browser or inside a
+Tauri 2 desktop shell; the API handles accounts, profiles, scrobbles, playlists,
+discover feeds, favorites, and music-service integrations.
 
-## Development
+## Project layout
 
-Install frontend dependencies with pnpm, then run the desktop app:
+- `src/` — React interface (player, library, profiles, social features).
+- `src-tauri/` — Tauri 2 native desktop shell and commands.
+- `backend/` — Axum API service backed by PostgreSQL.
+
+## Frontend development
+
+Copy `.env.example` to `.env` and point `VITE_API_URL` at the API service
+(`http://localhost:8080` by default), then install dependencies and start Vite:
 
 ```sh
 pnpm install
-pnpm tauri dev
+pnpm dev
 ```
 
-`pnpm dev` runs the frontend in a browser preview. `pnpm build` type-checks and
-builds the frontend; `pnpm tauri build` packages the desktop application.
+`pnpm dev` serves the browser preview on `http://localhost:1420`. To run the
+desktop shell instead, use `pnpm tauri dev`.
 
-On Linux, Tauri requires WebKitGTK and librsvg development packages. See the
+`pnpm build` type-checks and builds the frontend, while `pnpm tauri build`
+packages the desktop application. On Linux, Tauri requires WebKitGTK and
+librsvg development packages; see the
 [Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ## API service
 
-The Axum API is a separate Rust service in `backend/`; the existing `src-tauri/`
-backend remains responsible for native desktop commands.
-
-Copy `backend/.env.example` to `backend/.env`, then start PostgreSQL and the API:
+Copy `backend/.env.example` to `backend/.env`, start PostgreSQL, and run the API:
 
 ```sh
 cp backend/.env.example backend/.env
@@ -31,8 +39,40 @@ docker compose -f backend/docker-compose.yml up -d
 cargo run --manifest-path backend/Cargo.toml
 ```
 
-The API listens on `127.0.0.1:8080`. `GET /healthz` checks the database
-connection and returns the service status.
+The API listens on `127.0.0.1:8080` and applies SQLx migrations from
+`backend/migrations/` automatically at startup. `GET /healthz` checks the
+database connection and `GET /livez` returns `ok`.
 
-The API currently provides the database-backed `/healthz` route. Authentication
-and application routes for tracks and listening history remain to be implemented.
+Application routes live under `/api/v1` and cover authentication (email/password
+and GitHub OAuth), profiles and social features, scrobbles, favorites,
+playlists, discover/trends, and Last.fm import/sync. ListenBrainz-compatible
+endpoints are exposed at `/1/submit-listens` and `/1/validate-token`.
+
+Required configuration: `DATABASE_URL`, `ALLOWED_ORIGIN`, `GITHUB_CLIENT_ID`,
+and `GITHUB_CLIENT_SECRET`. Set `LASTFM_API_KEY` to enable Last.fm imports and
+sync; without it the frontend shows that Last.fm is not configured.
+`LASTFM_API_URL`, `JAMENDO_CLIENT_ID`, `API_BASE_URL`, `COOKIE_SECURE`, `HOST`,
+`PORT`, and `RUST_LOG` are optional. See `backend/.env.example` for defaults.
+
+## Checks
+
+Frontend:
+
+```sh
+pnpm format:check
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Backend, with PostgreSQL available and `DATABASE_URL` set:
+
+```sh
+cd backend
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+```
+
+The workflows in `.github/workflows/` run the same checks in CI.
