@@ -1,20 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "./auth/AuthContext";
 import { MainView } from "./components/MainView";
 import { PlayerPanel } from "./components/PlayerPanel";
 import { Sidebar } from "./components/Sidebar";
 import { useAudioEngine } from "./hooks/useAudioEngine";
-import { DiscoverView } from "./library/DiscoverView";
 import { readSharedPlaylistId } from "./library/discoverLink";
-import { PlaylistsView } from "./library/PlaylistsView";
-import { SavedView } from "./library/SavedView";
 import { resolvePlayableTrack } from "./library/trackMapping";
 import { useFavorites } from "./library/useFavorites";
 import { usePlaylists } from "./library/usePlaylists";
 import { api } from "./lib/api";
-import { FriendsView } from "./profile/FriendsView";
-import { RecentView } from "./profile/RecentView";
 import { toTrackPayload } from "./scrobbling/api";
 import { useScrobbler } from "./scrobbling/useScrobbler";
 import type { PlaylistSummary } from "./types/library";
@@ -27,6 +22,22 @@ import {
   savePersistedTracks,
 } from "./utils/libraryDb";
 import { importLocalFolder, revokeLocalUrls } from "./utils/localLibrary";
+
+const DiscoverView = lazy(() =>
+  import("./library/DiscoverView").then((module) => ({ default: module.DiscoverView })),
+);
+const PlaylistsView = lazy(() =>
+  import("./library/PlaylistsView").then((module) => ({ default: module.PlaylistsView })),
+);
+const SavedView = lazy(() =>
+  import("./library/SavedView").then((module) => ({ default: module.SavedView })),
+);
+const FriendsView = lazy(() =>
+  import("./profile/FriendsView").then((module) => ({ default: module.FriendsView })),
+);
+const RecentView = lazy(() =>
+  import("./profile/RecentView").then((module) => ({ default: module.RecentView })),
+);
 
 const HERO_TRACK: Track = {
   id: "hero-changes",
@@ -513,65 +524,76 @@ export default function App() {
         )}
 
         <div className="flex min-h-0 flex-1">
-          {activeSection === "RECENT" ? (
-            <RecentView
-              username={user?.username ?? null}
-              authStatus={authStatus}
-              onLogin={() => window.location.assign("/login")}
-              localTracks={localTracks}
-            />
-          ) : activeSection === "FRIENDS" ? (
-            <FriendsView
-              authStatus={authStatus}
-              signedIn={user !== null}
-              onLogin={() => window.location.assign("/login")}
-            />
-          ) : activeSection === "BROWSE" ? (
-            <DiscoverView
-              currentTrack={currentTrack}
-              onPlayQueue={handlePlayLibraryQueue}
-              initialPlaylistId={sharedPlaylistId}
-              onInitialPlaylistConsumed={handleSharedPlaylistConsumed}
-              hasLocalLibrary={localTracks.length > 0}
-            />
-          ) : activeSection === "PLAYLISTS" ? (
-            <PlaylistsView
-              authStatus={authStatus}
-              signedIn={user !== null}
-              onLogin={() => window.location.assign("/login")}
-              playlists={playlists}
-              currentTrack={currentTrack}
-              catalog={activeCatalog}
-              onPlayQueue={handlePlayLibraryQueue}
-            />
-          ) : activeSection === "SAVED" ? (
-            <SavedView
-              authStatus={authStatus}
-              signedIn={user !== null}
-              onLogin={() => window.location.assign("/login")}
-              favorites={favorites}
-              currentTrack={currentTrack}
-              onPlayQueue={handlePlayLibraryQueue}
-            />
-          ) : (
-            <MainView
-              activeTab={activeTab}
-              onSelectTab={setActiveTab}
-              searchOpen={searchOpen}
-              onToggleSearch={setSearchOpen}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              heroTrack={currentTrack}
-              hottestTracks={filteredHottest}
-              popularTracks={filteredPopular}
-              currentTrack={currentTrack}
-              isPlaying={engine.isPlaying}
-              onSelectTrack={handleSelectTrack}
-              onPlayHero={handlePlayHero}
-              isAuthenticated={user !== null}
-              onLogout={() => void logout()}
-            />
-          )}
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                className="flex min-w-0 flex-1 items-center justify-center font-mono text-xs tracking-[0.18em] text-slate-400 uppercase"
+              >
+                Loading…
+              </div>
+            }
+          >
+            {activeSection === "RECENT" ? (
+              <RecentView
+                username={user?.username ?? null}
+                authStatus={authStatus}
+                onLogin={() => window.location.assign("/login")}
+                localTracks={localTracks}
+              />
+            ) : activeSection === "FRIENDS" ? (
+              <FriendsView
+                authStatus={authStatus}
+                signedIn={user !== null}
+                onLogin={() => window.location.assign("/login")}
+              />
+            ) : activeSection === "BROWSE" ? (
+              <DiscoverView
+                currentTrack={currentTrack}
+                onPlayQueue={handlePlayLibraryQueue}
+                initialPlaylistId={sharedPlaylistId}
+                onInitialPlaylistConsumed={handleSharedPlaylistConsumed}
+                hasLocalLibrary={localTracks.length > 0}
+              />
+            ) : activeSection === "PLAYLISTS" ? (
+              <PlaylistsView
+                authStatus={authStatus}
+                signedIn={user !== null}
+                onLogin={() => window.location.assign("/login")}
+                playlists={playlists}
+                currentTrack={currentTrack}
+                catalog={activeCatalog}
+                onPlayQueue={handlePlayLibraryQueue}
+              />
+            ) : activeSection === "SAVED" ? (
+              <SavedView
+                authStatus={authStatus}
+                signedIn={user !== null}
+                onLogin={() => window.location.assign("/login")}
+                favorites={favorites}
+                currentTrack={currentTrack}
+                onPlayQueue={handlePlayLibraryQueue}
+              />
+            ) : (
+              <MainView
+                activeTab={activeTab}
+                onSelectTab={setActiveTab}
+                searchOpen={searchOpen}
+                onToggleSearch={setSearchOpen}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                heroTrack={currentTrack}
+                hottestTracks={filteredHottest}
+                popularTracks={filteredPopular}
+                currentTrack={currentTrack}
+                isPlaying={engine.isPlaying}
+                onSelectTrack={handleSelectTrack}
+                onPlayHero={handlePlayHero}
+                isAuthenticated={user !== null}
+                onLogout={() => void logout()}
+              />
+            )}
+          </Suspense>
 
           <PlayerPanel
             currentTrack={currentTrack}
