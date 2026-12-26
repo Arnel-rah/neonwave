@@ -39,7 +39,7 @@ export function FollowButton({ username, following, onChanged }: FollowButtonPro
         {following ? "Following" : "Follow"}
       </Button>
       {failed && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-danger text-xs">
           Could not update. Try again.
         </p>
       )}

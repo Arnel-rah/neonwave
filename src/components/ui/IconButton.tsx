@@ -16,8 +16,8 @@ export const IconButton: FC<IconButtonProps> = ({
     <button
       type={type}
       aria-pressed={active}
-      className={`inline-flex cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] ${
-        active ? "text-[#38bdf8]" : "text-slate-400 hover:text-slate-100"
+      className={`focus-visible:outline-accent inline-flex cursor-pointer items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+        active ? "text-accent" : "text-ink-2 hover:text-ink"
       } ${className}`}
       {...props}
     >

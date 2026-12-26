@@ -20,11 +20,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HEATMAP_DAYS = 365;
 
 export const ACTIVITY_LEVEL_CLASSES: Record<ActivityLevel, string> = {
-  0: "bg-[#1c192b]",
-  1: "bg-[#0c4a6e]",
-  2: "bg-[#0369a1]",
-  3: "bg-[#0ea5e9]",
-  4: "bg-[#38bdf8] shadow-[0_0_6px_rgba(56,189,248,0.55)]",
+  0: "bg-subtle",
+  1: "bg-[#d7ebff]",
+  2: "bg-[#a6d5ff]",
+  3: "bg-[#4fb3ff]",
+  4: "bg-accent",
 };
 
 function toUtcDateKey(date: Date): string {
