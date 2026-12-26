@@ -212,7 +212,7 @@ export const MainView: React.FC<MainViewProps> = ({
   const heroCoverUrl = heroTrack.coverUrl || currentTrack.coverUrl;
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-8 overflow-y-auto px-7 py-6 font-sans text-[15px]">
+    <main className="h-full min-w-0 flex-1 space-y-10 overflow-y-auto px-7 py-6 font-sans text-[15px]">
       <header className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
         <div className="flex items-center gap-7">
           {TABS.map((tab) => {
@@ -273,83 +273,74 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
       </header>
 
-      <section className="relative h-64 w-full shrink-0 overflow-hidden rounded-3xl bg-[#150f26] shadow-[0_24px_60px_-25px_rgba(0,0,0,0.9)] ring-1 ring-white/[0.09] sm:h-72">
+      <section className="flex flex-col gap-6 pb-2 sm:flex-row sm:items-end">
         {heroCoverUrl && (
-          <img
-            src={heroCoverUrl}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover object-center opacity-40 blur-3xl saturate-150"
-          />
+          <div className="h-44 w-44 shrink-0 overflow-hidden rounded-xl bg-[#1c192b] sm:h-52 sm:w-52">
+            <img
+              src={heroCoverUrl}
+              alt={heroTrack.album}
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-tr from-[#0d0917]/95 via-[#3b124d]/45 to-[#0b384d]/45" />
 
-        <div className="relative z-10 flex h-full items-center justify-between gap-6 px-7 py-6">
-          <div className="flex min-w-0 items-center gap-6">
-            {heroCoverUrl && (
-              <div className="relative h-40 w-40 shrink-0 overflow-hidden rounded-2xl bg-black/50 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.9)] ring-1 ring-white/15 sm:h-48 sm:w-48">
-                <img
-                  src={heroCoverUrl}
-                  alt={heroTrack.album}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </div>
+        <div className="min-w-0 flex-1 space-y-3">
+          <p className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#38bdf8] uppercase">
+            Featured
+          </p>
+
+          <h1 className="text-3xl font-black tracking-tight break-words text-white sm:text-4xl">
+            {heroTrack.title}
+          </h1>
+          <p className="text-base font-medium text-slate-300 sm:text-lg">{heroTrack.artist}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-slate-500">
+            <span>{heroTrack.album}</span>
+            {heroTrack.year && (
+              <>
+                <span aria-hidden="true">•</span>
+                <span>{heroTrack.year}</span>
+              </>
             )}
-
-            <div className="min-w-0 space-y-2">
-              <div className="flex items-center gap-2.5">
-                <span className="rounded-full bg-white/[0.09] px-3 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-cyan-300 uppercase ring-1 ring-white/15">
-                  Now Featured
-                </span>
-                <span className="truncate font-mono text-xs font-medium tracking-widest text-slate-300/90 uppercase sm:text-sm">
-                  {heroTrack.album}
-                </span>
-              </div>
-
-              <h1 className="truncate text-[28px] font-black tracking-tight text-white sm:text-[38px]">
-                {heroTrack.title}
-              </h1>
-              <p className="truncate text-base font-medium text-slate-200/90 sm:text-lg">
-                {heroTrack.artist}
-              </p>
-              <div className="flex items-center gap-3 pt-1 font-mono text-xs text-slate-400">
-                {heroTrack.year && <span>{heroTrack.year}</span>}
-                {heroTrack.duration > 0 && <span>{formatDuration(heroTrack.duration)}</span>}
-              </div>
-            </div>
+            {heroTrack.duration > 0 && (
+              <>
+                <span aria-hidden="true">•</span>
+                <span>{formatDuration(heroTrack.duration)}</span>
+              </>
+            )}
           </div>
 
-          <Button
-            variant="primary"
-            size="md"
-            className="shrink-0 gap-2 rounded-full px-5"
-            onClick={onPlayHero}
-            aria-label={isHeroPlaying ? "Playing" : `Play ${heroTrack.title}`}
-          >
-            {isHeroPlaying ? (
-              <PlayingBars className="h-3.5" />
-            ) : (
-              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-            )}
-            {isHeroPlaying ? "Playing" : "Listen Now"}
-          </Button>
+          <div className="pt-2">
+            <Button
+              variant="primary"
+              size="md"
+              className="gap-2 rounded-full px-5"
+              onClick={onPlayHero}
+              aria-label={isHeroPlaying ? "Playing" : `Play ${heroTrack.title}`}
+            >
+              {isHeroPlaying ? (
+                <PlayingBars className="h-3.5" />
+              ) : (
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+              )}
+              {isHeroPlaying ? "Playing" : "Listen Now"}
+            </Button>
+          </div>
         </div>
       </section>
 
       {popularViewMode === "grid" && (
         <section className="space-y-4">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-xl font-bold tracking-tight text-white">
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="text-lg font-semibold tracking-tight text-white">
               Hottest releases this week
             </h2>
-            <span className="font-mono text-xs text-slate-400 tabular-nums sm:text-sm">
+            <span className="font-mono text-xs text-slate-500 tabular-nums">
               {hottestTracks.length} tracks
             </span>
           </div>
 
-          <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="grid w-full grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
             {hottestTracks.map((track) => (
               <TrackCard
                 key={track.id}
@@ -368,25 +359,21 @@ export const MainView: React.FC<MainViewProps> = ({
       <section className="space-y-4 pb-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-baseline gap-3">
-            <h2 className="text-xl font-bold tracking-tight text-white">Most Popular</h2>
-            <span className="font-mono text-xs text-slate-400 tabular-nums sm:text-sm">
+            <h2 className="text-lg font-semibold tracking-tight text-white">Most Popular</h2>
+            <span className="font-mono text-xs text-slate-500 tabular-nums">
               {displayedPopularTracks.length} tracks
             </span>
           </div>
 
-          <div
-            role="group"
-            aria-label="Most Popular layout"
-            className="inline-flex items-center rounded-full bg-white/[0.04] p-1 ring-1 ring-white/[0.08]"
-          >
+          <div role="group" aria-label="Most Popular layout" className="flex items-center gap-1">
             <button
               type="button"
               aria-pressed={popularViewMode === "grid"}
               onClick={() => setPopularViewMode("grid")}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors sm:text-[13px] ${
+              className={`flex cursor-pointer items-center gap-1.5 px-2.5 py-1 font-mono text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] ${
                 popularViewMode === "grid"
-                  ? "bg-white/[0.12] text-white"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "text-[#38bdf8]"
+                  : "text-slate-500 hover:text-slate-200"
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -397,10 +384,10 @@ export const MainView: React.FC<MainViewProps> = ({
               type="button"
               aria-pressed={popularViewMode === "list"}
               onClick={() => setPopularViewMode("list")}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors sm:text-[13px] ${
+              className={`flex cursor-pointer items-center gap-1.5 px-2.5 py-1 font-mono text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#38bdf8] ${
                 popularViewMode === "list"
-                  ? "bg-white/[0.12] text-white"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "text-[#38bdf8]"
+                  : "text-slate-500 hover:text-slate-200"
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -410,7 +397,7 @@ export const MainView: React.FC<MainViewProps> = ({
         </div>
 
         {popularViewMode === "grid" ? (
-          <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="grid w-full grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
             {displayedPopularTracks.map((track) => (
               <TrackCard
                 key={track.id}
@@ -425,7 +412,7 @@ export const MainView: React.FC<MainViewProps> = ({
           </div>
         ) : (
           <div className="w-full">
-            <div className="grid grid-cols-[2.75rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem] items-center gap-3 border-b border-white/[0.08] px-2 py-2.5 font-mono text-xs tracking-wider text-slate-400 uppercase">
+            <div className="grid grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.2fr)_4.5rem] items-center gap-3 border-b border-white/[0.08] px-1 py-2.5 font-mono text-[11px] tracking-wider text-slate-500 uppercase">
               <span>#</span>
               <button
                 type="button"
@@ -453,7 +440,7 @@ export const MainView: React.FC<MainViewProps> = ({
               </button>
             </div>
 
-            <div className="divide-y divide-white/[0.06]">
+            <div className="divide-y divide-white/[0.05]">
               {displayedPopularTracks.map((track, idx) => {
                 const isCurrent = track.id === currentTrack.id;
                 const isTrackPlaying = isCurrent && isPlaying;
@@ -471,15 +458,15 @@ export const MainView: React.FC<MainViewProps> = ({
                       setFocusedIndex(idx);
                       onSelectTrack(track);
                     }}
-                    className={`group grid w-full cursor-pointer grid-cols-[2.75rem_minmax(0,2fr)_minmax(0,1.2fr)_5rem] items-center gap-3 px-2 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 focus-visible:outline-none focus-visible:ring-inset ${
+                    className={`group grid w-full cursor-pointer grid-cols-[2.5rem_minmax(0,2fr)_minmax(0,1.2fr)_4.5rem] items-center gap-3 px-1 py-2.5 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 focus-visible:outline-none focus-visible:ring-inset ${
                       isCurrent
-                        ? "bg-[#38bdf8]/[0.08]"
+                        ? "bg-[#38bdf8]/[0.06]"
                         : isFocused
-                          ? "bg-white/[0.05]"
+                          ? "bg-white/[0.04]"
                           : "hover:bg-white/[0.03]"
                     }`}
                   >
-                    <span className="flex items-center font-mono text-[13px] text-slate-400 tabular-nums">
+                    <span className="flex items-center font-mono text-xs text-slate-500 tabular-nums">
                       {isTrackPlaying ? (
                         <PlayingBars className="h-4" />
                       ) : (
@@ -497,30 +484,30 @@ export const MainView: React.FC<MainViewProps> = ({
                       )}
                     </span>
 
-                    <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="flex min-w-0 items-center gap-3">
                       <img
                         src={track.coverUrl}
                         alt={track.album}
                         decoding="async"
-                        className="h-11 w-11 shrink-0 rounded-lg object-cover ring-1 ring-white/10"
+                        className="h-10 w-10 shrink-0 rounded-md object-cover"
                       />
                       <div className="min-w-0">
                         <p
-                          className={`truncate text-[15px] font-semibold ${
+                          className={`truncate text-sm font-medium ${
                             isCurrent ? "text-[#38bdf8]" : "text-slate-100 group-hover:text-white"
                           }`}
                         >
                           {track.title}
                         </p>
-                        <p className="truncate text-[13px] text-slate-400">{track.artist}</p>
+                        <p className="truncate text-xs text-slate-500">{track.artist}</p>
                       </div>
                     </div>
 
-                    <span className="hidden truncate text-[13px] text-slate-400 sm:block">
+                    <span className="hidden truncate text-xs text-slate-500 sm:block">
                       {track.album}
                     </span>
 
-                    <span className="text-right font-mono text-[13px] text-slate-400 tabular-nums">
+                    <span className="text-right font-mono text-xs text-slate-500 tabular-nums">
                       {formatDuration(track.duration)}
                     </span>
                   </button>
