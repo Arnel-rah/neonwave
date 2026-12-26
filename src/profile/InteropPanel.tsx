@@ -14,13 +14,13 @@ import { formatDateTime } from "./format";
 import { useApi } from "./useApi";
 
 const secondaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#26223b] px-3.5 py-2 text-sm font-semibold text-slate-200 shadow-[inset_0_1px_rgba(255,255,255,0.06)] transition-colors hover:bg-[#2f2a48] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-subtle px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-subtle-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 const primaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#38bdf8] px-3.5 py-2 text-sm font-semibold text-[#07131f] shadow-[0_0_14px_rgba(56,189,248,0.25)] transition-colors hover:bg-[#5cc8fa] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 const inputClass =
-  "w-full rounded-xl bg-[#12101c] px-3 py-2 text-sm text-slate-100 ring-1 ring-white/10 transition outline-none placeholder:text-slate-600 focus:ring-[#38bdf8]/70";
+  "w-full rounded-lg border border-line bg-page px-3 py-2 text-sm text-ink transition-colors outline-none placeholder:text-faint focus:border-accent focus:bg-surface";
 
 function describeInteropError(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -199,33 +199,33 @@ export function InteropPanel() {
   return (
     <section aria-labelledby="integrations-heading" className="space-y-4">
       <div>
-        <h2 id="integrations-heading" className="text-xl font-bold tracking-tight text-slate-100">
+        <h2 id="integrations-heading" className="text-ink text-xl font-bold tracking-tight">
           Integrations
         </h2>
-        <p className="mt-1 text-sm text-slate-400">
+        <p className="text-muted mt-1 text-sm">
           Bring your listening history in from the apps and services you already use.
         </p>
       </div>
 
-      <article className="rounded-2xl bg-[#1c192b]/75 p-5 shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
+      <article className="border-line bg-surface rounded-xl border p-5">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold tracking-tight text-slate-100">ListenBrainz</h3>
-            <p className="mt-0.5 text-sm text-slate-400">
+            <h3 className="text-ink text-lg font-bold tracking-tight">ListenBrainz</h3>
+            <p className="text-muted mt-0.5 text-sm">
               Submit listens from any ListenBrainz-compatible scrobbler.
             </p>
           </div>
-          <Link2 aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-[#38bdf8]" />
+          <Link2 aria-hidden="true" className="text-accent mt-1 h-5 w-5 shrink-0" />
         </header>
 
         <div className="mt-4 space-y-1.5">
-          <p className="font-mono text-[10px] tracking-[0.16em] text-slate-500 uppercase">
+          <p className="text-faint text-[10px] font-medium tracking-[0.16em] uppercase">
             Submission endpoint
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <code
               title={endpoint}
-              className="min-w-0 flex-1 overflow-hidden rounded-xl bg-[#12101c] px-3 py-2 font-mono text-xs text-ellipsis whitespace-nowrap text-[#38bdf8]"
+              className="border-line-soft bg-page text-ink min-w-0 flex-1 overflow-hidden rounded-lg border px-3 py-2 font-mono text-xs text-ellipsis whitespace-nowrap"
             >
               {endpoint}
             </code>
@@ -242,7 +242,7 @@ export function InteropPanel() {
               {copied === "endpoint" ? "Copied" : "Copy endpoint"}
             </button>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-muted text-xs">
             Use this URL and a token below wherever your client asks for ListenBrainz credentials.
           </p>
         </div>
@@ -252,7 +252,7 @@ export function InteropPanel() {
           className="mt-4 flex flex-wrap items-end gap-2"
         >
           <div className="min-w-0 flex-1">
-            <label htmlFor="lb-token-label" className="block text-xs font-medium text-slate-400">
+            <label htmlFor="lb-token-label" className="text-muted block text-xs font-medium">
               Token label
             </label>
             <input
@@ -272,7 +272,7 @@ export function InteropPanel() {
         {tokenError && (
           <p
             role="alert"
-            className="mt-3 rounded-xl bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+            className="border-danger/20 bg-danger-soft text-danger mt-3 rounded-lg border px-3.5 py-2.5 text-sm"
           >
             {tokenError}
           </p>
@@ -282,27 +282,25 @@ export function InteropPanel() {
           <div
             role="region"
             aria-label="New ListenBrainz token"
-            className="mt-4 rounded-xl border border-[#e879f9]/25 bg-[#e879f9]/[0.06] p-3.5"
+            className="border-accent/25 bg-accent-soft mt-4 rounded-lg border p-3.5"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-mono text-[10px] tracking-[0.16em] text-[#e879f9] uppercase">
+                <p className="text-accent text-[10px] font-semibold tracking-[0.16em] uppercase">
                   New token · copy it now
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-slate-100">
-                  {tokenLabel(newToken)}
-                </p>
+                <p className="text-ink mt-0.5 text-sm font-semibold">{tokenLabel(newToken)}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setNewToken(null)}
-                className="cursor-pointer text-xs font-medium text-slate-400 transition-colors hover:text-slate-100"
+                className="text-muted hover:text-ink cursor-pointer text-xs font-medium transition-colors"
               >
                 Dismiss
               </button>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <code className="min-w-0 flex-1 rounded-lg bg-[#12101c] px-3 py-2 font-mono text-xs break-all text-[#e879f9]">
+              <code className="border-line-soft bg-surface text-ink min-w-0 flex-1 rounded-lg border px-3 py-2 font-mono text-xs break-all">
                 {newToken.token}
               </code>
               <button
@@ -318,7 +316,7 @@ export function InteropPanel() {
                 )}
               </button>
             </div>
-            <p className="mt-1.5 text-xs text-slate-400">
+            <p className="text-muted mt-1.5 text-xs">
               This token is shown once. Store it somewhere safe.
             </p>
           </div>
@@ -326,37 +324,35 @@ export function InteropPanel() {
 
         <div className="mt-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="font-mono text-[10px] tracking-[0.16em] text-slate-500 uppercase">
+            <h4 className="text-faint text-[10px] font-medium tracking-[0.16em] uppercase">
               Active tokens
             </h4>
             {tokens.data && tokens.data.items.length > 0 && (
-              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+              <span className="text-muted text-[11px] tabular-nums">
                 {tokens.data.items.length}/10
               </span>
             )}
           </div>
 
-          {tokens.loading && <p className="mt-2 text-sm text-slate-500">Loading tokens…</p>}
+          {tokens.loading && <p className="text-muted mt-2 text-sm">Loading tokens…</p>}
           {tokens.error && (
-            <p role="alert" className="mt-2 text-sm text-rose-300">
+            <p role="alert" className="text-danger mt-2 text-sm">
               {describeInteropError(tokens.error)}
             </p>
           )}
           {tokens.data && tokens.data.items.length === 0 && (
-            <p className="mt-2 text-sm text-slate-500">No tokens yet.</p>
+            <p className="text-muted mt-2 text-sm">No tokens yet.</p>
           )}
           {tokens.data && tokens.data.items.length > 0 && (
             <ul aria-label="ListenBrainz tokens" className="mt-2 space-y-2">
               {tokens.data.items.map((token) => (
                 <li
                   key={token.id}
-                  className="flex items-center gap-3 rounded-xl bg-[#12101c]/70 px-3.5 py-2.5"
+                  className="border-line-soft bg-page flex items-center gap-3 rounded-lg border px-3.5 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-100">
-                      {tokenLabel(token)}
-                    </p>
-                    <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500">
+                    <p className="text-ink truncate text-sm font-semibold">{tokenLabel(token)}</p>
+                    <p className="text-muted mt-0.5 truncate font-mono text-[11px]">
                       <code>{token.token_prefix}…</code> · Created{" "}
                       {formatDateTime(token.created_at)} ·{" "}
                       {token.last_used_at
@@ -369,7 +365,7 @@ export function InteropPanel() {
                     aria-label={`Revoke token ${tokenLabel(token)}`}
                     onClick={() => void revokeToken(token)}
                     disabled={tokenBusy !== null}
-                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="text-muted hover:bg-danger-soft hover:text-danger inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>
@@ -380,26 +376,26 @@ export function InteropPanel() {
         </div>
       </article>
 
-      <article className="rounded-2xl bg-[#1c192b]/75 p-5 shadow-[inset_0_1px_rgba(255,255,255,0.04)]">
+      <article className="border-line bg-surface rounded-xl border p-5">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold tracking-tight text-slate-100">Last.fm</h3>
-            <p className="mt-0.5 text-sm text-slate-400">
+            <h3 className="text-ink text-lg font-bold tracking-tight">Last.fm</h3>
+            <p className="text-muted mt-0.5 text-sm">
               Import your Last.fm scrobbles and keep them in sync.
             </p>
           </div>
-          <RefreshCw aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-[#e879f9]" />
+          <RefreshCw aria-hidden="true" className="text-accent mt-1 h-5 w-5 shrink-0" />
         </header>
 
-        {lastfm.loading && <p className="mt-4 text-sm text-slate-500">Loading Last.fm status…</p>}
+        {lastfm.loading && <p className="text-muted mt-4 text-sm">Loading Last.fm status…</p>}
         {lastfm.error && (
-          <p role="alert" className="mt-4 text-sm text-rose-300">
+          <p role="alert" className="text-danger mt-4 text-sm">
             {describeInteropError(lastfm.error)}
           </p>
         )}
 
         {lastfm.data && !lastfm.data.configured && (
-          <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3.5 py-2.5 text-sm text-amber-200">
+          <p className="border-warning/20 bg-warning-soft text-warning mt-4 rounded-lg border px-3.5 py-2.5 text-sm">
             Last.fm import is not configured on this server.
           </p>
         )}
@@ -410,7 +406,7 @@ export function InteropPanel() {
             className="mt-4 flex flex-wrap items-end gap-2"
           >
             <div className="min-w-0 flex-1">
-              <label htmlFor="lastfm-username" className="block text-xs font-medium text-slate-400">
+              <label htmlFor="lastfm-username" className="text-muted block text-xs font-medium">
                 Last.fm username
               </label>
               <input
@@ -434,16 +430,16 @@ export function InteropPanel() {
 
         {connection && lastfm.data && (
           <div className="mt-4 space-y-3">
-            <div className="rounded-xl bg-[#12101c]/70 p-4">
+            <div className="border-line-soft bg-page rounded-lg border p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-mono text-[10px] tracking-[0.16em] text-slate-500 uppercase">
+                  <p className="text-faint text-[10px] font-medium tracking-[0.16em] uppercase">
                     Connected as
                   </p>
-                  <p className="mt-0.5 truncate text-lg font-semibold text-slate-100">
+                  <p className="text-ink mt-0.5 truncate text-lg font-semibold">
                     @{connection.lastfm_username}
                   </p>
-                  <p className="mt-1 text-sm text-slate-400">
+                  <p className="text-muted mt-1 text-sm">
                     <span className="tabular-nums">{lastfm.data.imported_scrobbles}</span>{" "}
                     {lastfm.data.imported_scrobbles === 1 ? "scrobble" : "scrobbles"} imported ·{" "}
                     {connection.last_synced_at
@@ -502,7 +498,7 @@ export function InteropPanel() {
         {lastfmError && (
           <p
             role="alert"
-            className="mt-3 rounded-xl bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300 shadow-[inset_2px_0_0_#fb7185]"
+            className="border-danger/20 bg-danger-soft text-danger mt-3 rounded-lg border px-3.5 py-2.5 text-sm"
           >
             {lastfmError}
           </p>
@@ -510,18 +506,18 @@ export function InteropPanel() {
         {lastfmSummary && (
           <p
             role="status"
-            className="mt-3 rounded-xl bg-[#12101c]/70 px-3.5 py-2.5 font-mono text-xs text-slate-300"
+            className="border-line-soft bg-page text-ink-2 mt-3 rounded-lg border px-3.5 py-2.5 font-mono text-xs"
           >
             {importSummaryText(lastfmSummary)}
           </p>
         )}
 
-        <div className="mt-4 flex items-start justify-between gap-4 rounded-xl bg-[#12101c]/60 p-4">
+        <div className="border-line-soft bg-page mt-4 flex items-start justify-between gap-4 rounded-lg border p-4">
           <div>
-            <p id="imports-private-label" className="text-sm font-semibold text-slate-100">
+            <p id="imports-private-label" className="text-ink text-sm font-semibold">
               Keep imported listens private
             </p>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="text-muted mt-0.5 text-xs">
               Imported listens and now-playing stay hidden from other listeners. App scrobbles
               follow your profile visibility.
             </p>
@@ -533,20 +529,20 @@ export function InteropPanel() {
             aria-labelledby="imports-private-label"
             onClick={() => void toggleImportsPrivacy()}
             disabled={!user || privacyBusy}
-            className={`relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/70 disabled:cursor-not-allowed disabled:opacity-50 ${
-              importsPrivate ? "bg-[#38bdf8]" : "bg-white/10"
+            className={`focus-visible:ring-accent/60 relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+              importsPrivate ? "bg-accent" : "bg-line"
             }`}
           >
             <span
               aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-[#12101c] shadow transition-transform ${
+              className={`bg-surface absolute top-0.5 left-0.5 h-5 w-5 rounded-full shadow-sm transition-transform ${
                 importsPrivate ? "translate-x-5" : "translate-x-0"
               }`}
             />
           </button>
         </div>
         {privacyError && (
-          <p role="alert" className="mt-3 text-sm text-rose-300">
+          <p role="alert" className="text-danger mt-3 text-sm">
             {privacyError}
           </p>
         )}

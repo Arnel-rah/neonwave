@@ -36,12 +36,12 @@ export function SavedView({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto px-7 py-6 font-sans">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
+    <main className="bg-page h-full min-w-0 flex-1 space-y-6 overflow-y-auto px-7 py-6 font-sans">
+      <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-4">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-white">Saved</h1>
+          <h1 className="text-ink text-3xl font-bold tracking-tight">Saved</h1>
           {signedIn && favorites.items.length > 0 && (
-            <span className="font-mono text-sm text-slate-400 tabular-nums">
+            <span className="text-muted text-sm tabular-nums">
               {favorites.items.length} {favorites.items.length === 1 ? "track" : "tracks"}
             </span>
           )}
@@ -52,7 +52,7 @@ export function SavedView({
             <button
               type="button"
               onClick={() => onPlayQueue(tracks, 0)}
-              className="inline-flex cursor-pointer items-center gap-2 py-1 text-base font-semibold text-[#38bdf8] transition-colors hover:text-[#7dd3fc] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+              className="text-accent hover:text-accent-hover focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2 py-1 text-base font-semibold transition-colors focus:outline-none focus-visible:ring-2"
             >
               <Play className="h-[18px] w-[18px] fill-current" />
               Play all
@@ -60,7 +60,7 @@ export function SavedView({
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex cursor-pointer items-center gap-2 py-1 text-base font-medium text-slate-200 transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+              className="text-ink-2 hover:text-ink focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2 py-1 text-base font-medium transition-colors focus:outline-none focus-visible:ring-2"
             >
               <Download className="h-[18px] w-[18px]" />
               Export M3U
@@ -72,12 +72,12 @@ export function SavedView({
       {authStatus === "loading" ? (
         <div aria-hidden="true" className="space-y-3 py-2">
           {[0, 1, 2].map((index) => (
-            <div key={index} className="h-14 animate-pulse border-b border-white/[0.05]" />
+            <div key={index} className="border-line-soft h-14 animate-pulse border-b" />
           ))}
         </div>
       ) : !signedIn ? (
         <div className="space-y-4 py-6">
-          <p className="text-base text-slate-300">
+          <p className="text-muted text-base">
             Sign in to keep your favorites and export them as M3U.
           </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
@@ -87,7 +87,10 @@ export function SavedView({
       ) : (
         <>
           {favorites.error && (
-            <p role="alert" className="border-l-2 border-rose-400 pl-3.5 text-sm text-rose-300">
+            <p
+              role="alert"
+              className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
+            >
               {favorites.error}
             </p>
           )}
@@ -95,19 +98,19 @@ export function SavedView({
           {favorites.loading && favorites.items.length === 0 ? (
             <div aria-hidden="true" className="space-y-3 py-2">
               {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="h-14 animate-pulse border-b border-white/[0.05]" />
+                <div key={index} className="border-line-soft h-14 animate-pulse border-b" />
               ))}
             </div>
           ) : favorites.items.length === 0 ? (
             <div className="space-y-2 py-12 text-center">
-              <Heart className="mx-auto h-6 w-6 text-[#e879f9]/80" />
-              <p className="text-base font-medium text-slate-100">No saved tracks yet</p>
-              <p className="text-sm text-slate-400">
+              <Heart className="text-muted mx-auto h-6 w-6" />
+              <p className="text-ink text-base font-medium">No saved tracks yet</p>
+              <p className="text-muted text-sm">
                 Click the heart in the player to build your favorites list.
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-line-soft border-line bg-surface divide-y rounded-xl border px-2">
               {favorites.items.map((item, index) => {
                 const track = tracks[index];
                 const isPending = favorites.isPending(track);
@@ -116,18 +119,18 @@ export function SavedView({
                 return (
                   <li
                     key={item.track_id}
-                    className={`flex items-center gap-3 transition-colors ${
-                      isCurrent ? "bg-[#38bdf8]/[0.06]" : "hover:bg-white/[0.03]"
+                    className={`flex items-center gap-3 rounded-lg transition-colors ${
+                      isCurrent ? "bg-accent-soft" : "hover:bg-page"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => onPlayQueue(tracks, index)}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-4 px-2 py-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38bdf8]/60"
+                      className="focus-visible:ring-accent/50 flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-lg px-2 py-3.5 text-left focus:outline-none focus-visible:ring-2"
                     >
                       <span
-                        className={`w-6 shrink-0 text-center font-mono text-sm tabular-nums ${
-                          isCurrent ? "font-semibold text-[#38bdf8]" : "text-slate-500"
+                        className={`w-6 shrink-0 text-center text-sm tabular-nums ${
+                          isCurrent ? "text-accent font-semibold" : "text-muted"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
@@ -135,22 +138,22 @@ export function SavedView({
                       <Cover
                         url={item.cover_url}
                         alt={item.title}
-                        className="h-12 w-12 shrink-0 rounded-md"
+                        className="border-line-soft h-12 w-12 shrink-0 rounded-lg border"
                       />
                       <span className="min-w-0 flex-1">
                         <span
                           className={`block truncate text-base font-semibold ${
-                            isCurrent ? "text-[#38bdf8]" : "text-slate-100"
+                            isCurrent ? "text-accent" : "text-ink"
                           }`}
                         >
                           {item.title}
                         </span>
-                        <span className="mt-0.5 block truncate text-sm text-slate-400">
+                        <span className="text-muted mt-0.5 block truncate text-sm">
                           {item.artist}
                           {item.album ? ` · ${item.album}` : ""}
                         </span>
                       </span>
-                      <span className="shrink-0 font-mono text-sm text-slate-400 tabular-nums">
+                      <span className="text-muted shrink-0 text-sm tabular-nums">
                         {formatDuration(item.duration_s)}
                       </span>
                     </button>
@@ -159,7 +162,7 @@ export function SavedView({
                       aria-label={`Remove ${item.title} from favorites`}
                       title="Remove from favorites"
                       disabled={isPending}
-                      className="mr-1 rounded-full p-2.5 text-[#e879f9] transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="text-danger hover:bg-danger-soft mr-1 rounded-full p-2.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       onClick={() => void favorites.remove(item)}
                     >
                       <Heart className="h-5 w-5 fill-current" />
