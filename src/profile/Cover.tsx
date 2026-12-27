@@ -21,7 +21,7 @@ export function Cover({ url, alt, className = "h-11 w-11" }: CoverProps) {
       onError={() => {
         if (url && !failed) setFailedUrl(url);
       }}
-      className={`${className} shrink-0 rounded-lg object-cover`}
+      className={`${className} shrink-0 rounded-none object-cover`}
     />
   );
 }

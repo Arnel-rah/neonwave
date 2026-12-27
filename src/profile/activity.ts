@@ -21,9 +21,9 @@ const HEATMAP_DAYS = 365;
 
 export const ACTIVITY_LEVEL_CLASSES: Record<ActivityLevel, string> = {
   0: "bg-subtle",
-  1: "bg-[#d7ebff]",
-  2: "bg-[#a6d5ff]",
-  3: "bg-[#4fb3ff]",
+  1: "bg-[#2a1550]",
+  2: "bg-[#512c91]",
+  3: "bg-[#b3229b]",
   4: "bg-accent",
 };
 

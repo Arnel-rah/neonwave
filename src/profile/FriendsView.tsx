@@ -23,7 +23,7 @@ function ProfileAvatar({ profile }: { profile: ProfileCard }) {
       href={`/u/${profile.username}`}
       title={label}
       aria-label={`Profile: @${profile.username}`}
-      className="border-line bg-subtle hover:border-faint focus-visible:outline-accent relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="border-magenta bg-subtle hover:border-accent focus-visible:outline-accent relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 shadow-[5px_5px_0_0_rgba(255,43,214,0.22)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {profile.avatar_url ? (
         <img
@@ -35,7 +35,7 @@ function ProfileAvatar({ profile }: { profile: ProfileCard }) {
       ) : (
         <span
           aria-hidden="true"
-          className="text-ink group-hover:text-accent text-lg font-semibold uppercase transition-colors"
+          className="text-magenta group-hover:text-accent font-display text-lg font-bold uppercase transition-colors"
         >
           {profile.username.slice(0, 1)}
         </span>
@@ -54,17 +54,17 @@ function PersonCard({
   onChanged: () => void;
 }) {
   return (
-    <li className="group border-line bg-surface hover:bg-page rounded-xl border p-4 transition-colors">
+    <li className="group border-line bg-page/55 hover:border-magenta rounded-none border p-4 transition-colors hover:shadow-[0_0_18px_rgba(255,43,214,0.12)]">
       <div className="flex items-center gap-3.5">
         <ProfileAvatar profile={profile} />
         <div className="min-w-0 flex-1">
           <a
             href={`/u/${profile.username}`}
-            className="text-ink hover:text-accent block truncate text-sm font-semibold transition-colors"
+            className="text-ink hover:text-magenta font-display block truncate text-xs font-bold tracking-[0.04em] uppercase transition-colors"
           >
             {profile.display_name ?? profile.username}
           </a>
-          <p className="text-muted mt-0.5 truncate text-xs">@{profile.username}</p>
+          <p className="text-muted mt-1 truncate font-mono text-[11px]">@{profile.username}</p>
         </div>
         <FollowButton username={profile.username} following={following} onChanged={onChanged} />
       </div>
@@ -87,14 +87,17 @@ function PeopleSection({
 }) {
   return (
     <section aria-labelledby="friends-people-heading" className="space-y-4">
-      <div className="flex items-end justify-between gap-4">
+      <div className="border-line flex items-end justify-between gap-4 border-b pb-2">
         <div>
-          <h2 id="friends-people-heading" className="text-ink text-lg font-bold tracking-tight">
+          <h2
+            id="friends-people-heading"
+            className="neon-cyan font-display text-base font-extrabold tracking-[0.12em] uppercase"
+          >
             {title}
           </h2>
-          <p className="text-muted mt-0.5 text-xs">{subtitle}</p>
+          <p className="text-muted mt-1 font-mono text-[11px]">{subtitle}</p>
         </div>
-        <span className="bg-subtle text-muted rounded-full px-3 py-1 text-[11px] font-semibold tabular-nums">
+        <span className="border-magenta bg-magenta-soft text-magenta rounded-none border px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums">
           {profiles.length}
         </span>
       </div>
@@ -118,14 +121,14 @@ function PeopleSkeleton() {
       {[0, 1, 2, 3].map((index) => (
         <div
           key={index}
-          className="border-line-soft bg-surface flex animate-pulse items-center gap-3.5 rounded-xl border p-4"
+          className="border-line bg-page/55 flex animate-pulse items-center gap-3.5 border p-4"
         >
-          <div className="bg-subtle h-14 w-14 shrink-0 rounded-full" />
+          <div className="bg-subtle border-line h-14 w-14 shrink-0 border" />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="bg-subtle h-3.5 w-1/2 rounded" />
-            <div className="bg-line-soft h-3 w-1/3 rounded" />
+            <div className="bg-subtle h-3.5 w-1/2" />
+            <div className="bg-line-soft h-3 w-1/3" />
           </div>
-          <div className="bg-subtle h-8 w-20 rounded-lg" />
+          <div className="bg-subtle border-line h-8 w-20 border" />
         </div>
       ))}
     </div>
@@ -134,12 +137,14 @@ function PeopleSkeleton() {
 
 function EmptyState() {
   return (
-    <section className="border-line bg-surface rounded-xl border border-dashed px-6 py-12 text-center">
-      <span className="bg-subtle text-ink mx-auto flex h-12 w-12 items-center justify-center rounded-full">
+    <section className="cyber-panel border-line rounded-none border border-dashed px-6 py-12 text-center">
+      <span className="border-magenta bg-magenta-soft text-magenta mx-auto flex h-12 w-12 items-center justify-center rounded-none border-2">
         <Users className="h-5 w-5" aria-hidden="true" />
       </span>
-      <h2 className="text-ink mt-4 text-lg font-semibold">No one here yet</h2>
-      <p className="text-muted mx-auto mt-2 max-w-sm text-sm leading-relaxed">
+      <h2 className="text-ink font-display mt-4 text-lg font-bold tracking-[0.08em] uppercase">
+        No one here yet
+      </h2>
+      <p className="text-muted mx-auto mt-2 max-w-sm font-mono text-xs leading-relaxed">
         When you follow someone, they will appear in your circle. Public profiles will show up here
         as suggestions.
       </p>
@@ -159,11 +164,16 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
   }
 
   return (
-    <main className="bg-page h-full min-w-0 flex-1 overflow-y-auto px-7 py-6 font-sans">
+    <main className="h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <div className="mx-auto max-w-4xl space-y-7">
         <header className="border-line border-b pb-5">
-          <h1 className="text-ink text-3xl font-bold tracking-tight">Friends</h1>
-          <p className="text-muted mt-1.5 max-w-md text-sm leading-relaxed">
+          <p className="neon-magenta font-mono text-[10px] font-bold tracking-[0.28em] uppercase">
+            // Signal network
+          </p>
+          <h1 className="chromatic-text text-ink font-display mt-1 text-3xl font-black tracking-tight uppercase">
+            Friends
+          </h1>
+          <p className="text-muted mt-2 max-w-md font-mono text-xs leading-relaxed">
             Follow people you trust and keep up with what they are listening to.
           </p>
         </header>
@@ -171,12 +181,14 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
         {authStatus === "loading" ? (
           <PeopleSkeleton />
         ) : !signedIn ? (
-          <section className="border-line bg-surface rounded-xl border border-dashed px-6 py-12 text-center">
-            <span className="bg-subtle text-ink mx-auto flex h-12 w-12 items-center justify-center rounded-full">
+          <section className="cyber-panel border-line rounded-none border border-dashed px-6 py-12 text-center">
+            <span className="border-magenta bg-magenta-soft text-magenta mx-auto flex h-12 w-12 items-center justify-center rounded-none border-2">
               <Users className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="text-ink mt-4 text-lg font-semibold">Your circle starts here</h2>
-            <p className="text-muted mx-auto mt-2 max-w-sm text-sm leading-relaxed">
+            <h2 className="text-ink font-display mt-4 text-lg font-bold tracking-[0.08em] uppercase">
+              Your circle starts here
+            </h2>
+            <p className="text-muted mx-auto mt-2 max-w-sm font-mono text-xs leading-relaxed">
               Sign in to follow people and see them in your friends list.
             </p>
             <div className="mt-5">
@@ -190,7 +202,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
         ) : friendsApi.error ? (
           <p
             role="alert"
-            className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
+            className="border-danger bg-danger-soft text-danger rounded-none border px-4 py-3 font-mono text-xs"
           >
             Could not load friends. Please try again in a moment.
           </p>
