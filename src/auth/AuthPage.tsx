@@ -93,31 +93,36 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
   }
 
   return (
-    <main className="bg-page text-ink flex min-h-screen w-full items-center justify-center px-5 py-10 font-sans">
+    <main className="app-canvas text-ink relative isolate flex min-h-screen w-full items-center justify-center overflow-hidden px-5 py-10 font-sans">
       <div
-        className={`w-full max-w-[400px] space-y-5 transition-all duration-500 ease-out motion-reduce:transition-none ${
+        className={`relative z-10 w-full max-w-[420px] space-y-5 transition-all duration-500 ease-out motion-reduce:transition-none ${
           mounted ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
         }`}
       >
         <header className="space-y-2 text-center">
-          <p className="text-ink text-4xl font-bold tracking-tight">Auralis</p>
-          <h1 className="text-muted text-base font-medium">
+          <p className="neon-magenta font-mono text-[10px] font-bold tracking-[0.34em] uppercase">
+            // Retro cyber radio
+          </p>
+          <p className="chromatic-text text-ink font-display text-4xl font-black tracking-[0.08em] uppercase">
+            Auralis
+          </p>
+          <h1 className="text-muted font-mono text-xs tracking-[0.18em] uppercase">
             {mode === "login" ? "Welcome back" : "Create account"}
           </h1>
         </header>
 
         <form
           onSubmit={handleSubmit}
-          className="border-line bg-surface space-y-4 rounded-xl border p-6 sm:p-8"
+          className="cyber-panel cyber-frame border-line relative space-y-5 overflow-hidden border-2 p-6 shadow-[0_0_40px_rgba(0,240,255,0.08)] sm:p-8"
         >
           <div
             role="tablist"
             aria-label="Authentication mode"
-            className="bg-subtle relative grid grid-cols-2 rounded-lg p-1"
+            className="border-line bg-page/70 relative grid grid-cols-2 rounded-none border p-1"
           >
             <span
               aria-hidden="true"
-              className={`bg-surface ring-line pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] rounded-md shadow-sm ring-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              className={`border-accent bg-subtle pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] border shadow-[0_0_16px_rgba(0,240,255,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                 mode === "login" ? "translate-x-1" : "translate-x-[calc(100%+0.25rem)]"
               }`}
             />
@@ -128,8 +133,8 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                 role="tab"
                 aria-selected={mode === tab}
                 onClick={() => switchMode(tab)}
-                className={`relative z-10 cursor-pointer rounded-md px-3 py-2 text-sm font-semibold transition-colors duration-200 ${
-                  mode === tab ? "text-ink" : "text-muted hover:text-ink"
+                className={`relative z-10 cursor-pointer rounded-none px-3 py-2 font-mono text-[11px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 ${
+                  mode === tab ? "text-accent" : "text-muted hover:text-magenta"
                 }`}
               >
                 {tab === "login" ? "Sign in" : "Register"}
@@ -149,19 +154,22 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
               <div className="overflow-hidden">
                 <div className="space-y-2 pb-1">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="auth-username" className="text-ink-2 text-sm font-medium">
+                    <label
+                      htmlFor="auth-username"
+                      className="text-ink-2 font-mono text-[10px] font-bold tracking-[0.16em] uppercase"
+                    >
                       Username
                     </label>
                     <span
-                      className={`font-mono text-xs tabular-nums transition-colors duration-200 ${
+                      className={`font-mono text-[10px] tabular-nums transition-colors duration-200 ${
                         usernameValid ? "text-accent" : "text-faint"
                       }`}
                     >
                       {username.length}/30
                     </span>
                   </div>
-                  <div className="border-line bg-page focus-within:border-accent focus-within:bg-surface flex items-center rounded-lg border px-3.5 py-2.5 transition-colors">
-                    <span className="text-muted mr-1.5 text-base select-none">@</span>
+                  <div className="border-line bg-page focus-within:border-accent flex items-center rounded-none border px-3.5 py-2.5 transition-colors focus-within:shadow-[0_0_16px_rgba(0,240,255,0.12)]">
+                    <span className="text-magenta mr-1.5 font-mono text-sm select-none">@</span>
                     <input
                       id="auth-username"
                       name="username"
@@ -174,11 +182,11 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                       maxLength={30}
                       placeholder="your_username"
                       aria-invalid={username.length > 0 && !usernameValid}
-                      className="text-ink placeholder:text-faint w-full bg-transparent text-base outline-none"
+                      className="text-ink placeholder:text-faint w-full bg-transparent font-mono text-sm outline-none"
                     />
                   </div>
                   {username.length > 0 && !usernameValid && (
-                    <p className="text-warning text-xs transition-opacity duration-200">
+                    <p className="text-warning font-mono text-[10px] transition-opacity duration-200">
                       Use 3-30 lowercase letters, numbers, _ or -.
                     </p>
                   )}
@@ -187,7 +195,10 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="auth-email" className="text-ink-2 block text-sm font-medium">
+              <label
+                htmlFor="auth-email"
+                className="text-ink-2 block font-mono text-[10px] font-bold tracking-[0.16em] uppercase"
+              >
                 Email
               </label>
               <input
@@ -201,17 +212,20 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                 spellCheck={false}
                 placeholder="you@example.com"
                 aria-invalid={email.length > 0 && !emailValid}
-                className="border-line bg-page text-ink placeholder:text-faint focus:border-accent focus:bg-surface w-full rounded-lg border px-3.5 py-2.5 text-base transition-colors outline-none"
+                className="border-line bg-page text-ink placeholder:text-faint focus:border-accent w-full rounded-none border px-3.5 py-2.5 font-mono text-sm transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.12)]"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label htmlFor="auth-password" className="text-ink-2 text-sm font-medium">
+                <label
+                  htmlFor="auth-password"
+                  className="text-ink-2 font-mono text-[10px] font-bold tracking-[0.16em] uppercase"
+                >
                   Password
                 </label>
                 {mode === "register" && (
-                  <span className="text-faint font-mono text-xs transition-opacity duration-200">
+                  <span className="text-faint font-mono text-[10px] transition-opacity duration-200">
                     8+ chars
                   </span>
                 )}
@@ -225,7 +239,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 placeholder={mode === "login" ? "Your password" : "Create a password"}
                 aria-invalid={password.length > 0 && !passwordValid}
-                className="border-line bg-page text-ink placeholder:text-faint focus:border-accent focus:bg-surface w-full rounded-lg border px-3.5 py-2.5 text-base transition-colors outline-none"
+                className="border-line bg-page text-ink placeholder:text-faint focus:border-accent w-full rounded-none border px-3.5 py-2.5 font-mono text-sm transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.12)]"
               />
             </div>
           </div>
@@ -233,7 +247,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
           {error && (
             <p
               role="alert"
-              className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-3.5 py-2.5 text-sm"
+              className="border-danger bg-danger-soft text-danger rounded-none border px-3.5 py-2.5 font-mono text-[11px]"
             >
               {error}
             </p>
@@ -242,7 +256,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
           <button
             type="submit"
             disabled={!canSubmit}
-            className="bg-accent hover:bg-accent-hover focus-visible:outline-accent w-full cursor-pointer rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="cyber-cut bg-accent hover:bg-accent-hover focus-visible:outline-accent border-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_22px_rgba(0,240,255,0.3)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {submitting
               ? mode === "login"
@@ -255,21 +269,21 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
 
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="bg-line-soft h-px flex-1" />
-            <span className="text-muted text-xs font-medium uppercase">or</span>
+            <span className="text-muted font-mono text-[10px] tracking-[0.2em] uppercase">or</span>
             <span className="bg-line-soft h-px flex-1" />
           </div>
 
           <a
             href={loginUrl}
-            className="border-line bg-surface text-ink hover:bg-subtle focus-visible:outline-accent flex w-full items-center justify-center gap-2.5 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent flex w-full items-center justify-center gap-2.5 rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <GitHubIcon />
             Continue with GitHub
           </a>
         </form>
 
-        <p className="text-muted text-center text-sm">
-          <a href="/" className="text-ink hover:text-accent font-medium transition-colors">
+        <p className="text-muted text-center font-mono text-[11px]">
+          <a href="/" className="text-ink hover:text-accent font-bold transition-colors">
             Back to player
           </a>
         </p>

@@ -487,7 +487,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="bg-page text-ink relative isolate flex h-screen w-screen overflow-hidden">
+    <div className="app-canvas text-ink relative isolate flex h-screen w-screen gap-2 overflow-hidden p-2">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
@@ -498,17 +498,17 @@ export default function App() {
         onLogin={() => window.location.assign("/login")}
       />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="cyber-panel cyber-frame border-line flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border">
         {engineError && (
           <div
             role="status"
-            className="border-danger/20 bg-danger-soft text-danger mx-6 mt-4 flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-xs"
+            className="border-danger bg-danger-soft text-danger mx-6 mt-4 flex items-center justify-between gap-3 border px-4 py-2.5 font-mono text-[11px]"
           >
             <span>{engineError}</span>
             <button
               type="button"
               onClick={() => setEngineError(null)}
-              className="text-danger focus-visible:outline-accent cursor-pointer rounded font-mono text-[11px] font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-danger focus-visible:outline-accent cursor-pointer rounded-none font-mono text-[10px] font-bold tracking-[0.16em] uppercase hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Dismiss
             </button>
@@ -520,9 +520,9 @@ export default function App() {
             fallback={
               <div
                 role="status"
-                className="text-muted flex min-w-0 flex-1 items-center justify-center font-mono text-xs tracking-[0.18em] uppercase"
+                className="text-accent flex min-w-0 flex-1 animate-pulse items-center justify-center font-mono text-[11px] tracking-[0.24em] uppercase"
               >
-                Loading…
+                // Loading signal…
               </div>
             }
           >
