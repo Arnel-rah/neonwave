@@ -48,7 +48,7 @@ function EmptyTrendsState() {
       role="status"
       aria-label="No public listens in this period"
       title="No public listens in this period"
-      className="text-muted flex items-center justify-center py-6"
+      className="border-line text-muted flex items-center justify-center border border-dashed py-6"
     >
       <Radio className="h-5 w-5" />
     </div>
@@ -69,14 +69,14 @@ function OwnerAvatar({
       <img
         src={avatarUrl}
         alt={username}
-        className={`${className} border-line shrink-0 rounded-full border object-cover`}
+        className={`${className} border-magenta shrink-0 rounded-none border-2 object-cover`}
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className={`${className} border-line bg-subtle text-ink flex shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold uppercase`}
+      className={`${className} border-magenta bg-subtle text-magenta flex shrink-0 items-center justify-center rounded-none border font-mono text-[10px] font-bold uppercase`}
     >
       {username.slice(0, 1)}
     </span>
@@ -105,32 +105,34 @@ function TrackTile({
       }`}
     >
       <div
-        className={`bg-subtle relative aspect-square w-full overflow-hidden rounded-lg border transition-colors ${
-          isPlaying ? "border-accent/60" : "border-line group-hover:border-faint"
+        className={`bg-subtle relative aspect-square w-full overflow-hidden rounded-none border-2 transition-colors ${
+          isPlaying
+            ? "border-accent shadow-[0_0_22px_rgba(0,240,255,0.24)]"
+            : "border-line group-hover:border-magenta"
         }`}
       >
         <Cover url={track.coverUrl} alt={track.title} className="h-full w-full object-cover" />
         <StatusIcon
           aria-hidden="true"
-          className={`absolute right-3 bottom-3 h-5 w-5 transition-opacity duration-150 ${
+          className={`absolute right-3 bottom-3 h-6 w-6 transition-opacity duration-150 ${
             isPlaying
-              ? "fill-accent text-accent opacity-100"
-              : "fill-white text-white opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] group-hover:opacity-100 group-focus-visible:opacity-100"
+              ? "fill-accent text-accent opacity-100 drop-shadow-[0_0_8px_rgba(0,240,255,0.9)]"
+              : "fill-accent text-accent opacity-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)] group-hover:opacity-100 group-focus-visible:opacity-100"
           }`}
         />
       </div>
 
       <div className="min-w-0 px-0.5">
         <p
-          className={`truncate text-[15px] font-semibold transition-colors ${
-            isPlaying ? "text-accent" : "text-ink group-hover:text-ink"
+          className={`font-display truncate text-xs font-bold tracking-[0.02em] uppercase transition-colors ${
+            isPlaying ? "neon-cyan" : "text-ink group-hover:text-magenta"
           }`}
         >
           {track.title}
         </p>
-        <div className="text-muted mt-0.5 flex items-center justify-between gap-2 text-xs">
+        <div className="text-muted mt-1 flex items-center justify-between gap-2 font-mono text-[11px]">
           <span className="truncate">{track.artist}</span>
-          <span className="text-muted shrink-0 text-[11px] tabular-nums">
+          <span className="text-muted shrink-0 text-[10px] tabular-nums">
             {formatDuration(track.duration)}
           </span>
         </div>
@@ -162,24 +164,24 @@ function PublicPlaylistDetail({
   }
 
   return (
-    <main className="bg-page h-full min-w-0 flex-1 space-y-7 overflow-y-auto px-7 py-6 font-sans">
+    <main className="h-full min-w-0 flex-1 space-y-7 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <button
         type="button"
         onClick={onBack}
-        className="text-muted hover:text-ink inline-flex cursor-pointer items-center gap-1.5 text-sm transition-colors"
+        className="text-muted hover:border-accent hover:text-accent inline-flex cursor-pointer items-center gap-1.5 border border-transparent px-2 py-1 font-mono text-[11px] tracking-[0.14em] uppercase transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         All playlists
       </button>
 
       {loading && !data && (
-        <div aria-hidden="true" className="border-line h-36 animate-pulse border-b" />
+        <div aria-hidden="true" className="border-line bg-subtle/60 h-36 animate-pulse border-b" />
       )}
 
       {error && !data && (
         <p
           role="alert"
-          className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
+          className="border-danger bg-danger-soft text-danger rounded-none border px-4 py-3 font-mono text-xs"
         >
           {describeError(error)}
         </p>
@@ -187,52 +189,54 @@ function PublicPlaylistDetail({
 
       {data && (
         <>
-          <header className="border-line flex flex-wrap items-end gap-6 border-b pb-7">
+          <header className="cyber-hero cyber-frame border-line flex flex-wrap items-end gap-6 overflow-hidden border p-6">
             <Cover
               url={data.cover_url}
               alt={data.name}
-              className="border-line h-36 w-36 shrink-0 rounded-lg border"
+              className="border-accent h-36 w-36 shrink-0 rounded-none border-2 shadow-[8px_8px_0_0_rgba(255,43,214,0.3)]"
             />
             <div className="min-w-0 flex-1 space-y-2.5">
-              <p className="text-accent inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-widest uppercase">
+              <p className="neon-magenta inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
                 <Globe className="h-3 w-3" />
                 Public playlist
               </p>
-              <h1 className="text-ink truncate text-4xl font-bold tracking-tight">{data.name}</h1>
-              <p className="text-muted line-clamp-2 max-w-2xl text-sm">
+              <h1 className="chromatic-text text-ink font-display truncate text-3xl font-black tracking-tight uppercase sm:text-4xl">
+                {data.name}
+              </h1>
+              <p className="text-muted line-clamp-2 max-w-2xl font-mono text-xs leading-relaxed">
                 {data.description || "No description"}
               </p>
-              <div className="text-muted flex flex-wrap items-center gap-3 pt-1 text-xs">
+              <div className="text-muted flex flex-wrap items-center gap-3 pt-1 font-mono text-[11px]">
                 <a
                   href={`/u/${data.owner.username}`}
-                  className="text-ink-2 hover:text-accent inline-flex items-center gap-2 font-medium"
+                  className="text-ink-2 hover:text-accent inline-flex items-center gap-2 font-mono font-bold"
                 >
                   <OwnerAvatar username={data.owner.username} avatarUrl={data.owner.avatar_url} />
                   <span>{data.owner.display_name ?? data.owner.username}</span>
                 </a>
-                <span className="text-muted text-[11px] tabular-nums">
+                <span className="text-muted text-[10px] tabular-nums">
                   {data.track_count} {data.track_count === 1 ? "track" : "tracks"} ·{" "}
                   {formatDateTime(data.updated_at)}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 disabled={tracks.length === 0}
                 onClick={() => onPlayQueue(tracks, 0)}
-                className="text-accent hover:text-accent-hover inline-flex cursor-pointer items-center gap-2 py-1 text-base font-semibold transition-colors disabled:opacity-40"
+                className="cyber-cut bg-accent hover:bg-accent-hover focus-visible:outline-accent border-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[11px] font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_22px_rgba(0,240,255,0.35)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <Play className="h-[18px] w-[18px] fill-current" />
+                <Play className="h-3.5 w-3.5 fill-current" />
                 Play all
               </button>
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="text-ink-2 hover:text-ink inline-flex cursor-pointer items-center gap-2 py-1 text-base font-medium transition-colors"
+                className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[11px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <Share2 className="h-[18px] w-[18px]" />
+                <Share2 className="h-3.5 w-3.5" />
                 {copied ? "Copied" : "Share"}
               </button>
             </div>
@@ -241,7 +245,7 @@ function PublicPlaylistDetail({
           {tracks.length === 0 ? (
             <EmptyTrendsState />
           ) : (
-            <ol className="divide-line-soft border-line bg-surface divide-y rounded-xl border px-2">
+            <ol className="divide-line-soft border-line bg-page/55 divide-y border">
               {data.tracks.map((item, index) => {
                 const isCurrent = trackKey(item) === currentKey;
                 return (
@@ -249,13 +253,15 @@ function PublicPlaylistDetail({
                     <button
                       type="button"
                       onClick={() => onPlayQueue(tracks, index)}
-                      className={`focus-visible:ring-accent/50 flex w-full min-w-0 cursor-pointer items-center gap-4 rounded-lg px-2 py-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 ${
-                        isCurrent ? "bg-accent-soft" : "hover:bg-page"
+                      className={`focus-visible:ring-accent/50 flex w-full min-w-0 cursor-pointer items-center gap-4 border-l-2 px-3 py-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 ${
+                        isCurrent
+                          ? "border-accent bg-accent-soft"
+                          : "hover:bg-subtle border-transparent"
                       }`}
                     >
                       <span
-                        className={`w-6 shrink-0 text-center text-sm tabular-nums ${
-                          isCurrent ? "text-accent font-semibold" : "text-muted"
+                        className={`w-6 shrink-0 text-center font-mono text-xs tabular-nums ${
+                          isCurrent ? "text-accent font-bold" : "text-muted"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
@@ -263,22 +269,22 @@ function PublicPlaylistDetail({
                       <Cover
                         url={item.cover_url}
                         alt={item.title}
-                        className="h-11 w-11 shrink-0 rounded-md"
+                        className="border-line h-11 w-11 shrink-0 rounded-none border"
                       />
                       <span className="min-w-0 flex-1">
                         <span
-                          className={`block truncate text-base font-medium ${
-                            isCurrent ? "text-accent" : "text-ink"
+                          className={`font-display block truncate text-sm font-bold tracking-[0.02em] uppercase ${
+                            isCurrent ? "neon-cyan" : "text-ink"
                           }`}
                         >
                           {item.title}
                         </span>
-                        <span className="text-muted block truncate text-sm">
+                        <span className="text-muted block truncate font-mono text-[11px]">
                           {item.artist}
                           {item.album ? ` · ${item.album}` : ""}
                         </span>
                       </span>
-                      <span className="text-muted shrink-0 text-sm tabular-nums">
+                      <span className="text-muted shrink-0 font-mono text-[11px] tabular-nums">
                         {formatDuration(item.duration_s)}
                       </span>
                     </button>
@@ -359,11 +365,16 @@ export function DiscoverView({
     : allPlaylists.slice(0, PLAYLISTS_INITIAL_LIMIT);
 
   return (
-    <main className="bg-page h-full min-w-0 flex-1 space-y-10 overflow-y-auto px-7 py-6 font-sans">
+    <main className="h-full min-w-0 flex-1 space-y-10 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
-        <div className="space-y-1">
-          <h1 className="text-ink text-4xl font-bold tracking-tight">Discover</h1>
-          <p className="text-muted text-sm">
+        <div className="space-y-1.5">
+          <p className="neon-magenta font-mono text-[10px] font-bold tracking-[0.28em] uppercase">
+            // Signal finder
+          </p>
+          <h1 className="chromatic-text text-ink font-display text-3xl font-black tracking-tight uppercase sm:text-4xl">
+            Discover
+          </h1>
+          <p className="text-muted font-mono text-xs">
             {hasLocalLibrary
               ? "Trends, Jamendo releases & community playlists."
               : "Listening charts, independent tracks & community playlists."}
@@ -372,7 +383,7 @@ export function DiscoverView({
 
         <div className="flex w-full items-center gap-3 sm:w-auto">
           <div className="relative min-w-0 flex-1 sm:w-72">
-            <Search className="text-muted pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
+            <Search className="text-accent pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
             <input
               autoComplete="off"
               value={jamendoSearch}
@@ -380,7 +391,7 @@ export function DiscoverView({
                 setJamendoSearch(e.target.value);
                 setShowAllJamendo(false);
               }}
-              className="border-line bg-subtle text-ink placeholder-faint focus:border-accent focus:bg-surface w-full rounded-lg border py-2 pr-9 pl-10 text-sm transition-colors focus:outline-none"
+              className="border-line bg-page/70 text-ink placeholder-faint focus:border-accent w-full rounded-none border py-2 pr-9 pl-10 font-mono text-xs transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.14)]"
               placeholder="Search Jamendo tracks…"
             />
             {jamendoSearch && (
@@ -391,7 +402,7 @@ export function DiscoverView({
                   setShowAllJamendo(false);
                 }}
                 aria-label="Clear Jamendo search"
-                className="text-muted hover:text-ink absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                className="text-muted hover:text-magenta absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -403,7 +414,7 @@ export function DiscoverView({
             onClick={() => setRefreshToken((value) => value + 1)}
             aria-label="Refresh Discover"
             title="Refresh"
-            className="text-muted hover:bg-subtle hover:text-ink inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+            className="border-line bg-page/70 text-muted hover:border-accent hover:text-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-none border transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
           </button>
@@ -413,13 +424,16 @@ export function DiscoverView({
       <TrendsPanel refreshToken={refreshToken} />
 
       <section aria-labelledby="jamendo-catalog-heading" className="space-y-4">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="border-line flex items-baseline justify-between gap-3 border-b pb-2">
           <div>
-            <h2 id="jamendo-catalog-heading" className="text-ink text-2xl font-bold tracking-tight">
+            <h2
+              id="jamendo-catalog-heading"
+              className="neon-cyan font-display text-lg font-extrabold tracking-[0.12em] uppercase"
+            >
               {trimmedQuery ? "Search results" : "Jamendo catalog"}
             </h2>
             {!trimmedQuery && (
-              <p className="text-muted mt-0.5 text-sm">
+              <p className="text-muted mt-1 font-mono text-[11px]">
                 Handpicked independent tracks ready to play.
               </p>
             )}
@@ -429,7 +443,7 @@ export function DiscoverView({
             <button
               type="button"
               onClick={() => setShowAllJamendo((prev) => !prev)}
-              className="text-accent hover:text-accent-hover cursor-pointer text-sm font-medium transition-colors"
+              className="text-accent hover:text-magenta cursor-pointer font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors"
             >
               {showAllJamendo ? "Show less" : `Show all (${jamendoTracks.length})`}
             </button>
@@ -439,7 +453,7 @@ export function DiscoverView({
         {jamendoTracksError && (
           <p
             role="alert"
-            className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
+            className="border-danger bg-danger-soft text-danger rounded-none border px-4 py-3 font-mono text-xs"
           >
             {jamendoTracksError.message}
           </p>
@@ -449,11 +463,14 @@ export function DiscoverView({
           jamendoTracksLoading && !jamendoTracksData ? (
             <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
               {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="bg-subtle aspect-square animate-pulse rounded-lg" />
+                <div
+                  key={index}
+                  className="bg-subtle border-line aspect-square animate-pulse border"
+                />
               ))}
             </div>
           ) : jamendoTracks.length === 0 ? (
-            <div className="text-muted flex items-center justify-center py-6">
+            <div className="text-muted border-line flex items-center justify-center border border-dashed py-6">
               <ListMusic className="h-5 w-5" />
             </div>
           ) : (
@@ -488,10 +505,10 @@ export function DiscoverView({
       </section>
 
       <section aria-labelledby="community-playlists-heading" className="space-y-4">
-        <div className="border-line flex items-baseline justify-between gap-3 border-b pb-3">
+        <div className="border-line flex items-baseline justify-between gap-3 border-b pb-2">
           <h2
             id="community-playlists-heading"
-            className="text-ink text-2xl font-bold tracking-tight"
+            className="neon-cyan font-display text-lg font-extrabold tracking-[0.12em] uppercase"
           >
             Community playlists
           </h2>
@@ -500,7 +517,7 @@ export function DiscoverView({
             <button
               type="button"
               onClick={() => setShowAllPlaylists((prev) => !prev)}
-              className="text-accent hover:text-accent-hover cursor-pointer text-sm font-medium transition-colors"
+              className="text-accent hover:text-magenta cursor-pointer font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors"
             >
               {showAllPlaylists ? "Show less" : `Show all (${allPlaylists.length})`}
             </button>
@@ -510,42 +527,44 @@ export function DiscoverView({
         {error && (
           <p
             role="alert"
-            className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
+            className="border-danger bg-danger-soft text-danger rounded-none border px-4 py-3 font-mono text-xs"
           >
             {describeError(error)}
           </p>
         )}
 
         {loading && !data ? (
-          <div aria-hidden="true" className="grid gap-4 sm:grid-cols-2">
+          <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
             {[0, 1, 2, 3].map((index) => (
-              <div key={index} className="bg-subtle h-20 animate-pulse rounded-xl" />
+              <div key={index} className="bg-subtle border-line h-20 animate-pulse border" />
             ))}
           </div>
         ) : allPlaylists.length === 0 ? (
-          <div className="text-muted flex items-center justify-center py-8">
+          <div className="text-muted border-line flex items-center justify-center border border-dashed py-8">
             <Users className="h-5 w-5" />
           </div>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2">
             {visiblePlaylists.map((playlist) => (
               <li key={playlist.id}>
                 <button
                   type="button"
                   onClick={() => openPlaylist(playlist.id)}
-                  className="group hover:border-line hover:bg-surface focus-visible:ring-accent/50 flex w-full cursor-pointer items-center gap-4 rounded-xl border border-transparent p-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2"
+                  className="group hover:border-magenta hover:bg-subtle focus-visible:ring-accent/50 border-line bg-page/50 flex w-full cursor-pointer items-center gap-3 border p-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2"
                 >
                   <Cover
                     url={playlist.cover_url}
                     alt={playlist.name}
-                    className="border-line-soft h-16 w-16 shrink-0 rounded-lg border"
+                    className="border-line h-16 w-16 shrink-0 rounded-none border"
                   />
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="text-ink truncate text-base font-semibold">{playlist.name}</p>
-                    <p className="text-muted truncate text-xs">
+                    <p className="text-ink group-hover:text-magenta font-display truncate text-xs font-bold tracking-[0.04em] uppercase">
+                      {playlist.name}
+                    </p>
+                    <p className="text-muted truncate font-mono text-[11px]">
                       {playlist.description || "No description"}
                     </p>
-                    <div className="text-muted flex items-center gap-3 text-xs">
+                    <div className="text-muted flex items-center gap-3 font-mono text-[10px]">
                       <span className="inline-flex min-w-0 items-center gap-1.5">
                         <OwnerAvatar
                           username={playlist.owner_username}
@@ -554,7 +573,7 @@ export function DiscoverView({
                         />
                         <span className="truncate">@{playlist.owner_username}</span>
                       </span>
-                      <span className="text-[11px] tabular-nums">
+                      <span className="text-[10px] tabular-nums">
                         {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
                       </span>
                     </div>

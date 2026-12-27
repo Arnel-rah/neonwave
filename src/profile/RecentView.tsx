@@ -22,19 +22,30 @@ export function RecentView({ username, authStatus, onLogin, localTracks }: Recen
   );
 
   return (
-    <main className="bg-page h-full min-w-0 flex-1 space-y-5 overflow-y-auto px-7 py-6 font-sans">
-      <header className="flex items-center gap-2">
-        <h1 className="text-ink text-[22px] font-bold">Recent</h1>
-        <span className="text-muted text-[11px] font-medium tracking-[0.2em] uppercase">
-          History
-        </span>
+    <main className="h-full min-w-0 flex-1 space-y-5 overflow-y-auto bg-transparent px-7 py-6 font-sans">
+      <header className="border-line flex items-end gap-3 border-b pb-3">
+        <div className="space-y-1">
+          <p className="neon-magenta font-mono text-[10px] font-bold tracking-[0.28em] uppercase">
+            // Playback log
+          </p>
+          <div className="flex items-baseline gap-2">
+            <h1 className="chromatic-text text-ink font-display text-2xl font-black tracking-tight uppercase">
+              Recent
+            </h1>
+            <span className="text-muted font-mono text-[10px] font-bold tracking-[0.22em] uppercase">
+              History
+            </span>
+          </div>
+        </div>
       </header>
 
       {authStatus === "loading" ? (
-        <div aria-hidden="true" className="bg-subtle h-15 animate-pulse rounded-xl" />
+        <div aria-hidden="true" className="bg-subtle border-line h-15 animate-pulse border" />
       ) : username === null ? (
-        <div className="space-y-3">
-          <p className="text-muted text-sm">Sign in to see what you have been listening to.</p>
+        <div className="cyber-panel border-line space-y-3 border border-dashed px-6 py-10 text-center">
+          <p className="text-muted font-mono text-xs">
+            Sign in to see what you have been listening to.
+          </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
             Sign in
           </Button>

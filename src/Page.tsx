@@ -19,7 +19,7 @@ function PageFallback() {
   return (
     <main
       role="status"
-      className="bg-page text-muted flex min-h-screen items-center justify-center font-mono text-xs tracking-[0.18em] uppercase"
+      className="app-canvas text-accent flex min-h-screen items-center justify-center font-mono text-xs tracking-[0.18em] uppercase"
     >
       Loading…
     </main>
