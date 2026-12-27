@@ -40,15 +40,22 @@ export function ChooseUsername() {
   }
 
   return (
-    <main className="bg-page text-ink flex h-screen w-screen items-center justify-center overflow-hidden p-6 font-sans">
+    <main className="app-canvas text-ink relative isolate flex h-screen w-screen items-center justify-center overflow-hidden p-6 font-sans">
       <form
         onSubmit={handleSubmit}
-        className="border-line bg-surface w-full max-w-sm space-y-5 rounded-xl border p-6 sm:p-7"
+        className="cyber-panel cyber-frame border-line relative z-10 w-full max-w-sm space-y-5 overflow-hidden border-2 p-6 shadow-[0_0_40px_rgba(0,240,255,0.08)] sm:p-7"
       >
         <header className="space-y-1.5 text-center">
-          <p className="text-ink text-3xl font-bold tracking-tight">Auralis</p>
-          <h1 className="text-ink text-base font-semibold">Choose your username</h1>
-          <p className="text-muted text-xs leading-relaxed">
+          <p className="neon-magenta font-mono text-[10px] font-bold tracking-[0.34em] uppercase">
+            // Retro cyber radio
+          </p>
+          <p className="chromatic-text text-ink font-display text-3xl font-black tracking-[0.08em] uppercase">
+            Auralis
+          </p>
+          <h1 className="text-ink font-mono text-xs font-bold tracking-[0.18em] uppercase">
+            Choose your username
+          </h1>
+          <p className="text-muted font-mono text-[10px] leading-relaxed">
             It will appear on your public profile. 3 to 30 characters: lowercase letters, numbers,
             "_" and "-".
           </p>
@@ -56,11 +63,14 @@ export function ChooseUsername() {
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="username" className="text-ink-2 text-xs font-medium">
+            <label
+              htmlFor="username"
+              className="text-ink-2 font-mono text-[10px] font-bold tracking-[0.16em] uppercase"
+            >
               Username
             </label>
             <span
-              className={`font-mono text-[11px] tabular-nums transition-colors ${
+              className={`font-mono text-[10px] tabular-nums transition-colors ${
                 valid ? "text-accent" : "text-faint"
               }`}
             >
@@ -69,11 +79,11 @@ export function ChooseUsername() {
           </div>
 
           <div
-            className={`bg-page focus-within:border-accent focus-within:bg-surface flex items-center rounded-lg border px-3 py-2.5 transition-colors ${
-              valid ? "border-accent/50" : "border-line"
+            className={`bg-page focus-within:border-accent flex items-center rounded-none border px-3 py-2.5 transition-colors focus-within:shadow-[0_0_16px_rgba(0,240,255,0.12)] ${
+              valid ? "border-accent shadow-[0_0_16px_rgba(0,240,255,0.2)]" : "border-line"
             }`}
           >
-            <span className="text-muted mr-1.5 text-sm select-none">@</span>
+            <span className="text-magenta mr-1.5 font-mono text-sm select-none">@</span>
             <input
               id="username"
               name="username"
@@ -85,37 +95,39 @@ export function ChooseUsername() {
               maxLength={30}
               placeholder="your_username"
               aria-invalid={username.length > 0 && !valid}
-              className="text-ink placeholder:text-faint w-full bg-transparent text-sm outline-none"
+              className="text-ink placeholder:text-faint w-full bg-transparent font-mono text-sm outline-none"
             />
           </div>
 
-          <p className="text-muted truncate text-xs">
+          <p className="text-muted truncate font-mono text-[10px]">
             profile:{" "}
-            <span className={valid ? "text-accent font-medium" : "text-ink-2"}>
+            <span className={valid ? "text-accent font-bold" : "text-ink-2"}>
               /u/{username || "your_username"}
             </span>
           </p>
 
           {username.length > 0 && !valid && (
-            <p className="text-warning text-xs">Invalid format ([a-z0-9_-], 3-30 chars).</p>
+            <p className="text-warning font-mono text-[10px]">
+              Invalid format ([a-z0-9_-], 3-30 chars).
+            </p>
           )}
         </div>
 
         {error && (
           <p
             role="alert"
-            className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-3 py-2 text-xs"
+            className="border-danger bg-danger-soft text-danger rounded-none border px-3 py-2 font-mono text-[11px]"
           >
             {error}
           </p>
         )}
 
         {expired ? (
-          <div role="alert" className="space-y-3 text-sm">
-            <p className="text-warning text-xs">Your signup session has expired.</p>
+          <div role="alert" className="space-y-3">
+            <p className="text-warning font-mono text-[11px]">Your signup session has expired.</p>
             <a
               href="/login"
-              className="bg-accent hover:bg-accent-hover block w-full rounded-lg px-3.5 py-2.5 text-center text-xs font-semibold text-white transition-colors"
+              className="bg-accent hover:bg-accent-hover border-accent block w-full rounded-none border px-3.5 py-2.5 text-center font-mono text-xs font-bold tracking-[0.14em] text-[#041116] uppercase transition-colors"
             >
               Sign in again
             </a>
@@ -124,7 +136,7 @@ export function ChooseUsername() {
           <button
             type="submit"
             disabled={!valid || submitting}
-            className="bg-accent hover:bg-accent-hover focus-visible:outline-accent w-full cursor-pointer rounded-lg px-4 py-2.5 text-xs font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="cyber-cut bg-accent hover:bg-accent-hover focus-visible:outline-accent border-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_22px_rgba(0,240,255,0.3)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
           >
             {submitting ? "Creating account…" : "Create my account"}
           </button>

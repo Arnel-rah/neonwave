@@ -11,16 +11,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent text-white font-semibold hover:bg-accent-hover active:bg-accent-hover focus-visible:outline-accent",
+    "cyber-cut bg-accent text-[#041116] font-mono font-bold uppercase tracking-[0.14em] shadow-[0_0_22px_rgba(0,240,255,0.3)] hover:bg-accent-hover active:bg-accent-hover focus-visible:outline-accent",
   ghost:
-    "border border-transparent bg-transparent text-muted hover:text-ink focus-visible:outline-accent",
+    "border border-transparent bg-transparent font-mono uppercase tracking-[0.12em] text-muted hover:text-accent focus-visible:outline-accent",
   surface:
-    "border border-transparent bg-subtle text-ink font-semibold hover:bg-subtle-hover focus-visible:outline-accent",
+    "border border-line bg-subtle/70 font-mono uppercase tracking-[0.12em] text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-8 px-3.5 text-xs rounded-lg",
-  md: "min-h-10 px-5 text-sm rounded-lg",
+  sm: "min-h-8 px-3.5 text-[11px]",
+  md: "min-h-10 px-5 text-xs",
 };
 
 export const Button: FC<ButtonProps> = ({

@@ -31,10 +31,10 @@ function plural(count: number, singular: string, pluralForm = `${singular}s`): s
 function PlaysStat({ plays }: { plays: number }) {
   return (
     <span className="shrink-0 text-right">
-      <span className="text-ink block text-sm font-semibold tabular-nums">
+      <span className="text-ink block font-mono text-sm font-bold tabular-nums">
         {formatCount(plays)}
       </span>
-      <span className="text-muted block text-[9px] tracking-[0.12em] uppercase">
+      <span className="text-muted block font-mono text-[9px] tracking-[0.12em] uppercase">
         {plays === 1 ? "play" : "plays"}
       </span>
     </span>
@@ -44,7 +44,7 @@ function PlaysStat({ plays }: { plays: number }) {
 function RankNumber({ index }: { index: number }) {
   return (
     <span
-      className={`w-5 shrink-0 text-[11px] font-semibold tabular-nums ${
+      className={`w-5 shrink-0 font-mono text-[10px] font-bold tabular-nums ${
         index === 0 ? "text-accent" : "text-faint"
       }`}
     >
@@ -57,10 +57,10 @@ function ArtistBadge({ artist, highlight }: { artist: string; highlight: boolean
   return (
     <span
       aria-hidden="true"
-      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[10px] font-bold tracking-tight uppercase ${
+      className={`font-display flex h-10 w-10 shrink-0 items-center justify-center border-2 text-[10px] font-bold tracking-tight uppercase ${
         highlight
-          ? "bg-accent-soft text-accent ring-accent/30 ring-1"
-          : "bg-subtle text-ink-2 ring-line ring-1"
+          ? "border-accent bg-accent-soft text-accent shadow-[0_0_16px_rgba(0,240,255,0.25)]"
+          : "border-line bg-subtle text-ink-2"
       }`}
     >
       {artistInitials(artist)}
@@ -78,10 +78,12 @@ function RankingPanel({
   children: ReactNode;
 }) {
   return (
-    <article className="border-line bg-surface rounded-xl border p-5">
-      <h3 className="text-muted text-[11px] font-semibold tracking-[0.18em] uppercase">{title}</h3>
+    <article className="border-line bg-surface/80 rounded-none border-2 p-5">
+      <h3 className="text-magenta font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+        {title}
+      </h3>
       {empty ? (
-        <p className="text-muted mt-3 px-2 py-2 text-sm">No listens yet.</p>
+        <p className="text-muted mt-3 px-2 py-2 font-mono text-[11px]">No listens yet.</p>
       ) : (
         <ol className="mt-3 space-y-1">{children}</ol>
       )}
@@ -93,12 +95,17 @@ function ArtistsRanking({ artists }: { artists: TrendArtist[] }) {
   return (
     <RankingPanel title="Top artists" empty={artists.length === 0}>
       {artists.map((entry, index) => (
-        <li key={entry.artist} className="flex items-center gap-3 rounded-lg px-2 py-2">
+        <li
+          key={entry.artist}
+          className="hover:bg-subtle flex items-center gap-3 rounded-none px-2 py-2 transition-colors"
+        >
           <RankNumber index={index} />
           <ArtistBadge artist={entry.artist} highlight={index === 0} />
           <div className="min-w-0 flex-1">
-            <p className="text-ink truncate text-sm font-medium">{entry.artist}</p>
-            <p className="text-muted mt-0.5 truncate text-[10px]">
+            <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
+              {entry.artist}
+            </p>
+            <p className="text-muted mt-0.5 truncate font-mono text-[10px]">
               {plural(entry.listeners, "listener")} · {formatMinutes(entry.minutes)}
             </p>
           </div>
@@ -115,17 +122,19 @@ function AlbumsRanking({ albums }: { albums: TrendAlbum[] }) {
       {albums.map((entry, index) => (
         <li
           key={`${entry.album}-${entry.artist}`}
-          className="flex items-center gap-3 rounded-lg px-2 py-2"
+          className="hover:bg-subtle flex items-center gap-3 rounded-none px-2 py-2 transition-colors"
         >
           <RankNumber index={index} />
           <Cover
             url={entry.cover_url}
             alt={entry.album}
-            className="border-line-soft h-10 w-10 rounded-lg border"
+            className="border-line h-10 w-10 rounded-none border-2"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-ink truncate text-sm font-medium">{entry.album}</p>
-            <p className="text-muted mt-0.5 truncate text-[10px]">
+            <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
+              {entry.album}
+            </p>
+            <p className="text-muted mt-0.5 truncate font-mono text-[10px]">
               {entry.artist} · {plural(entry.listeners, "listener")}
             </p>
           </div>
@@ -142,17 +151,19 @@ function TracksRanking({ tracks }: { tracks: TrendTrack[] }) {
       {tracks.map((entry, index) => (
         <li
           key={`${entry.title}-${entry.artist}`}
-          className="flex items-center gap-3 rounded-lg px-2 py-2"
+          className="hover:bg-subtle flex items-center gap-3 rounded-none px-2 py-2 transition-colors"
         >
           <RankNumber index={index} />
           <Cover
             url={entry.cover_url}
             alt={entry.title}
-            className="border-line-soft h-10 w-10 rounded-lg border"
+            className="border-line h-10 w-10 rounded-none border-2"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-ink truncate text-sm font-medium">{entry.title}</p>
-            <p className="text-muted mt-0.5 truncate text-[10px]">
+            <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
+              {entry.title}
+            </p>
+            <p className="text-muted mt-0.5 truncate font-mono text-[10px]">
               {entry.artist}
               {entry.album ? ` · ${entry.album}` : ""}
             </p>
@@ -169,12 +180,12 @@ function TrendsSkeleton() {
     <div aria-hidden="true" className="space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[0, 1, 2, 3].map((index) => (
-          <div key={index} className="bg-subtle h-20 animate-pulse rounded-xl" />
+          <div key={index} className="border-line bg-subtle h-20 animate-pulse border-2" />
         ))}
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {[0, 1, 2].map((index) => (
-          <div key={index} className="bg-subtle h-80 animate-pulse rounded-xl" />
+          <div key={index} className="border-line bg-subtle h-80 animate-pulse border-2" />
         ))}
       </div>
     </div>
@@ -195,22 +206,25 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
 
   return (
     <section aria-labelledby="public-trends-heading" className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="text-accent h-5 w-5" aria-hidden="true" />
-            <h2 id="public-trends-heading" className="text-ink text-xl font-bold tracking-tight">
+            <TrendingUp className="text-magenta h-5 w-5" aria-hidden="true" />
+            <h2
+              id="public-trends-heading"
+              className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase"
+            >
               Public trends
             </h2>
           </div>
-          <p className="text-muted mt-1 text-sm">
+          <p className="text-muted mt-1 font-mono text-[11px]">
             What public profiles are listening to across Auralus.
           </p>
         </div>
         <div
           role="tablist"
           aria-label="Trend period"
-          className="border-line bg-subtle flex gap-1 rounded-lg border p-1"
+          className="border-line bg-page flex gap-1 border p-1"
         >
           {PERIODS.map((option) => {
             const active = option.id === period;
@@ -221,8 +235,8 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
-                className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  active ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
+                className={`cursor-pointer px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase transition-colors ${
+                  active ? "bg-accent text-[#041116]" : "text-muted hover:text-magenta"
                 }`}
               >
                 {option.label}
@@ -237,17 +251,19 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
       {error && (
         <p
           role="alert"
-          className="border-danger/20 bg-danger-soft text-danger rounded-lg border px-4 py-3 text-sm"
+          className="border-danger bg-danger-soft text-danger border px-4 py-3 font-mono text-xs"
         >
           {describeError(error)}
         </p>
       )}
 
       {data && data.scrobbles === 0 && (
-        <div className="border-line bg-surface rounded-xl border px-5 py-10 text-center">
-          <TrendingUp className="text-muted mx-auto h-6 w-6" aria-hidden="true" />
-          <p className="text-ink mt-3 text-sm font-medium">No public listens in this period</p>
-          <p className="text-muted mt-1 text-xs">
+        <div className="border-line bg-surface/60 border-2 border-dashed px-5 py-10 text-center">
+          <TrendingUp className="text-magenta mx-auto h-6 w-6" aria-hidden="true" />
+          <p className="text-ink font-display mt-3 text-sm font-bold tracking-wider uppercase">
+            No public listens in this period
+          </p>
+          <p className="text-muted mt-1 font-mono text-[10px]">
             Public profiles will shape these trends as they scrobble.
           </p>
         </div>
@@ -264,13 +280,13 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
             ].map((metric) => (
               <div
                 key={metric.label}
-                className="border-line bg-surface rounded-xl border px-4 py-3"
+                className="border-line bg-surface/80 rounded-none border-2 px-4 py-3"
               >
-                <dt className="text-muted text-[10px] font-medium tracking-[0.14em] uppercase">
+                <dt className="text-muted font-mono text-[9px] font-bold tracking-[0.16em] uppercase">
                   {metric.label}
                 </dt>
                 <dd
-                  className={`mt-1 text-2xl font-bold tracking-tight tabular-nums ${metric.accent}`}
+                  className={`font-display mt-1 text-2xl font-black tracking-tight tabular-nums ${metric.accent}`}
                 >
                   {formatCount(metric.value)}
                 </dd>
