@@ -487,7 +487,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app-canvas text-ink relative isolate flex h-screen w-screen gap-2 overflow-hidden p-2">
+    <div className="app-canvas text-ink relative isolate flex h-screen w-screen overflow-hidden">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
@@ -498,7 +498,7 @@ export default function App() {
         onLogin={() => window.location.assign("/login")}
       />
 
-      <div className="cyber-panel cyber-frame border-line flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         {engineError && (
           <div
             role="status"

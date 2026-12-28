@@ -148,7 +148,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
           aria-valuemax={safeDuration}
           aria-valuenow={safeCurrentTime}
           aria-valuetext={`${formatDuration(safeCurrentTime)} of ${formatDuration(safeDuration)}`}
-          className="focus-visible:ring-accent/60 border-line/60 flex h-8 cursor-pointer items-center gap-0.75 border-y focus:outline-none focus-visible:ring-2 [@media(max-height:600px)]:h-5"
+          className="focus-visible:ring-accent/60 flex h-8 cursor-pointer items-center gap-0.75 focus:outline-none focus-visible:ring-2 [@media(max-height:600px)]:h-5"
         >
           {bars.map((height, idx) => {
             const barRatio = idx / bars.length;
@@ -222,7 +222,7 @@ interface TransportControlsProps {
 const tap = { scale: 0.88 };
 
 const SKIP_BUTTON_CLASS =
-  "w-10 h-10 rounded-none border border-line bg-page/60 flex items-center justify-center text-ink-2 transition-colors duration-150 hover:border-accent hover:text-accent cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  "w-10 h-10 rounded-none flex items-center justify-center text-ink-2 transition-colors duration-150 hover:text-accent cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
 const TransportControls: FC<TransportControlsProps> = ({
   isPlaying,
@@ -240,7 +240,7 @@ const TransportControls: FC<TransportControlsProps> = ({
         <IconButton
           active={shuffle}
           aria-label="Toggle shuffle"
-          className={`border p-2 transition-colors ${shuffle ? "border-magenta" : "border-line"}`}
+          className={`p-2 transition-colors ${shuffle ? "text-magenta" : ""}`}
           onClick={onToggleShuffle}
         >
           <Shuffle className="h-4 w-4" />
@@ -305,7 +305,7 @@ const TransportControls: FC<TransportControlsProps> = ({
         <IconButton
           active={repeatMode !== "OFF"}
           aria-label={`Repeat mode: ${repeatMode.toLowerCase()}`}
-          className={`relative border p-2 transition-colors ${repeatMode !== "OFF" ? "border-magenta" : "border-line"}`}
+          className={`relative p-2 transition-colors ${repeatMode !== "OFF" ? "text-magenta" : ""}`}
           onClick={onCycleRepeat}
         >
           <Repeat className="h-4 w-4" />
@@ -392,7 +392,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                       {String(idx + 1).padStart(2, "0")}
                     </span>
 
-                    <div className="border-line bg-subtle h-9 w-9 shrink-0 overflow-hidden border [@media(max-height:600px)]:h-6 [@media(max-height:600px)]:w-6">
+                    <div className="bg-subtle h-9 w-9 shrink-0 overflow-hidden [@media(max-height:600px)]:h-6 [@media(max-height:600px)]:w-6">
                       <img
                         src={track.coverUrl}
                         alt={track.title}
@@ -512,7 +512,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         variants={container}
         initial="hidden"
         animate="show"
-        className="border-line bg-page/45 flex h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden border-l px-5 py-5 font-sans select-none xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
+        className="flex h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden px-5 py-5 font-sans select-none xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
@@ -573,7 +573,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
             <motion.div
               animate={{ scale: isPlaying ? 1 : 0.98 }}
               transition={{ type: "spring", stiffness: 180, damping: 20 }}
-              className="cyber-scanlines border-accent bg-subtle relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden border-2 shadow-[8px_8px_0_0_rgba(255,43,214,0.28),0_0_26px_rgba(0,240,255,0.16)] [@media(max-height:600px)]:max-w-[16vh]"
+              className="cyber-scanlines bg-subtle relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden [@media(max-height:600px)]:max-w-[16vh]"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
