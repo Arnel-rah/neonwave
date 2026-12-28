@@ -168,7 +168,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
       <div className="mx-auto max-w-4xl space-y-7">
         <header className="border-line border-b pb-5">
           <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
-            // Signal network
+            Signal network
           </p>
           <h1 className="chromatic-text text-ink font-display mt-1 text-3xl font-black tracking-tight uppercase">
             Friends
