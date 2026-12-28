@@ -47,7 +47,7 @@ export function RecentList({
         role="alert"
         className="border-danger bg-danger-soft text-danger border px-4 py-3.5 font-mono text-xs"
       >
-        <p className="text-[10px] font-bold tracking-[0.18em] uppercase">History unavailable</p>
+        <p className="text-[12px] font-bold tracking-[0.18em] uppercase">History unavailable</p>
         <p className="text-ink-2 mt-1">{describeError(list.error)}</p>
       </div>
     );
@@ -59,7 +59,7 @@ export function RecentList({
         <p className="text-ink font-display text-xs font-bold tracking-wide uppercase">
           No listens yet
         </p>
-        <p className="text-muted mt-1 font-mono text-[10px]">
+        <p className="text-muted mt-1 font-mono text-[12px]">
           Play a track to start building your scrobble timeline.
         </p>
       </div>
@@ -91,7 +91,7 @@ export function RecentList({
                   <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
                     {item.title}
                   </p>
-                  <p className="text-muted truncate font-mono text-[10px]">
+                  <p className="text-muted truncate font-mono text-[12px]">
                     {item.artist}
                     {item.album ? (
                       <>
@@ -102,7 +102,7 @@ export function RecentList({
                   </p>
                 </div>
 
-                <div className="w-28 shrink-0 text-right font-mono text-[10px] tabular-nums">
+                <div className="w-28 shrink-0 text-right font-mono text-[12px] tabular-nums">
                   <p className="text-ink-2">
                     {formatDuration(item.listened_s)}
                     <span className="text-faint"> / </span>
@@ -112,7 +112,7 @@ export function RecentList({
                     <div aria-hidden="true" className="bg-subtle h-1 w-10 overflow-hidden">
                       <div className="bg-accent h-full" style={{ width: `${pct}%` }} />
                     </div>
-                    <span className="text-muted truncate text-[9px]">
+                    <span className="text-muted truncate text-[12px]">
                       {formatDateTime(item.played_at)}
                     </span>
                   </div>
