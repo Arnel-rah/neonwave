@@ -1,7 +1,6 @@
 import { useEffect, useRef, type FC, type ReactNode } from "react";
 import {
   AudioLines,
-  Search,
   FolderOpen,
   Home,
   LayoutGrid,
@@ -21,7 +20,6 @@ import type { NavSection } from "../types/music";
 interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
-  onFocusSearch: () => void;
   onImportFolder: (files: FileList) => void;
   user: AuthUser | null;
   authStatus: AuthStatus;
@@ -178,7 +176,6 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
 export const Sidebar: FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
-  onFocusSearch,
   onImportFolder,
   user,
   authStatus,
@@ -206,16 +203,6 @@ export const Sidebar: FC<SidebarProps> = ({
           </p>
         </div>
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label="Search music"
-            title="Search music"
-            onClick={onFocusSearch}
-            className="text-muted hover:text-accent focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <Search className="h-4 w-4" />
-          </button>
-
           <input
             ref={folderInputRef}
             type="file"
