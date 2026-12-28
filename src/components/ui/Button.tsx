@@ -19,7 +19,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-8 px-3.5 text-[11px]",
+  sm: "min-h-8 px-3.5 text-[13px]",
   md: "min-h-10 px-5 text-xs",
 };
 

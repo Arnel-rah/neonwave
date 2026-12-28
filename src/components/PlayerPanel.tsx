@@ -192,7 +192,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         </div>
         {hoverRatio !== null && (
           <div
-            className="border-line bg-page text-accent pointer-events-none absolute -top-7 z-10 -translate-x-1/2 rounded-none border px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums shadow-[0_0_12px_rgba(0,240,255,0.25)]"
+            className="border-line bg-page text-accent pointer-events-none absolute -top-7 z-10 -translate-x-1/2 rounded-none border px-2 py-0.5 font-mono text-[12px] font-medium tabular-nums shadow-[0_0_12px_rgba(0,240,255,0.25)]"
             style={{ left: `${clamp(hoverRatio * 100, 6, 94)}%` }}
           >
             {formatDuration(Math.round(hoverRatio * safeDuration))}
@@ -316,7 +316,7 @@ const TransportControls: FC<TransportControlsProps> = ({
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 transition={SPRING}
-                className="bg-magenta absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-none font-mono text-[9px] leading-none font-bold text-[#100318]"
+                className="bg-magenta absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-none font-mono text-[12px] leading-none font-bold text-[#100318]"
               >
                 1
               </motion.span>
@@ -353,10 +353,10 @@ const NextSongsList: FC<NextSongsListProps> = ({
       className="min-h-0 space-y-3 [@media(max-height:600px)]:space-y-2"
     >
       <div className="border-line flex items-end justify-between border-b pb-2">
-        <h3 className="neon-cyan font-display text-[11px] font-extrabold tracking-[0.2em] uppercase">
+        <h3 className="neon-cyan font-display text-[13px] font-extrabold tracking-[0.2em] uppercase">
           Next Songs
         </h3>
-        <span className="text-magenta font-mono text-[10px] font-bold tabular-nums">
+        <span className="text-magenta font-mono text-[12px] font-bold tabular-nums">
           {String(tracks.length).padStart(2, "0")}
         </span>
       </div>
@@ -385,7 +385,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`w-4 shrink-0 font-mono text-[11px] tabular-nums ${
+                      className={`w-4 shrink-0 font-mono text-[13px] tabular-nums ${
                         isCurrent ? "text-accent" : "text-faint"
                       }`}
                     >
@@ -402,13 +402,13 @@ const NextSongsList: FC<NextSongsListProps> = ({
 
                     <div className="min-w-0">
                       <p
-                        className={`font-display truncate text-xs leading-snug font-bold tracking-[0.02em] uppercase [@media(max-height:600px)]:text-[11px] ${
+                        className={`font-display truncate text-xs leading-snug font-bold tracking-[0.02em] uppercase [@media(max-height:600px)]:text-[13px] ${
                           isCurrent ? "neon-cyan" : "text-ink group-hover:text-magenta"
                         }`}
                       >
                         {track.title}
                       </p>
-                      <p className="text-muted truncate text-xs leading-snug [@media(max-height:600px)]:text-[11px]">
+                      <p className="text-muted truncate text-xs leading-snug [@media(max-height:600px)]:text-[13px]">
                         {track.artist}
                       </p>
                     </div>
@@ -417,7 +417,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                   {isCurrent && isPlaying ? (
                     <PlayingBars className="h-3.5 shrink-0" />
                   ) : (
-                    <span className="text-muted shrink-0 font-mono text-xs tabular-nums [@media(max-height:600px)]:text-[11px]">
+                    <span className="text-muted shrink-0 font-mono text-xs tabular-nums [@media(max-height:600px)]:text-[13px]">
                       {formatDuration(track.duration)}
                     </span>
                   )}
@@ -516,7 +516,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
-            <h2 className="neon-cyan font-display text-[11px] font-extrabold tracking-[0.2em] uppercase">
+            <h2 className="neon-cyan font-display text-[13px] font-extrabold tracking-[0.2em] uppercase">
               Now Playing
             </h2>
             <div className="flex items-center gap-0.5">
