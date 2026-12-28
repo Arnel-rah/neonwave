@@ -25,14 +25,14 @@ export function RecentView({ username, authStatus, onLogin, localTracks }: Recen
     <main className="h-full min-w-0 flex-1 space-y-5 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <header className="border-line flex items-end gap-3 border-b pb-3">
         <div className="space-y-1">
-          <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
+          <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
             Playback log
           </p>
           <div className="flex items-baseline gap-2">
             <h1 className="chromatic-text text-ink font-display text-2xl font-black tracking-tight uppercase">
               Recent
             </h1>
-            <span className="text-muted font-mono text-[12px] font-bold tracking-[0.22em] uppercase">
+            <span className="text-muted font-mono text-[13px] font-bold tracking-[0.22em] uppercase">
               History
             </span>
           </div>

@@ -34,7 +34,7 @@ function PlaysStat({ plays }: { plays: number }) {
       <span className="text-ink block font-mono text-sm font-bold tabular-nums">
         {formatCount(plays)}
       </span>
-      <span className="text-muted block font-mono text-[12px] tracking-[0.12em] uppercase">
+      <span className="text-muted block font-mono text-[13px] tracking-[0.12em] uppercase">
         {plays === 1 ? "play" : "plays"}
       </span>
     </span>
@@ -44,7 +44,7 @@ function PlaysStat({ plays }: { plays: number }) {
 function RankNumber({ index }: { index: number }) {
   return (
     <span
-      className={`w-5 shrink-0 font-mono text-[12px] font-bold tabular-nums ${
+      className={`w-5 shrink-0 font-mono text-[13px] font-bold tabular-nums ${
         index === 0 ? "text-accent" : "text-faint"
       }`}
     >
@@ -57,7 +57,7 @@ function ArtistBadge({ artist, highlight }: { artist: string; highlight: boolean
   return (
     <span
       aria-hidden="true"
-      className={`font-display flex h-10 w-10 shrink-0 items-center justify-center border-2 text-[12px] font-bold tracking-tight uppercase ${
+      className={`font-display flex h-10 w-10 shrink-0 items-center justify-center border-2 text-[13px] font-bold tracking-tight uppercase ${
         highlight
           ? "border-accent bg-accent-soft text-accent shadow-[0_0_16px_rgba(0,240,255,0.25)]"
           : "border-line bg-subtle text-ink-2"
@@ -79,11 +79,11 @@ function RankingPanel({
 }) {
   return (
     <article className="border-line bg-surface/80 rounded-none border-2 p-5">
-      <h3 className="text-magenta font-mono text-[12px] font-bold tracking-[0.2em] uppercase">
+      <h3 className="text-magenta font-mono text-[13px] font-bold tracking-[0.2em] uppercase">
         {title}
       </h3>
       {empty ? (
-        <p className="text-muted mt-3 px-2 py-2 font-mono text-[13px]">No listens yet.</p>
+        <p className="text-muted mt-3 px-2 py-2 font-mono text-[14px]">No listens yet.</p>
       ) : (
         <ol className="mt-3 space-y-1">{children}</ol>
       )}
@@ -105,7 +105,7 @@ function ArtistsRanking({ artists }: { artists: TrendArtist[] }) {
             <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
               {entry.artist}
             </p>
-            <p className="text-muted mt-0.5 truncate font-mono text-[12px]">
+            <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
               {plural(entry.listeners, "listener")} · {formatMinutes(entry.minutes)}
             </p>
           </div>
@@ -134,7 +134,7 @@ function AlbumsRanking({ albums }: { albums: TrendAlbum[] }) {
             <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
               {entry.album}
             </p>
-            <p className="text-muted mt-0.5 truncate font-mono text-[12px]">
+            <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
               {entry.artist} · {plural(entry.listeners, "listener")}
             </p>
           </div>
@@ -163,7 +163,7 @@ function TracksRanking({ tracks }: { tracks: TrendTrack[] }) {
             <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
               {entry.title}
             </p>
-            <p className="text-muted mt-0.5 truncate font-mono text-[12px]">
+            <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
               {entry.artist}
               {entry.album ? ` · ${entry.album}` : ""}
             </p>
@@ -217,7 +217,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
               Public trends
             </h2>
           </div>
-          <p className="text-muted mt-1 font-mono text-[13px]">
+          <p className="text-muted mt-1 font-mono text-[14px]">
             What public profiles are listening to across Auralus.
           </p>
         </div>
@@ -235,7 +235,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
-                className={`cursor-pointer px-3 py-1.5 font-mono text-[12px] font-bold tracking-[0.1em] uppercase transition-colors ${
+                className={`cursor-pointer px-3 py-1.5 font-mono text-[13px] font-bold tracking-[0.1em] uppercase transition-colors ${
                   active ? "bg-accent/15 text-accent" : "text-muted hover:text-magenta"
                 }`}
               >
@@ -263,7 +263,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
           <p className="text-ink font-display mt-3 text-sm font-bold tracking-wider uppercase">
             No public listens in this period
           </p>
-          <p className="text-muted mt-1 font-mono text-[12px]">
+          <p className="text-muted mt-1 font-mono text-[13px]">
             Public profiles will shape these trends as they scrobble.
           </p>
         </div>
@@ -282,7 +282,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
                 key={metric.label}
                 className="border-line bg-surface/80 rounded-none border-2 px-4 py-3"
               >
-                <dt className="text-muted font-mono text-[12px] font-bold tracking-[0.16em] uppercase">
+                <dt className="text-muted font-mono text-[13px] font-bold tracking-[0.16em] uppercase">
                   {metric.label}
                 </dt>
                 <dd

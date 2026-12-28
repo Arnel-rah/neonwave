@@ -63,7 +63,7 @@ const NavGroup: FC<NavGroupProps> = ({
   return (
     <div className={`flex w-full flex-col space-y-2 ${title ? "pt-1" : ""}`}>
       {title && (
-        <p className="text-faint px-2 font-mono text-[12px] font-bold tracking-[0.26em] uppercase">
+        <p className="text-faint px-2 font-mono text-[13px] font-bold tracking-[0.26em] uppercase">
           {title}
         </p>
       )}
@@ -128,14 +128,14 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
           <p className="text-ink font-display text-xs font-bold tracking-[0.08em] uppercase">
             Guest
           </p>
-          <p className="text-muted mt-1 font-mono text-[12px] leading-tight">
+          <p className="text-muted mt-1 font-mono text-[13px] leading-tight">
             Sign in to track your plays
           </p>
         </div>
         <button
           type="button"
           onClick={onLogin}
-          className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 border px-3 py-2 font-mono text-[13px] font-bold tracking-[0.12em] uppercase transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 border px-3 py-2 font-mono text-[14px] font-bold tracking-[0.12em] uppercase transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <LogIn className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">Sign in</span>
@@ -163,7 +163,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <p className="text-ink group-hover:text-accent font-display truncate text-xs font-bold tracking-[0.04em] uppercase transition-colors">
           {user.display_name ?? user.username}
         </p>
-        <p className="text-muted mt-1 truncate font-mono text-[12px] leading-tight">
+        <p className="text-muted mt-1 truncate font-mono text-[13px] leading-tight">
           @{user.username}
         </p>
       </div>

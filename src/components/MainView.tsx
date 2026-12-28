@@ -210,7 +210,7 @@ export const MainView: React.FC<MainViewProps> = ({
   const heroCoverUrl = heroTrack.coverUrl || currentTrack.coverUrl;
 
   return (
-    <main className="text-ink h-full min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[15px]">
+    <main className="text-ink h-full min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[16px]">
       <header className="flex flex-wrap items-center justify-between gap-4">
         {searchOpen ? (
           <div className="border-line focus-within:border-accent flex h-10 w-full max-w-sm items-center gap-2 rounded-xl border bg-white/[0.02] px-3.5 transition-colors">
@@ -238,11 +238,11 @@ export const MainView: React.FC<MainViewProps> = ({
           <button
             type="button"
             onClick={() => onToggleSearch(true)}
-            className="text-muted hover:text-accent hover:border-accent/40 flex h-10 w-full max-w-sm cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 font-mono text-[13px] tracking-[0.1em] uppercase transition-colors"
+            className="text-muted hover:text-accent hover:border-accent/40 flex h-10 w-full max-w-sm cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 font-mono text-[14px] tracking-[0.1em] uppercase transition-colors"
           >
             <Search className="text-accent h-4 w-4 shrink-0" />
             <span>Search</span>
-            <span className="text-accent/80 ml-auto text-[12px]">^K</span>
+            <span className="text-accent/80 ml-auto text-[13px]">^K</span>
           </button>
         )}
 
@@ -511,15 +511,15 @@ export const MainView: React.FC<MainViewProps> = ({
                         >
                           {track.title}
                         </p>
-                        <p className="text-muted truncate font-mono text-[13px]">{track.artist}</p>
+                        <p className="text-muted truncate font-mono text-[14px]">{track.artist}</p>
                       </div>
                     </div>
 
-                    <span className="text-muted hidden truncate font-mono text-[13px] sm:block">
+                    <span className="text-muted hidden truncate font-mono text-[14px] sm:block">
                       {track.album}
                     </span>
 
-                    <span className="text-muted text-right font-mono text-[13px] tabular-nums">
+                    <span className="text-muted text-right font-mono text-[14px] tabular-nums">
                       {formatDuration(track.duration)}
                     </span>
                   </button>
