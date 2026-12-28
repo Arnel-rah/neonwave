@@ -425,7 +425,7 @@ function PlaylistDetailPanel({
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void handleDelete()}
-                  className="cyber-cut bg-danger border-danger hover:bg-danger/85 inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3.5 font-mono text-[12px] font-bold tracking-[0.12em] text-[#16040a] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cyber-cut border-danger/60 bg-danger-soft text-danger hover:border-danger inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3.5 font-mono text-[13px] font-bold tracking-[0.1em] uppercase transition-colors hover:bg-[#4a1024] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Confirm delete
