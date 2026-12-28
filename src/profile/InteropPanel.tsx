@@ -17,7 +17,7 @@ const secondaryButton =
   "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-line bg-subtle px-3.5 py-2 font-mono text-[12px] font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:border-magenta hover:text-magenta disabled:cursor-not-allowed disabled:opacity-50";
 
 const primaryButton =
-  "cyber-cut inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent bg-accent px-3.5 py-2 font-mono text-[12px] font-bold tracking-[0.12em] text-[#041116] uppercase shadow-[0_0_18px_rgba(0,240,255,0.25)] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
+  "cyber-cut inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent/50 bg-accent-soft px-3.5 py-2 font-mono text-[13px] font-bold tracking-[0.1em] text-accent uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:border-accent hover:bg-[#0a3d50] hover:text-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 const inputClass =
   "w-full rounded-none border-2 border-line bg-page px-3 py-2 font-mono text-xs text-ink transition-colors outline-none placeholder:text-faint focus:border-accent focus:bg-surface";

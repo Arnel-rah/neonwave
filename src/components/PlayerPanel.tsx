@@ -267,8 +267,8 @@ const TransportControls: FC<TransportControlsProps> = ({
           transition={SPRING}
           className={`cyber-cut focus-visible:ring-accent/60 relative flex h-12 w-12 cursor-pointer items-center justify-center border transition-colors duration-200 focus:outline-none focus-visible:ring-2 ${
             isPlaying
-              ? "border-accent bg-accent hover:bg-accent-hover text-[#041116] shadow-[0_0_24px_rgba(0,240,255,0.5)]"
-              : "border-magenta bg-magenta hover:bg-magenta-hover text-[#100318] shadow-[0_0_22px_rgba(255,43,214,0.4)]"
+              ? "border-accent/60 bg-accent-soft hover:border-accent text-accent shadow-[0_0_16px_rgba(0,240,255,0.15)] hover:bg-[#0a3d50]"
+              : "border-magenta/60 bg-magenta-soft hover:border-magenta text-magenta shadow-[0_0_16px_rgba(255,43,214,0.15)] hover:bg-[#4a0f4a]"
           }`}
         >
           <AnimatePresence mode="wait" initial={false}>
