@@ -52,14 +52,14 @@ export const TrackCard: FC<TrackCardProps> = ({
 
         {!isActive && (
           <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-colors duration-200 group-hover:bg-[#070311]/55 group-hover:opacity-100 group-focus-visible:bg-[#070311]/55 group-focus-visible:opacity-100">
-            <span className="cyber-cut bg-accent border-accent flex h-10 w-10 translate-y-1 items-center justify-center border text-[#041116] shadow-[0_0_20px_rgba(0,240,255,0.55)] transition-transform duration-200 group-hover:translate-y-0">
+            <span className="cyber-cut border-accent/60 bg-accent-soft text-accent flex h-10 w-10 translate-y-1 items-center justify-center border shadow-[0_0_14px_rgba(0,240,255,0.2)] transition-transform duration-200 group-hover:translate-y-0">
               <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
             </span>
           </span>
         )}
 
         {isActive && (
-          <span className="cyber-cut bg-accent border-accent absolute bottom-2 left-2 flex h-8 w-8 items-center justify-center border text-[#041116] shadow-[0_0_18px_rgba(0,240,255,0.5)]">
+          <span className="cyber-cut border-accent/60 bg-accent-soft text-accent absolute bottom-2 left-2 flex h-8 w-8 items-center justify-center border shadow-[0_0_12px_rgba(0,240,255,0.18)]">
             {showPlaying ? (
               <PlayingBars className="h-3" />
             ) : (

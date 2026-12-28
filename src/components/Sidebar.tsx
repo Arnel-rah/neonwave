@@ -135,10 +135,10 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <button
           type="button"
           onClick={onLogin}
-          className="cyber-cut bg-accent focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 px-3 py-2 font-mono text-[12px] font-bold tracking-[0.18em] text-[#041116] uppercase transition-all duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 border px-3 py-2 font-mono text-[13px] font-bold tracking-[0.12em] uppercase transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <LogIn className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Sign in</span>
+          <LogIn className="h-4 w-4 shrink-0" />
+          <span className="whitespace-nowrap">Sign in</span>
         </button>
       </div>
     );

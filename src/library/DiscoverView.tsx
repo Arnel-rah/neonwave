@@ -226,7 +226,7 @@ function PublicPlaylistDetail({
                 type="button"
                 disabled={tracks.length === 0}
                 onClick={() => onPlayQueue(tracks, 0)}
-                className="cyber-cut bg-accent hover:bg-accent-hover focus-visible:outline-accent border-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[13px] font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_22px_rgba(0,240,255,0.35)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 Play all
