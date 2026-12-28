@@ -130,7 +130,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                 role="tab"
                 aria-selected={mode === tab}
                 onClick={() => switchMode(tab)}
-                className={`relative z-10 cursor-pointer rounded-none px-3 py-2 font-mono text-[13px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 ${
+                className={`relative z-10 cursor-pointer rounded-none px-3 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 ${
                   mode === tab ? "text-accent" : "text-muted hover:text-magenta"
                 }`}
               >
@@ -153,12 +153,12 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="auth-username"
-                      className="text-ink-2 font-mono text-[12px] font-bold tracking-[0.16em] uppercase"
+                      className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
                     >
                       Username
                     </label>
                     <span
-                      className={`font-mono text-[12px] tabular-nums transition-colors duration-200 ${
+                      className={`font-mono text-[13px] tabular-nums transition-colors duration-200 ${
                         usernameValid ? "text-accent" : "text-faint"
                       }`}
                     >
@@ -183,7 +183,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                     />
                   </div>
                   {username.length > 0 && !usernameValid && (
-                    <p className="text-warning font-mono text-[12px] transition-opacity duration-200">
+                    <p className="text-warning font-mono text-[13px] transition-opacity duration-200">
                       Use 3-30 lowercase letters, numbers, _ or -.
                     </p>
                   )}
@@ -194,7 +194,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
             <div className="space-y-2">
               <label
                 htmlFor="auth-email"
-                className="text-ink-2 block font-mono text-[12px] font-bold tracking-[0.16em] uppercase"
+                className="text-ink-2 block font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
               >
                 Email
               </label>
@@ -217,12 +217,12 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="auth-password"
-                  className="text-ink-2 font-mono text-[12px] font-bold tracking-[0.16em] uppercase"
+                  className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
                 >
                   Password
                 </label>
                 {mode === "register" && (
-                  <span className="text-faint font-mono text-[12px] transition-opacity duration-200">
+                  <span className="text-faint font-mono text-[13px] transition-opacity duration-200">
                     8+ chars
                   </span>
                 )}
@@ -244,7 +244,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
           {error && (
             <p
               role="alert"
-              className="border-danger bg-danger-soft text-danger rounded-none border px-3.5 py-2.5 font-mono text-[13px]"
+              className="border-danger bg-danger-soft text-danger rounded-none border px-3.5 py-2.5 font-mono text-[14px]"
             >
               {error}
             </p>
@@ -266,7 +266,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
 
           <div className="flex items-center gap-3" aria-hidden="true">
             <span className="bg-line-soft h-px flex-1" />
-            <span className="text-muted font-mono text-[12px] tracking-[0.2em] uppercase">or</span>
+            <span className="text-muted font-mono text-[13px] tracking-[0.2em] uppercase">or</span>
             <span className="bg-line-soft h-px flex-1" />
           </div>
 
@@ -279,7 +279,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
           </a>
         </form>
 
-        <p className="text-muted text-center font-mono text-[13px]">
+        <p className="text-muted text-center font-mono text-[14px]">
           <a href="/" className="text-ink hover:text-accent font-bold transition-colors">
             Back to player
           </a>
