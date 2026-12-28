@@ -52,7 +52,7 @@ export function ChooseUsername() {
           <h1 className="text-ink font-mono text-xs font-bold tracking-[0.18em] uppercase">
             Choose your username
           </h1>
-          <p className="text-muted font-mono text-[12px] leading-relaxed">
+          <p className="text-muted font-mono text-[13px] leading-relaxed">
             It will appear on your public profile. 3 to 30 characters: lowercase letters, numbers,
             "_" and "-".
           </p>
@@ -62,12 +62,12 @@ export function ChooseUsername() {
           <div className="flex items-center justify-between">
             <label
               htmlFor="username"
-              className="text-ink-2 font-mono text-[12px] font-bold tracking-[0.16em] uppercase"
+              className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
             >
               Username
             </label>
             <span
-              className={`font-mono text-[12px] tabular-nums transition-colors ${
+              className={`font-mono text-[13px] tabular-nums transition-colors ${
                 valid ? "text-accent" : "text-faint"
               }`}
             >
@@ -96,7 +96,7 @@ export function ChooseUsername() {
             />
           </div>
 
-          <p className="text-muted truncate font-mono text-[12px]">
+          <p className="text-muted truncate font-mono text-[13px]">
             profile:{" "}
             <span className={valid ? "text-accent font-bold" : "text-ink-2"}>
               /u/{username || "your_username"}
@@ -104,7 +104,7 @@ export function ChooseUsername() {
           </p>
 
           {username.length > 0 && !valid && (
-            <p className="text-warning font-mono text-[12px]">
+            <p className="text-warning font-mono text-[13px]">
               Invalid format ([a-z0-9_-], 3-30 chars).
             </p>
           )}
@@ -113,7 +113,7 @@ export function ChooseUsername() {
         {error && (
           <p
             role="alert"
-            className="border-danger bg-danger-soft text-danger rounded-none border px-3 py-2 font-mono text-[13px]"
+            className="border-danger bg-danger-soft text-danger rounded-none border px-3 py-2 font-mono text-[14px]"
           >
             {error}
           </p>
@@ -121,7 +121,7 @@ export function ChooseUsername() {
 
         {expired ? (
           <div role="alert" className="space-y-3">
-            <p className="text-warning font-mono text-[13px]">Your signup session has expired.</p>
+            <p className="text-warning font-mono text-[14px]">Your signup session has expired.</p>
             <a
               href="/login"
               className="border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink block w-full rounded-none border px-3.5 py-2.5 text-center font-mono text-sm font-bold tracking-[0.1em] uppercase transition-colors hover:bg-[#0a3d50]"

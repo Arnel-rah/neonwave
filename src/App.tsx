@@ -499,13 +499,13 @@ export default function App() {
         {engineError && (
           <div
             role="status"
-            className="border-danger bg-danger-soft text-danger mx-6 mt-4 flex items-center justify-between gap-3 border px-4 py-2.5 font-mono text-[13px]"
+            className="border-danger bg-danger-soft text-danger mx-6 mt-4 flex items-center justify-between gap-3 border px-4 py-2.5 font-mono text-[14px]"
           >
             <span>{engineError}</span>
             <button
               type="button"
               onClick={() => setEngineError(null)}
-              className="text-danger focus-visible:outline-accent cursor-pointer rounded-none font-mono text-[12px] font-bold tracking-[0.16em] uppercase hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-danger focus-visible:outline-accent cursor-pointer rounded-none font-mono text-[13px] font-bold tracking-[0.16em] uppercase hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Dismiss
             </button>
@@ -517,7 +517,7 @@ export default function App() {
             fallback={
               <div
                 role="status"
-                className="text-accent flex min-w-0 flex-1 animate-pulse items-center justify-center font-mono text-[13px] tracking-[0.24em] uppercase"
+                className="text-accent flex min-w-0 flex-1 animate-pulse items-center justify-center font-mono text-[14px] tracking-[0.24em] uppercase"
               >
                 Loading signal…
               </div>

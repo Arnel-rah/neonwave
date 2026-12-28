@@ -39,7 +39,7 @@ export function SavedView({
     <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-4">
         <div className="space-y-1">
-          <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
+          <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
             Local archive
           </p>
           <div className="flex items-baseline gap-3">
@@ -47,7 +47,7 @@ export function SavedView({
               Saved
             </h1>
             {signedIn && favorites.items.length > 0 && (
-              <span className="text-magenta font-mono text-[12px] tracking-[0.14em] uppercase tabular-nums">
+              <span className="text-magenta font-mono text-[13px] tracking-[0.14em] uppercase tabular-nums">
                 {favorites.items.length} {favorites.items.length === 1 ? "track" : "tracks"}
               </span>
             )}
@@ -67,7 +67,7 @@ export function SavedView({
             <button
               type="button"
               onClick={handleExport}
-              className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[13px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <Download className="h-3.5 w-3.5" />
               Export M3U
@@ -114,7 +114,7 @@ export function SavedView({
               <p className="text-ink font-display text-sm font-bold tracking-[0.04em] uppercase">
                 No saved tracks yet
               </p>
-              <p className="text-muted font-mono text-[13px]">
+              <p className="text-muted font-mono text-[14px]">
                 Click the heart in the player to build your favorites list.
               </p>
             </div>
@@ -159,12 +159,12 @@ export function SavedView({
                         >
                           {item.title}
                         </span>
-                        <span className="text-muted mt-0.5 block truncate font-mono text-[13px]">
+                        <span className="text-muted mt-0.5 block truncate font-mono text-[14px]">
                           {item.artist}
                           {item.album ? ` · ${item.album}` : ""}
                         </span>
                       </span>
-                      <span className="text-muted shrink-0 font-mono text-[13px] tabular-nums">
+                      <span className="text-muted shrink-0 font-mono text-[14px] tabular-nums">
                         {formatDuration(item.duration_s)}
                       </span>
                     </button>

@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-mono: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-display: "Orbitron", "Share Tech Mono", ui-monospace, monospace;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Orbitron", "Space Grotesk", ui-sans-serif, sans-serif;
 
   --color-page: #070311;
   --color-surface: #0f0820;
@@ -37,7 +37,7 @@
 }
 
 :root {
-  font-size: 17px;
+  font-size: 18px;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -55,6 +55,7 @@ body {
   background-color: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-weight: 500;
 }
 
 body::before {
