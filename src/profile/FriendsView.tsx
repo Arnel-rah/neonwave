@@ -23,7 +23,7 @@ function ProfileAvatar({ profile }: { profile: ProfileCard }) {
       href={`/u/${profile.username}`}
       title={label}
       aria-label={`Profile: @${profile.username}`}
-      className="border-magenta bg-subtle hover:border-accent focus-visible:outline-accent relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 shadow-[5px_5px_0_0_rgba(255,43,214,0.22)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="border-magenta bg-subtle hover:border-accent focus-visible:outline-accent relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {profile.avatar_url ? (
         <img
