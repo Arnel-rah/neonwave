@@ -105,7 +105,7 @@ function StatsPanel({ username }: { username: string }) {
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
                 className={`cursor-pointer px-3 py-1.5 font-mono text-[12px] font-bold tracking-[0.1em] uppercase transition-colors ${
-                  active ? "bg-accent text-[#041116]" : "text-muted hover:text-magenta"
+                  active ? "bg-accent/15 text-accent" : "text-muted hover:text-magenta"
                 }`}
               >
                 {option.label}
@@ -392,7 +392,7 @@ function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: ()
     return (
       <a
         href="/login"
-        className="cyber-cut bg-accent hover:bg-accent-hover border-accent border px-4 py-2 font-mono text-[12px] font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_20px_rgba(0,240,255,0.28)] transition-colors"
+        className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink border px-4 py-2 font-mono text-[13px] font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:bg-[#0a3d50]"
       >
         Sign in to follow
       </a>
