@@ -491,7 +491,6 @@ export default function App() {
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
-        onFocusSearch={() => setSearchOpen(true)}
         onImportFolder={(files) => void handleImportFolder(files)}
         user={user}
         authStatus={authStatus}
