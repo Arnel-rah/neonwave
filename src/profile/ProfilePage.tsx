@@ -84,7 +84,7 @@ function StatsPanel({ username }: { username: string }) {
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div>
           <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-            // Signal metrics
+            Signal metrics
           </p>
           <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
             Statistics
@@ -313,7 +313,7 @@ function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: bo
       <div className="border-line flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
           <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-            // Public tapes
+            Public tapes
           </p>
           <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
             Public playlists
@@ -455,7 +455,7 @@ export function ProfilePage({ username }: { username: string }) {
               )}
               <div className="min-w-0 flex-1">
                 <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-                  // Operator profile
+                  Operator profile
                 </p>
                 <h1 className="chromatic-text text-ink font-display truncate text-3xl font-black tracking-tight uppercase">
                   {title}
@@ -495,7 +495,7 @@ export function ProfilePage({ username }: { username: string }) {
             <section className="space-y-3">
               <div className="border-line border-b pb-3">
                 <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-                  // Scrobble timeline
+                  Scrobble timeline
                 </p>
                 <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
                   Recent listens
