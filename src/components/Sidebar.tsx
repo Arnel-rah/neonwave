@@ -82,8 +82,8 @@ const NavGroup: FC<NavGroupProps> = ({
               aria-current={isActive ? "page" : undefined}
               className={`group focus-visible:outline-accent flex h-10 w-full cursor-pointer items-center gap-3 border-l-2 px-3 font-mono text-xs tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 isActive
-                  ? "border-accent bg-subtle/80 text-accent font-bold shadow-[inset_8px_0_18px_-14px_rgba(0,240,255,0.8)]"
-                  : "text-ink-2 hover:border-magenta/60 hover:bg-subtle/40 hover:text-ink border-transparent"
+                  ? "border-accent text-accent font-bold"
+                  : "text-ink-2 hover:text-ink border-transparent"
               }`}
             >
               <span
@@ -109,7 +109,7 @@ interface ProfileBlockProps {
 }
 
 const AvatarPlaceholder: FC = () => (
-  <div className="border-magenta/60 bg-subtle text-magenta flex h-14 w-14 items-center justify-center border-2 shadow-[5px_5px_0_0_rgba(255,43,214,0.2)]">
+  <div className="bg-subtle text-magenta flex h-14 w-14 items-center justify-center">
     <User className="h-6 w-6" aria-hidden="true" />
   </div>
 );
@@ -117,10 +117,7 @@ const AvatarPlaceholder: FC = () => (
 const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
   if (authStatus === "loading") {
     return (
-      <div
-        aria-hidden="true"
-        className="border-line bg-page/60 flex flex-col items-center gap-2 border p-3"
-      >
+      <div aria-hidden="true" className="flex flex-col items-center gap-2">
         <div className="bg-subtle h-14 w-14 animate-pulse" />
         <div className="bg-subtle h-3.5 w-24 animate-pulse" />
       </div>
@@ -129,7 +126,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
 
   if (!user) {
     return (
-      <div className="border-line bg-page/60 flex flex-col items-center gap-3 border p-3 text-center">
+      <div className="flex flex-col items-center gap-3 text-center">
         <AvatarPlaceholder />
         <div>
           <p className="text-ink font-display text-xs font-bold tracking-[0.08em] uppercase">
@@ -142,7 +139,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <button
           type="button"
           onClick={onLogin}
-          className="cyber-cut bg-accent hover:bg-accent-hover focus-visible:outline-accent border-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 border px-3 py-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#041116] uppercase shadow-[0_0_22px_rgba(0,240,255,0.35)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="cyber-cut bg-accent focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 px-3 py-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#041116] uppercase transition-all duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <LogIn className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Sign in</span>
@@ -155,13 +152,13 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
     <a
       href={`/u/${user.username}`}
       title="View your public profile"
-      className="group border-line bg-page/60 focus-visible:outline-accent hover:border-magenta flex flex-col items-center gap-2 border p-3 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="group focus-visible:outline-accent flex flex-col items-center gap-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {user.avatar_url ? (
         <img
           src={user.avatar_url}
           alt={user.display_name ?? user.username}
-          className="border-magenta h-14 w-14 border-2 object-cover shadow-[5px_5px_0_0_rgba(255,43,214,0.2)]"
+          className="h-14 w-14 object-cover"
         />
       ) : (
         <AvatarPlaceholder />
@@ -194,7 +191,7 @@ export const Sidebar: FC<SidebarProps> = ({
   }, []);
 
   return (
-    <aside className="cyber-panel border-line flex w-56 shrink-0 flex-col gap-5 overflow-y-auto border px-4 py-5 select-none">
+    <aside className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none">
       <div className="flex w-full items-start justify-between gap-2 px-1">
         <div>
           <a
@@ -214,7 +211,7 @@ export const Sidebar: FC<SidebarProps> = ({
             aria-label="Search music"
             title="Search music"
             onClick={onFocusSearch}
-            className="border-line bg-page/60 text-ink-2 hover:border-accent hover:text-accent focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-muted hover:text-accent focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -237,7 +234,7 @@ export const Sidebar: FC<SidebarProps> = ({
             aria-label="Open local music folder"
             title="Open local music folder"
             onClick={() => folderInputRef.current?.click()}
-            className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-muted hover:text-magenta focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <FolderOpen className="h-4 w-4" />
           </button>
@@ -263,7 +260,7 @@ export const Sidebar: FC<SidebarProps> = ({
         onSelectSection={onSelectSection}
       />
 
-      <div className="border-line/70 text-faint mt-auto flex items-center justify-between border-t pt-3 font-mono text-[8px] tracking-[0.2em] uppercase">
+      <div className="text-faint mt-auto flex items-center justify-between pt-3 font-mono text-[8px] tracking-[0.2em] uppercase">
         <span>SYS // 1984</span>
         <span className="text-accent flex items-center gap-1.5">
           <span className="bg-accent h-1.5 w-1.5 animate-pulse" />
