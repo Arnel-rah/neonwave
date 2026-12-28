@@ -30,10 +30,10 @@ export const TrackCard: FC<TrackCardProps> = ({
       className="group w-full min-w-0 cursor-pointer text-left focus-visible:outline-none"
     >
       <div
-        className={`cyber-scanlines bg-subtle relative aspect-square w-full overflow-hidden border-2 transition-all duration-200 ${
+        className={`cyber-scanlines bg-subtle relative aspect-square w-full overflow-hidden transition-all duration-200 ${
           isActive
-            ? "border-accent shadow-[0_0_26px_rgba(0,240,255,0.28)]"
-            : "border-line group-hover:border-magenta group-hover:shadow-[0_0_24px_rgba(255,43,214,0.22)]"
+            ? "shadow-[0_0_26px_rgba(0,240,255,0.28)]"
+            : "group-hover:shadow-[0_0_24px_rgba(255,43,214,0.22)]"
         }`}
       >
         <img
