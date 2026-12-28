@@ -4,6 +4,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   Bell,
+  FolderOpen,
   LayoutGrid,
   List,
   LogOut,
@@ -71,6 +72,7 @@ interface MainViewProps {
   onPlayHero: () => void;
   isAuthenticated: boolean;
   onLogout: () => void;
+  onImportFolder: (files: FileList) => void;
 }
 
 const TABS: { id: FeedTab; label: string }[] = [
@@ -107,13 +109,19 @@ export const MainView: React.FC<MainViewProps> = ({
   onPlayHero,
   isAuthenticated,
   onLogout,
+  onImportFolder,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [popularViewMode, setPopularViewMode] = useState<ViewMode>(readInitialViewMode);
   const [sortKey, setSortKey] = useState<SortKey>(readInitialSortKey);
   const [sortDir, setSortDir] = useState<SortDir>(readInitialSortDir);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+
+  useEffect(() => {
+    folderInputRef.current?.setAttribute("webkitdirectory", "");
+  }, []);
 
   useEffect(() => {
     try {
@@ -282,6 +290,27 @@ export const MainView: React.FC<MainViewProps> = ({
           <span aria-hidden="true" className="bg-line hidden h-5 w-px sm:block" />
 
           <div className="flex items-center gap-1">
+            <input
+              ref={folderInputRef}
+              type="file"
+              multiple
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  onImportFolder(e.target.files);
+                }
+                e.target.value = "";
+              }}
+            />
+            <IconButton
+              aria-label="Open local music folder"
+              title="Open local music folder"
+              className="hover:text-magenta p-2"
+              onClick={() => folderInputRef.current?.click()}
+            >
+              <FolderOpen className="h-4 w-4" />
+            </IconButton>
             {HEADER_ACTIONS.map((action) => (
               <IconButton
                 key={action.id}
