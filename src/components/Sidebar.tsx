@@ -105,8 +105,8 @@ interface ProfileBlockProps {
 }
 
 const AvatarPlaceholder: FC = () => (
-  <div className="bg-subtle text-magenta flex h-14 w-14 items-center justify-center">
-    <User className="h-6 w-6" aria-hidden="true" />
+  <div className="bg-subtle text-magenta border-magenta flex h-16 w-16 items-center justify-center rounded-full border">
+    <User className="h-7 w-7" aria-hidden="true" />
   </div>
 );
 
@@ -114,7 +114,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
   if (authStatus === "loading") {
     return (
       <div aria-hidden="true" className="flex flex-col items-center gap-2">
-        <div className="bg-subtle h-14 w-14 animate-pulse" />
+        <div className="bg-subtle h-16 w-16 animate-pulse rounded-full" />
         <div className="bg-subtle h-3.5 w-24 animate-pulse" />
       </div>
     );
@@ -154,7 +154,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <img
           src={user.avatar_url}
           alt={user.display_name ?? user.username}
-          className="h-14 w-14 object-cover"
+          className="border-magenta h-16 w-16 rounded-full border object-cover"
         />
       ) : (
         <AvatarPlaceholder />
