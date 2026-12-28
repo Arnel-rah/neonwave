@@ -122,7 +122,7 @@ describe("DiscoverView", () => {
 
     expect(await screen.findByText("Neon Nights")).toBeTruthy();
     expect(screen.getByText("Public trends")).toBeTruthy();
-    expect(screen.getByText("Jamendo catalog")).toBeTruthy();
+    expect(screen.getByText("Jamendo")).toBeTruthy();
     expect(apiMock).toHaveBeenCalledWith(expect.stringContaining("/discover/jamendo/trends"));
     expect(await screen.findByText("Afterglow")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Afterglow/ }));
@@ -136,7 +136,6 @@ describe("DiscoverView", () => {
     );
     expect(screen.getByText("Community playlists")).toBeTruthy();
     expect(screen.getByText("@nel")).toBeTruthy();
-    expect(screen.getByText("Synthwave mix")).toBeTruthy();
 
     fireEvent.click(screen.getByText("Neon Nights"));
 
