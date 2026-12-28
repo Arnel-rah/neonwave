@@ -264,28 +264,6 @@ export default function App() {
     };
   }, [syncCatalog]);
 
-  const filteredHottest = useMemo(() => {
-    const source = isLocalLibrary ? localTracks : HOTTEST_TRACKS;
-    const q = searchQuery.trim().toLowerCase();
-    const list = q
-      ? source.filter(
-          (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
-        )
-      : source;
-    return isLocalLibrary ? list.slice(0, 4) : list;
-  }, [isLocalLibrary, localTracks, searchQuery]);
-
-  const filteredPopular = useMemo(() => {
-    const source = isLocalLibrary ? localTracks : POPULAR_TRACKS;
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      return source.filter(
-        (t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q),
-      );
-    }
-    return isLocalLibrary ? localTracks.slice(4) : POPULAR_TRACKS.slice(0, 4);
-  }, [isLocalLibrary, localTracks, searchQuery]);
-
   const handleImportFolder = useCallback(
     async (files: FileList) => {
       hasUserInteractedRef.current = true;
@@ -569,14 +547,15 @@ export default function App() {
                 onToggleSearch={setSearchOpen}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                heroTrack={currentTrack}
-                hottestTracks={filteredHottest}
-                popularTracks={filteredPopular}
-                currentTrack={currentTrack}
+                searchableTracks={activeCatalog}
                 isPlaying={engine.isPlaying}
                 onSelectTrack={handleSelectTrack}
                 onPlayHero={handlePlayHero}
+                userName={user ? (user.display_name ?? user.username) : null}
                 isAuthenticated={user !== null}
+                authStatus={authStatus}
+                onLogin={() => window.location.assign("/login")}
+                onOpenFriends={() => setActiveSection("FRIENDS")}
                 onLogout={() => void logout()}
                 onImportFolder={(files) => void handleImportFolder(files)}
               />
