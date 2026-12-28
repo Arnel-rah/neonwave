@@ -64,7 +64,7 @@ const NavGroup: FC<NavGroupProps> = ({
     <div className={`flex w-full flex-col space-y-2 ${title ? "pt-1" : ""}`}>
       {title && (
         <p className="text-faint px-2 font-mono text-[12px] font-bold tracking-[0.26em] uppercase">
-          // {title}
+          {title}
         </p>
       )}
       <nav aria-label={ariaLabel} className="flex w-full flex-col space-y-0.5">

@@ -40,7 +40,7 @@ export function SavedView({
       <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-4">
         <div className="space-y-1">
           <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
-            // Local archive
+            Local archive
           </p>
           <div className="flex items-baseline gap-3">
             <h1 className="chromatic-text text-ink font-display text-3xl font-black tracking-tight uppercase">

@@ -369,7 +369,7 @@ export function DiscoverView({
       <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div className="space-y-1.5">
           <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
-            // Signal finder
+            Signal finder
           </p>
           <h1 className="chromatic-text text-ink font-display text-3xl font-black tracking-tight uppercase sm:text-4xl">
             Discover

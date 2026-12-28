@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 
-import type { FeedTab, Track } from "../types/music";
+import type { Track } from "../types/music";
 import { Button } from "./ui/Button";
 import { IconButton } from "./ui/IconButton";
 import { PlayingBars } from "./ui/PlayingBars";
@@ -57,8 +57,6 @@ function readInitialSortDir(): SortDir {
 }
 
 interface MainViewProps {
-  activeTab: FeedTab;
-  onSelectTab: (tab: FeedTab) => void;
   searchOpen: boolean;
   onToggleSearch: (open: boolean) => void;
   searchQuery: string;
@@ -75,12 +73,6 @@ interface MainViewProps {
   onImportFolder: (files: FileList) => void;
 }
 
-const TABS: { id: FeedTab; label: string }[] = [
-  { id: "TRENDS", label: "Trends" },
-  { id: "CHARTS", label: "Charts" },
-  { id: "NEWS", label: "News" },
-];
-
 const HEADER_ACTIONS = [
   { id: "notifications", label: "Notifications", icon: <Bell className="h-4 w-4" /> },
   { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
@@ -94,8 +86,6 @@ function formatDuration(seconds: number): string {
 }
 
 export const MainView: React.FC<MainViewProps> = ({
-  activeTab,
-  onSelectTab,
   searchOpen,
   onToggleSearch,
   searchQuery,
@@ -221,72 +211,42 @@ export const MainView: React.FC<MainViewProps> = ({
 
   return (
     <main className="text-ink h-full min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[15px]">
-      <header className="border-line relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b pb-4">
-        <span
-          aria-hidden="true"
-          className="via-accent/60 pointer-events-none absolute right-0 bottom-[-1px] left-0 h-px bg-linear-to-r from-transparent to-transparent"
-        />
-        <nav aria-label="Feed" className="flex items-center gap-7">
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() => onSelectTab(tab.id)}
-                className={`focus-visible:outline-accent relative cursor-pointer pb-2.5 font-mono text-[13px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 ${
-                  active ? "text-accent" : "text-muted hover:text-magenta"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  aria-hidden="true"
-                  className={`bg-accent absolute right-0 bottom-0 left-0 h-0.5 transition-all duration-200 ${
-                    active
-                      ? "scale-x-100 opacity-100 shadow-[0_0_12px_rgba(0,240,255,0.85)]"
-                      : "scale-x-0 opacity-0"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="flex flex-wrap items-center gap-3.5">
-          {searchOpen ? (
-            <div className="border-line focus-within:border-accent flex w-72 items-center gap-2 rounded-lg border bg-white/[0.02] px-3 py-1.5 transition-all">
-              <Search className="text-accent h-4 w-4 shrink-0" />
-              <input
-                ref={inputRef}
-                type="text"
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search tracks or artists..."
-                className="text-ink placeholder:text-faint min-w-0 flex-1 bg-transparent font-mono text-sm outline-none"
-              />
-              <IconButton
-                aria-label="Close search"
-                className="p-0.5"
-                onClick={() => {
-                  onSearchChange("");
-                  onToggleSearch(false);
-                }}
-              >
-                <X className="h-4 w-4" />
-              </IconButton>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => onToggleSearch(true)}
-              className="text-muted hover:text-accent flex cursor-pointer items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.02] px-3.5 py-1.5 font-mono text-xs tracking-[0.12em] uppercase transition-colors hover:border-cyan-400/35"
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        {searchOpen ? (
+          <div className="border-line focus-within:border-accent flex h-10 w-full max-w-sm items-center gap-2 rounded-xl border bg-white/[0.02] px-3.5 transition-colors">
+            <Search className="text-accent h-4 w-4 shrink-0" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search tracks or artists..."
+              className="text-ink placeholder:text-faint min-w-0 flex-1 bg-transparent font-mono text-sm outline-none"
+            />
+            <IconButton
+              aria-label="Close search"
+              className="p-0.5"
+              onClick={() => {
+                onSearchChange("");
+                onToggleSearch(false);
+              }}
             >
-              <Search className="h-3.5 w-3.5" />
-              <span>Search</span>
-            </button>
-          )}
+              <X className="h-4 w-4" />
+            </IconButton>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onToggleSearch(true)}
+            className="text-muted hover:text-accent hover:border-accent/40 flex h-10 w-full max-w-sm cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 font-mono text-[13px] tracking-[0.1em] uppercase transition-colors"
+          >
+            <Search className="text-accent h-4 w-4 shrink-0" />
+            <span>Search</span>
+            <span className="text-accent/80 ml-auto text-[12px]">^K</span>
+          </button>
+        )}
 
+        <div className="flex flex-wrap items-center gap-3">
           <span aria-hidden="true" className="bg-line hidden h-5 w-px sm:block" />
 
           <div className="flex items-center gap-1">
@@ -376,7 +336,7 @@ export const MainView: React.FC<MainViewProps> = ({
             <Button
               variant="primary"
               size="md"
-              className="gap-2 rounded-full px-5 shadow-[0_0_24px_rgba(0,240,255,0.22)] transition-transform active:scale-[0.98]"
+              className="gap-2 px-5 transition-transform active:scale-[0.98]"
               onClick={onPlayHero}
               aria-label={isHeroPlaying ? "Playing" : `Play ${heroTrack.title}`}
             >
@@ -410,7 +370,7 @@ export const MainView: React.FC<MainViewProps> = ({
       )}
 
       <section className="space-y-4 pb-6">
-        <div className="border-line flex items-center justify-end border-b pb-2.5">
+        <div className="flex items-center justify-end">
           <div
             role="group"
             aria-label="Layout"

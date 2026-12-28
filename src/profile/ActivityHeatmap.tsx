@@ -21,7 +21,7 @@ export function ActivityHeatmap({ username }: { username: string }) {
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div>
           <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-            // Pulse history
+            Pulse history
           </p>
           <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
             Listening activity
