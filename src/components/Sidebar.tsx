@@ -1,7 +1,6 @@
-import { useEffect, useRef, type FC, type ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import {
   AudioLines,
-  FolderOpen,
   Home,
   LayoutGrid,
   ListMusic,
@@ -20,7 +19,6 @@ import type { NavSection } from "../types/music";
 interface SidebarProps {
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
-  onImportFolder: (files: FileList) => void;
   user: AuthUser | null;
   authStatus: AuthStatus;
   onLogin: () => void;
@@ -176,53 +174,20 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
 export const Sidebar: FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
-  onImportFolder,
   user,
   authStatus,
   onLogin,
 }) => {
-  const folderInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    folderInputRef.current?.setAttribute("webkitdirectory", "");
-  }, []);
-
   return (
     <aside className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none">
-      <div className="flex w-full items-start justify-between gap-2 px-1">
-        <div>
-          <a
-            href="/"
-            className="text-ink focus-visible:outline-accent font-display hover:text-accent inline-flex items-center gap-2 text-lg font-black tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <AudioLines className="neon-magenta h-5 w-5 shrink-0" aria-hidden="true" />
-            Auralis
-          </a>
-        </div>
-        <div className="flex items-center gap-1">
-          <input
-            ref={folderInputRef}
-            type="file"
-            multiple
-            accept="audio/*"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                onImportFolder(e.target.files);
-              }
-              e.target.value = "";
-            }}
-          />
-          <button
-            type="button"
-            aria-label="Open local music folder"
-            title="Open local music folder"
-            onClick={() => folderInputRef.current?.click()}
-            className="text-muted hover:text-magenta focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <FolderOpen className="h-4 w-4" />
-          </button>
-        </div>
+      <div className="w-full px-1">
+        <a
+          href="/"
+          className="text-ink focus-visible:outline-accent font-display hover:text-accent inline-flex items-center gap-2 text-lg font-black tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <AudioLines className="neon-magenta h-5 w-5 shrink-0" aria-hidden="true" />
+          Auralis
+        </a>
       </div>
 
       <ProfileBlock user={user} authStatus={authStatus} onLogin={onLogin} />
