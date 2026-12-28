@@ -64,7 +64,7 @@ function PersonCard({
           >
             {profile.display_name ?? profile.username}
           </a>
-          <p className="text-muted mt-1 truncate font-mono text-[11px]">@{profile.username}</p>
+          <p className="text-muted mt-1 truncate font-mono text-[13px]">@{profile.username}</p>
         </div>
         <FollowButton username={profile.username} following={following} onChanged={onChanged} />
       </div>
@@ -95,9 +95,9 @@ function PeopleSection({
           >
             {title}
           </h2>
-          <p className="text-muted mt-1 font-mono text-[11px]">{subtitle}</p>
+          <p className="text-muted mt-1 font-mono text-[13px]">{subtitle}</p>
         </div>
-        <span className="border-magenta bg-magenta-soft text-magenta rounded-none border px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums">
+        <span className="border-magenta bg-magenta-soft text-magenta rounded-none border px-2.5 py-0.5 font-mono text-[12px] font-bold tabular-nums">
           {profiles.length}
         </span>
       </div>
@@ -167,7 +167,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
     <main className="h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <div className="mx-auto max-w-4xl space-y-7">
         <header className="border-line border-b pb-5">
-          <p className="neon-magenta font-mono text-[10px] font-bold tracking-[0.28em] uppercase">
+          <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
             // Signal network
           </p>
           <h1 className="chromatic-text text-ink font-display mt-1 text-3xl font-black tracking-tight uppercase">

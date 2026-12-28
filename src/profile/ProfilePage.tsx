@@ -43,7 +43,7 @@ function NowPlayingCard({ username }: { username: string }) {
         className="border-accent h-18 w-18 shrink-0 border-2"
       />
       <div className="min-w-0 flex-1">
-        <p className="text-accent flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+        <p className="text-accent flex items-center gap-2 font-mono text-[12px] font-bold tracking-[0.2em] uppercase">
           <span className="bg-accent h-2 w-2 animate-pulse shadow-[0_0_8px_rgba(0,240,255,0.8)]" />
           Listening now
         </p>
@@ -59,7 +59,7 @@ function NowPlayingCard({ username }: { username: string }) {
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-line bg-surface/80 border-2 p-5">
-      <p className="text-muted font-mono text-[10px] font-bold tracking-[0.18em] uppercase">
+      <p className="text-muted font-mono text-[12px] font-bold tracking-[0.18em] uppercase">
         {label}
       </p>
       <p className="neon-cyan font-display mt-1.5 text-3xl font-black tracking-tight tabular-nums">
@@ -83,7 +83,7 @@ function StatsPanel({ username }: { username: string }) {
     <section className="space-y-4">
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div>
-          <p className="text-magenta font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+          <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
             // Signal metrics
           </p>
           <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
@@ -104,7 +104,7 @@ function StatsPanel({ username }: { username: string }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
-                className={`cursor-pointer px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.1em] uppercase transition-colors ${
+                className={`cursor-pointer px-3 py-1.5 font-mono text-[12px] font-bold tracking-[0.1em] uppercase transition-colors ${
                   active ? "bg-accent text-[#041116]" : "text-muted hover:text-magenta"
                 }`}
               >
@@ -142,7 +142,7 @@ function StatsPanel({ username }: { username: string }) {
             <>
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="border-line bg-surface/80 space-y-3 border-2 p-5">
-                  <h3 className="text-magenta font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                  <h3 className="text-magenta font-mono text-[12px] font-bold tracking-[0.2em] uppercase">
                     Top artists
                   </h3>
                   <ol className="space-y-1.5">
@@ -161,7 +161,7 @@ function StatsPanel({ username }: { username: string }) {
                         <span className="text-ink min-w-0 flex-1 truncate font-medium">
                           {entry.artist}
                         </span>
-                        <span className="border-line bg-subtle text-accent border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+                        <span className="border-line bg-subtle text-accent border px-1.5 py-0.5 font-mono text-[12px] tabular-nums">
                           {entry.plays}
                         </span>
                       </li>
@@ -170,7 +170,7 @@ function StatsPanel({ username }: { username: string }) {
                 </div>
 
                 <div className="border-line bg-surface/80 space-y-3 border-2 p-5">
-                  <h3 className="text-magenta font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                  <h3 className="text-magenta font-mono text-[12px] font-bold tracking-[0.2em] uppercase">
                     Top tracks
                   </h3>
                   <ol className="space-y-1.5">
@@ -190,7 +190,7 @@ function StatsPanel({ username }: { username: string }) {
                           <span className="text-ink block truncate font-medium">{entry.title}</span>
                           <span className="text-muted block truncate text-sm">{entry.artist}</span>
                         </span>
-                        <span className="border-line bg-subtle text-accent border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+                        <span className="border-line bg-subtle text-accent border px-1.5 py-0.5 font-mono text-[12px] tabular-nums">
                           {entry.plays}
                         </span>
                       </li>
@@ -199,7 +199,7 @@ function StatsPanel({ username }: { username: string }) {
                 </div>
 
                 <div className="border-line bg-surface/80 space-y-3 border-2 p-5">
-                  <h3 className="text-magenta font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                  <h3 className="text-magenta font-mono text-[12px] font-bold tracking-[0.2em] uppercase">
                     Top albums
                   </h3>
                   {data.top_albums.length === 0 ? (
@@ -226,7 +226,7 @@ function StatsPanel({ username }: { username: string }) {
                               {entry.artist}
                             </span>
                           </span>
-                          <span className="border-line bg-subtle text-accent border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+                          <span className="border-line bg-subtle text-accent border px-1.5 py-0.5 font-mono text-[12px] tabular-nums">
                             {entry.plays}
                           </span>
                         </li>
@@ -238,10 +238,10 @@ function StatsPanel({ username }: { username: string }) {
 
               <div className="border-line bg-surface/80 border-2 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-magenta font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                  <h3 className="text-magenta font-mono text-[12px] font-bold tracking-[0.2em] uppercase">
                     Listening clock
                   </h3>
-                  <span className="text-faint font-mono text-[9px] tracking-[0.16em] uppercase">
+                  <span className="text-faint font-mono text-[12px] tracking-[0.16em] uppercase">
                     UTC
                   </span>
                 </div>
@@ -281,7 +281,7 @@ function StatsPanel({ username }: { username: string }) {
                 </div>
                 <div
                   aria-hidden="true"
-                  className="text-muted mt-1.5 flex justify-between font-mono text-[10px]"
+                  className="text-muted mt-1.5 flex justify-between font-mono text-[12px]"
                 >
                   <span>00</span>
                   <span>06</span>
@@ -312,7 +312,7 @@ function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: bo
     <section className="space-y-3">
       <div className="border-line flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div>
-          <p className="text-accent font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+          <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
             // Public tapes
           </p>
           <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
@@ -320,7 +320,7 @@ function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: bo
           </h2>
         </div>
         {playlists.length > 0 && (
-          <span className="text-muted font-mono text-[10px] font-medium tracking-wide uppercase">
+          <span className="text-muted font-mono text-[12px] font-medium tracking-wide uppercase">
             {playlists.length} {playlists.length === 1 ? "playlist" : "playlists"}
           </span>
         )}
@@ -351,10 +351,10 @@ function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: bo
                   <p className="text-ink group-hover:text-magenta font-display truncate text-sm font-bold tracking-[0.03em] uppercase transition-colors">
                     {playlist.name}
                   </p>
-                  <p className="text-muted mt-0.5 truncate font-mono text-[10px]">
+                  <p className="text-muted mt-0.5 truncate font-mono text-[12px]">
                     {playlist.description || "No description"}
                   </p>
-                  <p className="text-muted mt-1.5 flex items-center gap-1.5 font-mono text-[10px]">
+                  <p className="text-muted mt-1.5 flex items-center gap-1.5 font-mono text-[12px]">
                     <Globe className="text-accent h-3 w-3" />
                     <span>
                       {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
@@ -392,7 +392,7 @@ function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: ()
     return (
       <a
         href="/login"
-        className="cyber-cut bg-accent hover:bg-accent-hover border-accent border px-4 py-2 font-mono text-[10px] font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_20px_rgba(0,240,255,0.28)] transition-colors"
+        className="cyber-cut bg-accent hover:bg-accent-hover border-accent border px-4 py-2 font-mono text-[12px] font-bold tracking-[0.14em] text-[#041116] uppercase shadow-[0_0_20px_rgba(0,240,255,0.28)] transition-colors"
       >
         Sign in to follow
       </a>
@@ -415,7 +415,7 @@ export function ProfilePage({ username }: { username: string }) {
       <div className="mx-auto max-w-4xl space-y-8 px-6 py-8">
         <a
           href="/"
-          className="text-muted hover:text-accent inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] uppercase transition-colors"
+          className="text-muted hover:text-accent inline-flex items-center gap-1.5 font-mono text-[12px] font-bold tracking-[0.2em] uppercase transition-colors"
         >
           <span>←</span>
           <span>Back to the player</span>
@@ -454,14 +454,14 @@ export function ProfilePage({ username }: { username: string }) {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-accent font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+                <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
                   // Operator profile
                 </p>
                 <h1 className="chromatic-text text-ink font-display truncate text-3xl font-black tracking-tight uppercase">
                   {title}
                 </h1>
                 <p className="text-muted font-mono text-xs">@{profile.data.username}</p>
-                <p className="text-muted mt-1.5 flex items-center gap-2 font-mono text-[10px] tracking-wider uppercase">
+                <p className="text-muted mt-1.5 flex items-center gap-2 font-mono text-[12px] tracking-wider uppercase">
                   <span>
                     <strong className="text-accent font-bold tabular-nums">
                       {profile.data.followers}
@@ -494,7 +494,7 @@ export function ProfilePage({ username }: { username: string }) {
 
             <section className="space-y-3">
               <div className="border-line border-b pb-3">
-                <p className="text-magenta font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+                <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
                   // Scrobble timeline
                 </p>
                 <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">

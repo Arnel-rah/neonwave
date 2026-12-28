@@ -14,10 +14,10 @@ import { formatDateTime } from "./format";
 import { useApi } from "./useApi";
 
 const secondaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-line bg-subtle px-3.5 py-2 font-mono text-[10px] font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:border-magenta hover:text-magenta disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-line bg-subtle px-3.5 py-2 font-mono text-[12px] font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:border-magenta hover:text-magenta disabled:cursor-not-allowed disabled:opacity-50";
 
 const primaryButton =
-  "cyber-cut inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent bg-accent px-3.5 py-2 font-mono text-[10px] font-bold tracking-[0.12em] text-[#041116] uppercase shadow-[0_0_18px_rgba(0,240,255,0.25)] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
+  "cyber-cut inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent bg-accent px-3.5 py-2 font-mono text-[12px] font-bold tracking-[0.12em] text-[#041116] uppercase shadow-[0_0_18px_rgba(0,240,255,0.25)] transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 const inputClass =
   "w-full rounded-none border-2 border-line bg-page px-3 py-2 font-mono text-xs text-ink transition-colors outline-none placeholder:text-faint focus:border-accent focus:bg-surface";
@@ -199,7 +199,7 @@ export function InteropPanel() {
   return (
     <section aria-labelledby="integrations-heading" className="space-y-4">
       <div className="border-line border-b pb-3">
-        <p className="text-magenta font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+        <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
           // Data bridges
         </p>
         <h2
@@ -208,7 +208,7 @@ export function InteropPanel() {
         >
           Integrations
         </h2>
-        <p className="text-muted mt-1 font-mono text-[11px]">
+        <p className="text-muted mt-1 font-mono text-[13px]">
           Bring your listening history in from the apps and services you already use.
         </p>
       </div>
@@ -227,7 +227,7 @@ export function InteropPanel() {
         </header>
 
         <div className="mt-4 space-y-1.5">
-          <p className="text-faint text-[10px] font-medium tracking-[0.16em] uppercase">
+          <p className="text-faint text-[12px] font-medium tracking-[0.16em] uppercase">
             Submission endpoint
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -294,7 +294,7 @@ export function InteropPanel() {
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="neon-cyan font-mono text-[10px] font-bold tracking-[0.18em] uppercase">
+                <p className="neon-cyan font-mono text-[12px] font-bold tracking-[0.18em] uppercase">
                   New token · copy it now
                 </p>
                 <p className="text-ink mt-0.5 font-mono text-xs font-bold">
@@ -304,7 +304,7 @@ export function InteropPanel() {
               <button
                 type="button"
                 onClick={() => setNewToken(null)}
-                className="text-muted hover:text-magenta cursor-pointer font-mono text-[10px] font-bold tracking-[0.12em] uppercase transition-colors"
+                className="text-muted hover:text-magenta cursor-pointer font-mono text-[12px] font-bold tracking-[0.12em] uppercase transition-colors"
               >
                 Dismiss
               </button>
@@ -334,11 +334,11 @@ export function InteropPanel() {
 
         <div className="mt-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-faint text-[10px] font-medium tracking-[0.16em] uppercase">
+            <h4 className="text-faint text-[12px] font-medium tracking-[0.16em] uppercase">
               Active tokens
             </h4>
             {tokens.data && tokens.data.items.length > 0 && (
-              <span className="text-muted text-[11px] tabular-nums">
+              <span className="text-muted text-[13px] tabular-nums">
                 {tokens.data.items.length}/10
               </span>
             )}
@@ -364,7 +364,7 @@ export function InteropPanel() {
                     <p className="text-ink truncate font-mono text-xs font-bold">
                       {tokenLabel(token)}
                     </p>
-                    <p className="text-muted mt-0.5 truncate font-mono text-[11px]">
+                    <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
                       <code>{token.token_prefix}…</code> · Created{" "}
                       {formatDateTime(token.created_at)} ·{" "}
                       {token.last_used_at
@@ -447,13 +447,13 @@ export function InteropPanel() {
             <div className="border-line bg-page/60 rounded-none border p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-faint font-mono text-[10px] font-bold tracking-[0.18em] uppercase">
+                  <p className="text-faint font-mono text-[12px] font-bold tracking-[0.18em] uppercase">
                     Connected as
                   </p>
                   <p className="text-ink font-display mt-0.5 truncate text-lg font-bold uppercase">
                     @{connection.lastfm_username}
                   </p>
-                  <p className="text-muted mt-1 font-mono text-[11px]">
+                  <p className="text-muted mt-1 font-mono text-[13px]">
                     <span className="tabular-nums">{lastfm.data.imported_scrobbles}</span>{" "}
                     {lastfm.data.imported_scrobbles === 1 ? "scrobble" : "scrobbles"} imported ·{" "}
                     {connection.last_synced_at
@@ -531,7 +531,7 @@ export function InteropPanel() {
             <p id="imports-private-label" className="text-ink font-mono text-xs font-bold">
               Keep imported listens private
             </p>
-            <p className="text-muted mt-0.5 font-mono text-[11px]">
+            <p className="text-muted mt-0.5 font-mono text-[13px]">
               Imported listens and now-playing stay hidden from other listeners. App scrobbles
               follow your profile visibility.
             </p>

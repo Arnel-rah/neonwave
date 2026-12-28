@@ -20,18 +20,18 @@ export function ActivityHeatmap({ username }: { username: string }) {
     <section className="space-y-4">
       <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div>
-          <p className="text-accent font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+          <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
             // Pulse history
           </p>
           <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
             Listening activity
           </h2>
-          <p className="text-muted mt-1 font-mono text-[11px]">
+          <p className="text-muted mt-1 font-mono text-[13px]">
             Daily scrobbles over the last 365 days.
           </p>
         </div>
         {data && (
-          <span className="text-muted font-mono text-[10px] font-medium tracking-wide uppercase">
+          <span className="text-muted font-mono text-[12px] font-medium tracking-wide uppercase">
             {calendar.totalScrobbles} {calendar.totalScrobbles === 1 ? "listen" : "listens"} ·{" "}
             {calendar.activeDays} active {calendar.activeDays === 1 ? "day" : "days"}
           </span>
@@ -83,7 +83,7 @@ export function ActivityHeatmap({ username }: { username: string }) {
             </div>
           </div>
 
-          <div className="text-muted mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[9px] tracking-[0.14em] uppercase">
+          <div className="text-muted mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[12px] tracking-[0.14em] uppercase">
             <span>Last 365 days</span>
             <span className="flex items-center gap-1.5">
               <span>Less</span>

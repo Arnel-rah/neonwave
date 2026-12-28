@@ -76,7 +76,7 @@ export const TrackCard: FC<TrackCardProps> = ({
       >
         {titleText}
       </p>
-      <p className="text-muted group-hover:text-ink-2 mt-0.5 truncate font-mono text-[10px] tracking-wider uppercase transition-colors duration-200">
+      <p className="text-muted group-hover:text-ink-2 mt-0.5 truncate font-mono text-[12px] tracking-wider uppercase transition-colors duration-200">
         {subtitleText}
       </p>
     </button>

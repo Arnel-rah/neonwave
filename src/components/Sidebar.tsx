@@ -65,7 +65,7 @@ const NavGroup: FC<NavGroupProps> = ({
   return (
     <div className={`flex w-full flex-col space-y-2 ${title ? "pt-1" : ""}`}>
       {title && (
-        <p className="text-faint px-2 font-mono text-[9px] font-bold tracking-[0.26em] uppercase">
+        <p className="text-faint px-2 font-mono text-[12px] font-bold tracking-[0.26em] uppercase">
           // {title}
         </p>
       )}
@@ -130,14 +130,14 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
           <p className="text-ink font-display text-xs font-bold tracking-[0.08em] uppercase">
             Guest
           </p>
-          <p className="text-muted mt-1 font-mono text-[10px] leading-tight">
+          <p className="text-muted mt-1 font-mono text-[12px] leading-tight">
             Sign in to track your plays
           </p>
         </div>
         <button
           type="button"
           onClick={onLogin}
-          className="cyber-cut bg-accent focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 px-3 py-2 font-mono text-[10px] font-bold tracking-[0.18em] text-[#041116] uppercase transition-all duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="cyber-cut bg-accent focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 px-3 py-2 font-mono text-[12px] font-bold tracking-[0.18em] text-[#041116] uppercase transition-all duration-150 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <LogIn className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Sign in</span>
@@ -165,7 +165,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <p className="text-ink group-hover:text-accent font-display truncate text-xs font-bold tracking-[0.04em] uppercase transition-colors">
           {user.display_name ?? user.username}
         </p>
-        <p className="text-muted mt-1 truncate font-mono text-[10px] leading-tight">
+        <p className="text-muted mt-1 truncate font-mono text-[12px] leading-tight">
           @{user.username}
         </p>
       </div>
@@ -198,9 +198,6 @@ export const Sidebar: FC<SidebarProps> = ({
             <AudioLines className="neon-magenta h-5 w-5 shrink-0" aria-hidden="true" />
             Auralis
           </a>
-          <p className="text-accent mt-1 font-mono text-[8px] tracking-[0.24em] uppercase">
-            Retro cyber radio
-          </p>
         </div>
         <div className="flex items-center gap-1">
           <input
@@ -246,14 +243,6 @@ export const Sidebar: FC<SidebarProps> = ({
         activeSection={activeSection}
         onSelectSection={onSelectSection}
       />
-
-      <div className="text-faint mt-auto flex items-center justify-between pt-3 font-mono text-[8px] tracking-[0.2em] uppercase">
-        <span>SYS // 1984</span>
-        <span className="text-accent flex items-center gap-1.5">
-          <span className="bg-accent h-1.5 w-1.5 animate-pulse" />
-          On Air
-        </span>
-      </div>
     </aside>
   );
 };
