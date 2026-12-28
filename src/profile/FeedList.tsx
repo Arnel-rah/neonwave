@@ -39,7 +39,7 @@ export function FeedList() {
     return (
       <div
         role="alert"
-        className="border-danger bg-danger-soft text-danger border px-4 py-3 font-mono text-[10px]"
+        className="border-danger bg-danger-soft text-danger border px-4 py-3 font-mono text-[12px]"
       >
         {describeError(list.error)}
       </div>
@@ -52,7 +52,7 @@ export function FeedList() {
         <p className="text-ink font-display text-sm font-bold tracking-wider uppercase">
           Nothing here yet
         </p>
-        <p className="text-muted mt-1 font-mono text-[10px]">
+        <p className="text-muted mt-1 font-mono text-[12px]">
           Follow people to see what they are listening to.
         </p>
       </div>
@@ -76,7 +76,7 @@ export function FeedList() {
                 <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
                   {item.title}
                 </p>
-                <p className="text-muted mt-0.5 truncate font-mono text-[10px]">{item.artist}</p>
+                <p className="text-muted mt-0.5 truncate font-mono text-[12px]">{item.artist}</p>
               </div>
             </div>
 
@@ -85,10 +85,10 @@ export function FeedList() {
               className="group/user hover:bg-subtle focus-visible:ring-accent/50 flex shrink-0 items-center gap-2.5 px-2 py-1 transition-colors focus:outline-none focus-visible:ring-2"
             >
               <span className="text-right">
-                <span className="text-ink-2 group-hover/user:text-accent block font-mono text-[10px] font-bold transition-colors">
+                <span className="text-ink-2 group-hover/user:text-accent block font-mono text-[12px] font-bold transition-colors">
                   @{item.username}
                 </span>
-                <span className="text-muted mt-0.5 block font-mono text-[9px] tabular-nums">
+                <span className="text-muted mt-0.5 block font-mono text-[12px] tabular-nums">
                   {formatDateTime(item.played_at)}
                 </span>
               </span>
@@ -104,7 +104,7 @@ export function FeedList() {
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="border-line bg-subtle text-ink font-display flex h-8 w-8 items-center justify-center border text-[11px] font-bold uppercase"
+                    className="border-line bg-subtle text-ink font-display flex h-8 w-8 items-center justify-center border text-[13px] font-bold uppercase"
                   >
                     {item.username.slice(0, 1)}
                   </span>

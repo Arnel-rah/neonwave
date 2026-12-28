@@ -262,7 +262,7 @@ function PlaylistDetailPanel({
       <button
         type="button"
         onClick={onBack}
-        className="text-muted hover:text-accent inline-flex cursor-pointer items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] uppercase transition-colors"
+        className="text-muted hover:text-accent inline-flex cursor-pointer items-center gap-1.5 font-mono text-[12px] font-bold tracking-[0.2em] uppercase transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         All playlists
@@ -291,7 +291,7 @@ function PlaylistDetailPanel({
                 className="border-magenta h-24 w-24 border-2 shadow-[8px_8px_0_0_rgba(255,43,214,0.28)]"
               />
               <div className="min-w-0 flex-1 space-y-1.5">
-                <p className="text-accent font-mono text-[10px] font-bold tracking-[0.24em] uppercase">
+                <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
                   // Personal tape
                 </p>
                 {editingName ? (
@@ -338,10 +338,10 @@ function PlaylistDetailPanel({
                     </IconButton>
                   </div>
                 )}
-                <p className="text-muted font-mono text-[11px] leading-relaxed">
+                <p className="text-muted font-mono text-[13px] leading-relaxed">
                   {data.description || "No description"}
                 </p>
-                <p className="text-muted flex items-center gap-1.5 font-mono text-[10px] tracking-wider uppercase">
+                <p className="text-muted flex items-center gap-1.5 font-mono text-[12px] tracking-wider uppercase">
                   {data.is_public ? (
                     <Globe className="text-accent h-3 w-3" />
                   ) : (
@@ -425,7 +425,7 @@ function PlaylistDetailPanel({
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void handleDelete()}
-                  className="cyber-cut bg-danger border-danger hover:bg-danger/85 inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3.5 font-mono text-[10px] font-bold tracking-[0.12em] text-[#16040a] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cyber-cut bg-danger border-danger hover:bg-danger/85 inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3.5 font-mono text-[12px] font-bold tracking-[0.12em] text-[#16040a] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Confirm delete
@@ -447,7 +447,7 @@ function PlaylistDetailPanel({
           {feedback && (
             <p
               role="status"
-              className="border-accent bg-accent-soft text-ink border px-4 py-2.5 font-mono text-[11px]"
+              className="border-accent bg-accent-soft text-ink border px-4 py-2.5 font-mono text-[13px]"
             >
               {feedback}
             </p>
@@ -455,7 +455,7 @@ function PlaylistDetailPanel({
           {actionError && (
             <p
               role="alert"
-              className="border-danger bg-danger-soft text-danger border px-4 py-2.5 font-mono text-[11px]"
+              className="border-danger bg-danger-soft text-danger border px-4 py-2.5 font-mono text-[13px]"
             >
               {actionError}
             </p>
@@ -466,7 +466,7 @@ function PlaylistDetailPanel({
               <p className="text-ink font-display text-sm font-bold tracking-wider uppercase">
                 This playlist is empty
               </p>
-              <p className="text-muted mt-1 font-mono text-[10px]">
+              <p className="text-muted mt-1 font-mono text-[12px]">
                 Add the current track or import an M3U file to get started.
               </p>
             </div>
@@ -603,14 +603,14 @@ export function PlaylistsView({
     <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <header className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div className="space-y-1">
-          <p className="text-magenta font-mono text-[10px] font-bold tracking-[0.28em] uppercase">
+          <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
             // Personal tapes
           </p>
           <div className="flex items-baseline gap-3">
             <h1 className="chromatic-text text-ink font-display text-[22px] font-black tracking-tight uppercase">
               Playlists
             </h1>
-            <span className="text-muted font-mono text-[10px] font-medium tracking-[0.2em] uppercase">
+            <span className="text-muted font-mono text-[12px] font-medium tracking-[0.2em] uppercase">
               Your collection
             </span>
           </div>
@@ -634,7 +634,7 @@ export function PlaylistsView({
         <div aria-hidden="true" className="border-line bg-subtle h-24 animate-pulse border-2" />
       ) : !signedIn ? (
         <div className="cyber-panel cyber-frame border-line space-y-3 border-2 p-5">
-          <p className="text-muted font-mono text-[11px]">
+          <p className="text-muted font-mono text-[13px]">
             Sign in to create playlists and sync them with your account.
           </p>
           <Button variant="primary" size="sm" onClick={onLogin}>
@@ -726,7 +726,7 @@ export function PlaylistsView({
               <p className="text-ink font-display text-sm font-bold tracking-wider uppercase">
                 No playlists yet
               </p>
-              <p className="text-muted mt-1 font-mono text-[10px]">
+              <p className="text-muted mt-1 font-mono text-[12px]">
                 Create your first playlist, then add tracks from the player.
               </p>
             </div>
@@ -748,10 +748,10 @@ export function PlaylistsView({
                       <p className="text-ink group-hover:text-magenta font-display truncate text-sm font-bold tracking-[0.03em] uppercase transition-colors">
                         {playlist.name}
                       </p>
-                      <p className="text-muted mt-0.5 truncate font-mono text-[10px]">
+                      <p className="text-muted mt-0.5 truncate font-mono text-[12px]">
                         {playlist.description || "No description"}
                       </p>
-                      <p className="text-muted mt-1.5 flex items-center gap-1.5 font-mono text-[10px]">
+                      <p className="text-muted mt-1.5 flex items-center gap-1.5 font-mono text-[12px]">
                         {playlist.is_public ? (
                           <Globe className="text-accent h-3 w-3" />
                         ) : (
