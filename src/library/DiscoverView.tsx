@@ -76,7 +76,7 @@ function OwnerAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`${className} border-magenta bg-subtle text-magenta flex shrink-0 items-center justify-center rounded-none border font-mono text-[12px] font-bold uppercase`}
+      className={`${className} border-magenta bg-subtle text-magenta flex shrink-0 items-center justify-center rounded-none border font-mono text-[13px] font-bold uppercase`}
     >
       {username.slice(0, 1)}
     </span>
@@ -130,9 +130,9 @@ function TrackTile({
         >
           {track.title}
         </p>
-        <div className="text-muted mt-1 flex items-center justify-between gap-2 font-mono text-[13px]">
+        <div className="text-muted mt-1 flex items-center justify-between gap-2 font-mono text-[14px]">
           <span className="truncate">{track.artist}</span>
-          <span className="text-muted shrink-0 text-[12px] tabular-nums">
+          <span className="text-muted shrink-0 text-[13px] tabular-nums">
             {formatDuration(track.duration)}
           </span>
         </div>
@@ -168,7 +168,7 @@ function PublicPlaylistDetail({
       <button
         type="button"
         onClick={onBack}
-        className="text-muted hover:border-accent hover:text-accent inline-flex cursor-pointer items-center gap-1.5 border border-transparent px-2 py-1 font-mono text-[13px] tracking-[0.14em] uppercase transition-colors"
+        className="text-muted hover:border-accent hover:text-accent inline-flex cursor-pointer items-center gap-1.5 border border-transparent px-2 py-1 font-mono text-[14px] tracking-[0.14em] uppercase transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
         All playlists
@@ -196,7 +196,7 @@ function PublicPlaylistDetail({
               className="border-accent h-36 w-36 shrink-0 rounded-none border-2 shadow-[8px_8px_0_0_rgba(255,43,214,0.3)]"
             />
             <div className="min-w-0 flex-1 space-y-2.5">
-              <p className="neon-magenta inline-flex items-center gap-1.5 font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
+              <p className="neon-magenta inline-flex items-center gap-1.5 font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
                 <Globe className="h-3 w-3" />
                 Public playlist
               </p>
@@ -206,7 +206,7 @@ function PublicPlaylistDetail({
               <p className="text-muted line-clamp-2 max-w-2xl font-mono text-xs leading-relaxed">
                 {data.description || "No description"}
               </p>
-              <div className="text-muted flex flex-wrap items-center gap-3 pt-1 font-mono text-[13px]">
+              <div className="text-muted flex flex-wrap items-center gap-3 pt-1 font-mono text-[14px]">
                 <a
                   href={`/u/${data.owner.username}`}
                   className="text-ink-2 hover:text-accent inline-flex items-center gap-2 font-mono font-bold"
@@ -214,7 +214,7 @@ function PublicPlaylistDetail({
                   <OwnerAvatar username={data.owner.username} avatarUrl={data.owner.avatar_url} />
                   <span>{data.owner.display_name ?? data.owner.username}</span>
                 </a>
-                <span className="text-muted text-[12px] tabular-nums">
+                <span className="text-muted text-[13px] tabular-nums">
                   {data.track_count} {data.track_count === 1 ? "track" : "tracks"} ·{" "}
                   {formatDateTime(data.updated_at)}
                 </span>
@@ -234,7 +234,7 @@ function PublicPlaylistDetail({
               <button
                 type="button"
                 onClick={() => void handleShare()}
-                className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[13px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 {copied ? "Copied" : "Share"}
@@ -279,12 +279,12 @@ function PublicPlaylistDetail({
                         >
                           {item.title}
                         </span>
-                        <span className="text-muted block truncate font-mono text-[13px]">
+                        <span className="text-muted block truncate font-mono text-[14px]">
                           {item.artist}
                           {item.album ? ` · ${item.album}` : ""}
                         </span>
                       </span>
-                      <span className="text-muted shrink-0 font-mono text-[13px] tabular-nums">
+                      <span className="text-muted shrink-0 font-mono text-[14px] tabular-nums">
                         {formatDuration(item.duration_s)}
                       </span>
                     </button>
@@ -368,7 +368,7 @@ export function DiscoverView({
     <main className="h-full min-w-0 flex-1 space-y-10 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-5">
         <div className="space-y-1.5">
-          <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
+          <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
             Signal finder
           </p>
           <h1 className="chromatic-text text-ink font-display text-3xl font-black tracking-tight uppercase sm:text-4xl">
@@ -433,7 +433,7 @@ export function DiscoverView({
               {trimmedQuery ? "Search results" : "Jamendo catalog"}
             </h2>
             {!trimmedQuery && (
-              <p className="text-muted mt-1 font-mono text-[13px]">
+              <p className="text-muted mt-1 font-mono text-[14px]">
                 Handpicked independent tracks ready to play.
               </p>
             )}
@@ -443,7 +443,7 @@ export function DiscoverView({
             <button
               type="button"
               onClick={() => setShowAllJamendo((prev) => !prev)}
-              className="text-accent hover:text-magenta cursor-pointer font-mono text-[12px] font-bold tracking-[0.12em] uppercase transition-colors"
+              className="text-accent hover:text-magenta cursor-pointer font-mono text-[13px] font-bold tracking-[0.12em] uppercase transition-colors"
             >
               {showAllJamendo ? "Show less" : `Show all (${jamendoTracks.length})`}
             </button>
@@ -517,7 +517,7 @@ export function DiscoverView({
             <button
               type="button"
               onClick={() => setShowAllPlaylists((prev) => !prev)}
-              className="text-accent hover:text-magenta cursor-pointer font-mono text-[12px] font-bold tracking-[0.12em] uppercase transition-colors"
+              className="text-accent hover:text-magenta cursor-pointer font-mono text-[13px] font-bold tracking-[0.12em] uppercase transition-colors"
             >
               {showAllPlaylists ? "Show less" : `Show all (${allPlaylists.length})`}
             </button>
@@ -561,10 +561,10 @@ export function DiscoverView({
                     <p className="text-ink group-hover:text-magenta font-display truncate text-xs font-bold tracking-[0.04em] uppercase">
                       {playlist.name}
                     </p>
-                    <p className="text-muted truncate font-mono text-[13px]">
+                    <p className="text-muted truncate font-mono text-[14px]">
                       {playlist.description || "No description"}
                     </p>
-                    <div className="text-muted flex items-center gap-3 font-mono text-[12px]">
+                    <div className="text-muted flex items-center gap-3 font-mono text-[13px]">
                       <span className="inline-flex min-w-0 items-center gap-1.5">
                         <OwnerAvatar
                           username={playlist.owner_username}
@@ -573,7 +573,7 @@ export function DiscoverView({
                         />
                         <span className="truncate">@{playlist.owner_username}</span>
                       </span>
-                      <span className="text-[12px] tabular-nums">
+                      <span className="text-[13px] tabular-nums">
                         {playlist.track_count} {playlist.track_count === 1 ? "track" : "tracks"}
                       </span>
                     </div>
