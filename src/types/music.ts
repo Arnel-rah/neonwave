@@ -1,8 +1,6 @@
 export type NavSection =
   "HOME" | "BROWSE" | "PLAYLISTS" | "LIVE" | "FRIENDS" | "RECENT" | "SAVED" | "ALBUM" | "ARTISTS";
 
-export type FeedTab = "TRENDS" | "CHARTS" | "NEWS";
-
 export type RepeatMode = "OFF" | "ALL" | "ONE";
 
 export interface Track {

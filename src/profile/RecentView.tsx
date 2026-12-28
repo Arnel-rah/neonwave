@@ -26,7 +26,7 @@ export function RecentView({ username, authStatus, onLogin, localTracks }: Recen
       <header className="border-line flex items-end gap-3 border-b pb-3">
         <div className="space-y-1">
           <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
-            // Playback log
+            Playback log
           </p>
           <div className="flex items-baseline gap-2">
             <h1 className="chromatic-text text-ink font-display text-2xl font-black tracking-tight uppercase">

@@ -13,7 +13,7 @@ import { api } from "./lib/api";
 import { toTrackPayload } from "./scrobbling/api";
 import { useScrobbler } from "./scrobbling/useScrobbler";
 import type { PlaylistSummary } from "./types/library";
-import type { FeedTab, NavSection, Track } from "./types/music";
+import type { NavSection, Track } from "./types/music";
 import {
   hydratePersistedTracks,
   loadPersistedTracks,
@@ -183,7 +183,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>(() =>
     sharedPlaylistId !== null ? "BROWSE" : "HOME",
   );
-  const [activeTab, setActiveTab] = useState<FeedTab>("TRENDS");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [engineError, setEngineError] = useState<string | null>(null);
@@ -520,7 +519,7 @@ export default function App() {
                 role="status"
                 className="text-accent flex min-w-0 flex-1 animate-pulse items-center justify-center font-mono text-[13px] tracking-[0.24em] uppercase"
               >
-                // Loading signal…
+                Loading signal…
               </div>
             }
           >
@@ -566,8 +565,6 @@ export default function App() {
               />
             ) : (
               <MainView
-                activeTab={activeTab}
-                onSelectTab={setActiveTab}
                 searchOpen={searchOpen}
                 onToggleSearch={setSearchOpen}
                 searchQuery={searchQuery}

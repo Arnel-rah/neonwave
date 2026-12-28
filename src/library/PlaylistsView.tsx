@@ -292,7 +292,7 @@ function PlaylistDetailPanel({
               />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-accent font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-                  // Personal tape
+                  Personal tape
                 </p>
                 {editingName ? (
                   <form onSubmit={handleRename} className="flex flex-wrap items-center gap-2">
@@ -604,7 +604,7 @@ export function PlaylistsView({
       <header className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
         <div className="space-y-1">
           <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
-            // Personal tapes
+            Personal tapes
           </p>
           <div className="flex items-baseline gap-3">
             <h1 className="chromatic-text text-ink font-display text-[22px] font-black tracking-tight uppercase">

@@ -200,7 +200,7 @@ export function InteropPanel() {
     <section aria-labelledby="integrations-heading" className="space-y-4">
       <div className="border-line border-b pb-3">
         <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
-          // Data bridges
+          Data bridges
         </p>
         <h2
           id="integrations-heading"
