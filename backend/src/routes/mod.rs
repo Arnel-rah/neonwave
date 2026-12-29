@@ -27,6 +27,7 @@ use rate_limit::{RateLimitState, RateLimiter, rate_limit_middleware};
 
 const API_BODY_LIMIT: usize = 16 * 1024;
 const LISTENBRAINZ_BODY_LIMIT: usize = 1024 * 1024;
+const SPOTIFY_IMPORT_BODY_LIMIT: usize = 64 * 1024 * 1024;
 
 pub fn router(state: AppState) -> Router {
     let rate_limit_state = RateLimitState::new(RateLimiter::new(), state.pool.clone());
@@ -113,11 +114,22 @@ pub fn router(state: AppState) -> Router {
         )
         .layer(RequestBodyLimitLayer::new(API_BODY_LIMIT))
         .layer(middleware::from_fn_with_state(
-            rate_limit_state,
+            rate_limit_state.clone(),
             rate_limit_middleware,
         ));
 
     let media = Router::new().route("/discover/jamendo/audio/{track_id}", get(jamendo::audio));
+
+    let spotify_import = Router::new()
+        .route(
+            "/integrations/spotify/import",
+            post(integrations::import_spotify),
+        )
+        .layer(RequestBodyLimitLayer::new(SPOTIFY_IMPORT_BODY_LIMIT))
+        .layer(middleware::from_fn_with_state(
+            rate_limit_state,
+            rate_limit_middleware,
+        ));
 
     let listenbrainz = Router::new()
         .route("/1/submit-listens", post(listenbrainz::submit_listens))
@@ -127,7 +139,7 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/healthz", get(health::health))
         .route("/livez", get(|| async { "ok" }))
-        .nest("/api/v1", api.merge(media))
+        .nest("/api/v1", api.merge(media).merge(spotify_import))
         .merge(listenbrainz)
         .with_state(state)
 }

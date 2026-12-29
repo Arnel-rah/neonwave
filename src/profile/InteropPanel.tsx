@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Check, Copy, Link2, RefreshCw, Trash2 } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Check, Copy, Link2, RefreshCw, Trash2, Upload } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
 import { LoadingSignal } from "../components/ui/LoadingSignal";
@@ -10,6 +10,7 @@ import type {
   LastFmStatus,
   ListenBrainzToken,
   ListenBrainzTokenList,
+  SpotifyImportSummary,
 } from "../types/interop";
 import { formatDateTime } from "./format";
 import { useApi } from "./useApi";
@@ -32,7 +33,12 @@ function tokenLabel(token: ListenBrainzToken): string {
   return token.label || "ListenBrainz";
 }
 
-function importSummaryText(summary: LastFmImportSummary): string {
+function importSummaryText(summary: {
+  fetched: number;
+  imported: number;
+  duplicates: number;
+  skipped: number;
+}): string {
   return `Fetched ${summary.fetched} · Imported ${summary.imported} · Duplicates ${summary.duplicates} · Skipped ${summary.skipped}`;
 }
 
@@ -54,6 +60,11 @@ export function InteropPanel() {
   const [lastfmError, setLastfmError] = useState<string | null>(null);
   const [lastfmSummary, setLastfmSummary] = useState<LastFmImportSummary | null>(null);
   const [nextBefore, setNextBefore] = useState<string | null>(null);
+
+  const spotifyInputRef = useRef<HTMLInputElement>(null);
+  const [spotifyBusy, setSpotifyBusy] = useState(false);
+  const [spotifyError, setSpotifyError] = useState<string | null>(null);
+  const [spotifySummary, setSpotifySummary] = useState<SpotifyImportSummary | null>(null);
 
   const [privacyBusy, setPrivacyBusy] = useState(false);
   const [privacyError, setPrivacyError] = useState<string | null>(null);
@@ -148,6 +159,39 @@ export function InteropPanel() {
       setLastfmError(describeInteropError(error));
     } finally {
       setLastfmBusy(null);
+    }
+  }
+
+  async function importSpotifyFiles(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (files.length === 0 || spotifyBusy) return;
+    setSpotifyError(null);
+    setSpotifySummary(null);
+    if (files.some((file) => !file.name.toLowerCase().endsWith(".json"))) {
+      setSpotifyError(
+        "Unzip the Spotify export first, then select its Streaming_History_Audio_*.json files.",
+      );
+      return;
+    }
+    setSpotifyBusy(true);
+    const totals: SpotifyImportSummary = { fetched: 0, imported: 0, duplicates: 0, skipped: 0 };
+    try {
+      for (const file of files) {
+        const summary = await api<SpotifyImportSummary>("/integrations/spotify/import", {
+          method: "POST",
+          body: await file.text(),
+        });
+        totals.fetched += summary.fetched;
+        totals.imported += summary.imported;
+        totals.duplicates += summary.duplicates;
+        totals.skipped += summary.skipped;
+      }
+      setSpotifySummary(totals);
+    } catch (error) {
+      setSpotifyError(describeInteropError(error));
+    } finally {
+      setSpotifyBusy(false);
     }
   }
 
@@ -377,6 +421,60 @@ export function InteropPanel() {
             </ul>
           )}
         </div>
+      </article>
+
+      <article className="space-y-4">
+        <header className="flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
+              Spotify
+            </h3>
+            <p className="text-muted mt-0.5 text-sm">
+              Import your streaming history from a file without connecting an account.
+            </p>
+          </div>
+          <Upload aria-hidden="true" className="text-accent mt-1 h-5 w-5 shrink-0" />
+        </header>
+
+        <p className="text-muted mt-4 text-sm">
+          Request your Extended Streaming History in Spotify&apos;s privacy settings, unzip the
+          download, then select the Streaming_History_Audio_*.json files. Legacy
+          StreamingHistory_music_*.json files also work.
+        </p>
+        <input
+          ref={spotifyInputRef}
+          type="file"
+          accept=".json,application/json"
+          multiple
+          aria-label="Spotify export files"
+          className="sr-only"
+          onChange={(event) => void importSpotifyFiles(event)}
+        />
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => spotifyInputRef.current?.click()}
+            disabled={spotifyBusy}
+            className={primaryButton}
+          >
+            <Upload aria-hidden="true" className="h-4 w-4" />
+            {spotifyBusy ? "Importing…" : "Import Spotify export"}
+          </button>
+          <span className="text-muted font-mono text-xs">
+            JSON files · follows the imported-listens privacy setting below
+          </span>
+        </div>
+
+        {spotifyError && (
+          <p role="alert" className="text-danger mt-3 font-mono text-[13px]">
+            {spotifyError}
+          </p>
+        )}
+        {spotifySummary && (
+          <p role="status" className="text-ink-2 mt-3 font-mono text-[13px]">
+            {importSummaryText(spotifySummary)}
+          </p>
+        )}
       </article>
 
       <article className="space-y-4">
