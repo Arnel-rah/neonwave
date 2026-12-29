@@ -80,7 +80,7 @@ export function PrivacyToggle() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="border-danger bg-danger-soft text-danger rounded-none border px-2.5 py-1 font-mono text-[13px]"
+              className="text-danger font-mono text-[13px]"
             >
               Could not update. Try again.
             </motion.p>

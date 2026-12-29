@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 
+import { LoadingSignal } from "../components/ui/LoadingSignal";
+
 import type { Activity } from "../types/profile";
 import {
   ACTIVITY_LEVEL_CLASSES,
@@ -18,7 +20,7 @@ export function ActivityHeatmap({ username }: { username: string }) {
 
   return (
     <section className="space-y-4">
-      <div className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-accent font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
             Pulse history
@@ -38,21 +40,16 @@ export function ActivityHeatmap({ username }: { username: string }) {
         )}
       </div>
 
-      {loading && !data && (
-        <div aria-hidden="true" className="border-line bg-subtle h-40 animate-pulse border-2" />
-      )}
+      {loading && !data && <LoadingSignal label="Loading activity" className="py-4" />}
 
       {error && (
-        <p
-          role="alert"
-          className="border-danger bg-danger-soft text-danger border px-4 py-3 font-mono text-xs"
-        >
+        <p role="alert" className="text-danger font-mono text-[13px]">
           {describeError(error)}
         </p>
       )}
 
       {data && (
-        <div className="border-line bg-surface/80 border-2 p-5">
+        <div className="space-y-4 py-1">
           <div className="overflow-x-auto pb-1">
             <div
               role="img"

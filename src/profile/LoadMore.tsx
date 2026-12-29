@@ -1,3 +1,5 @@
+import { LoadingSignal } from "../components/ui/LoadingSignal";
+
 interface LoadMoreProps {
   hasMore: boolean;
   loading: boolean;
@@ -13,16 +15,18 @@ export function LoadMore({ hasMore, loading, failed, onClick }: LoadMoreProps) {
           Could not load more listens.
         </p>
       )}
-      {hasMore && (
-        <button
-          type="button"
-          onClick={onClick}
-          disabled={loading}
-          className="border-line bg-surface text-ink hover:border-magenta hover:text-magenta w-full cursor-pointer rounded-none border-2 px-3 py-2 font-mono text-[13px] font-bold tracking-[0.18em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? "Loading…" : "Load more"}
-        </button>
-      )}
+      {hasMore &&
+        (loading ? (
+          <LoadingSignal label="Loading more" />
+        ) : (
+          <button
+            type="button"
+            onClick={onClick}
+            className="text-accent hover:text-magenta cursor-pointer font-mono text-[13px] font-bold tracking-[0.18em] uppercase transition-colors"
+          >
+            Load more
+          </button>
+        ))}
     </>
   );
 }
