@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Check, Copy, Link2, RefreshCw, Trash2 } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { api, apiRootUrl, ApiError } from "../lib/api";
 import type {
   CreatedListenBrainzToken,
@@ -20,7 +21,7 @@ const primaryButton =
   "cyber-cut inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent/50 bg-accent-soft px-3.5 py-2 font-mono text-[14px] font-bold tracking-[0.1em] text-accent uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:border-accent hover:bg-[#0a3d50] hover:text-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 const inputClass =
-  "w-full rounded-none border-2 border-line bg-page px-3 py-2 font-mono text-xs text-ink transition-colors outline-none placeholder:text-faint focus:border-accent focus:bg-surface";
+  "w-full border-b border-line bg-transparent px-0 py-2 font-mono text-xs text-ink transition-colors outline-none placeholder:text-faint focus:border-accent";
 
 function describeInteropError(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -198,7 +199,7 @@ export function InteropPanel() {
 
   return (
     <section aria-labelledby="integrations-heading" className="space-y-4">
-      <div className="border-line border-b pb-3">
+      <div>
         <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
           Data bridges
         </p>
@@ -213,7 +214,7 @@ export function InteropPanel() {
         </p>
       </div>
 
-      <article className="cyber-panel border-line rounded-none border-2 p-5">
+      <article className="space-y-4">
         <header className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
@@ -233,7 +234,7 @@ export function InteropPanel() {
           <div className="flex flex-wrap items-center gap-2">
             <code
               title={endpoint}
-              className="border-line bg-page text-ink min-w-0 flex-1 overflow-hidden rounded-none border px-3 py-2 font-mono text-xs text-ellipsis whitespace-nowrap"
+              className="text-ink min-w-0 flex-1 overflow-hidden font-mono text-xs text-ellipsis whitespace-nowrap"
             >
               {endpoint}
             </code>
@@ -278,20 +279,13 @@ export function InteropPanel() {
         </form>
 
         {tokenError && (
-          <p
-            role="alert"
-            className="border-danger bg-danger-soft text-danger mt-3 rounded-none border px-3.5 py-2.5 font-mono text-xs"
-          >
+          <p role="alert" className="text-danger mt-3 font-mono text-[13px]">
             {tokenError}
           </p>
         )}
 
         {newToken && (
-          <div
-            role="region"
-            aria-label="New ListenBrainz token"
-            className="border-accent bg-accent-soft mt-4 rounded-none border-2 p-3.5"
-          >
+          <div role="region" aria-label="New ListenBrainz token" className="mt-4 space-y-2">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="neon-cyan font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
@@ -310,7 +304,7 @@ export function InteropPanel() {
               </button>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <code className="border-line bg-page text-ink min-w-0 flex-1 rounded-none border px-3 py-2 font-mono text-xs break-all">
+              <code className="text-accent min-w-0 flex-1 font-mono text-xs break-all">
                 {newToken.token}
               </code>
               <button
@@ -344,7 +338,7 @@ export function InteropPanel() {
             )}
           </div>
 
-          {tokens.loading && <p className="text-muted mt-2 text-sm">Loading tokens…</p>}
+          {tokens.loading && <LoadingSignal label="Loading tokens" className="mt-2" />}
           {tokens.error && (
             <p role="alert" className="text-danger mt-2 text-sm">
               {describeInteropError(tokens.error)}
@@ -356,10 +350,7 @@ export function InteropPanel() {
           {tokens.data && tokens.data.items.length > 0 && (
             <ul aria-label="ListenBrainz tokens" className="mt-2 space-y-2">
               {tokens.data.items.map((token) => (
-                <li
-                  key={token.id}
-                  className="border-line bg-page/60 flex items-center gap-3 rounded-none border px-3.5 py-2.5"
-                >
+                <li key={token.id} className="flex items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-ink truncate font-mono text-xs font-bold">
                       {tokenLabel(token)}
@@ -388,7 +379,7 @@ export function InteropPanel() {
         </div>
       </article>
 
-      <article className="cyber-panel border-line rounded-none border-2 p-5">
+      <article className="space-y-4">
         <header className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
@@ -401,7 +392,7 @@ export function InteropPanel() {
           <RefreshCw aria-hidden="true" className="text-accent mt-1 h-5 w-5 shrink-0" />
         </header>
 
-        {lastfm.loading && <p className="text-muted mt-4 text-sm">Loading Last.fm status…</p>}
+        {lastfm.loading && <LoadingSignal label="Loading Last.fm status" className="mt-4" />}
         {lastfm.error && (
           <p role="alert" className="text-danger mt-4 text-sm">
             {describeInteropError(lastfm.error)}
@@ -409,7 +400,7 @@ export function InteropPanel() {
         )}
 
         {lastfm.data && !lastfm.data.configured && (
-          <p className="border-warning bg-warning-soft text-warning mt-4 rounded-none border px-3.5 py-2.5 font-mono text-xs">
+          <p className="text-warning mt-4 font-mono text-[13px]">
             Last.fm import is not configured on this server.
           </p>
         )}
@@ -444,7 +435,7 @@ export function InteropPanel() {
 
         {connection && lastfm.data && (
           <div className="mt-4 space-y-3">
-            <div className="border-line bg-page/60 rounded-none border p-4">
+            <div className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-faint font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
@@ -510,23 +501,17 @@ export function InteropPanel() {
         )}
 
         {lastfmError && (
-          <p
-            role="alert"
-            className="border-danger bg-danger-soft text-danger mt-3 rounded-none border px-3.5 py-2.5 font-mono text-xs"
-          >
+          <p role="alert" className="text-danger mt-3 font-mono text-[13px]">
             {lastfmError}
           </p>
         )}
         {lastfmSummary && (
-          <p
-            role="status"
-            className="border-accent/60 bg-accent-soft text-ink-2 mt-3 rounded-none border px-3.5 py-2.5 font-mono text-xs"
-          >
+          <p role="status" className="text-ink-2 mt-3 font-mono text-[13px]">
             {importSummaryText(lastfmSummary)}
           </p>
         )}
 
-        <div className="border-line bg-page/60 mt-4 flex items-start justify-between gap-4 rounded-none border p-4">
+        <div className="mt-4 flex items-start justify-between gap-4">
           <div>
             <p id="imports-private-label" className="text-ink font-mono text-xs font-bold">
               Keep imported listens private
