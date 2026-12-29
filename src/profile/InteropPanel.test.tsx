@@ -37,6 +37,12 @@ function jsonBody(init?: RequestInit): Record<string, unknown> {
   return init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
 }
 
+function spotifyFile(name: string, content: string): File {
+  const file = new File([content], name, { type: "application/json" });
+  Object.defineProperty(file, "text", { value: async () => content });
+  return file;
+}
+
 const initialConnection: LastFmConnection = {
   lastfm_username: "nel_fm",
   newest_played_at: "2024-02-10T00:00:00Z",
@@ -52,6 +58,8 @@ describe("InteropPanel", () => {
   let connection: LastFmConnection | null;
   let imported: number;
   let nextId: number;
+  let spotifyCalls: number;
+  let spotifyFailure: string | null;
 
   beforeEach(() => {
     authState.user = {
@@ -81,6 +89,8 @@ describe("InteropPanel", () => {
     connection = null;
     imported = 0;
     nextId = 2;
+    spotifyCalls = 0;
+    spotifyFailure = null;
 
     apiMock.mockImplementation(async (path, init) => {
       const method = init?.method ?? "GET";
@@ -160,6 +170,15 @@ describe("InteropPanel", () => {
           duplicates: 7,
           skipped: 1,
         };
+      }
+      if (path === "/integrations/spotify/import" && method === "POST") {
+        if (spotifyFailure) {
+          throw new ApiError(422, "validation_failed", spotifyFailure);
+        }
+        spotifyCalls += 1;
+        return spotifyCalls === 1
+          ? { fetched: 4, imported: 3, duplicates: 1, skipped: 0 }
+          : { fetched: 2, imported: 2, duplicates: 0, skipped: 0 };
       }
       throw new Error(`unexpected request: ${method} ${path}`);
     });
@@ -301,6 +320,56 @@ describe("InteropPanel", () => {
       ([path, init]) => path === "/integrations/lastfm" && init?.method === "DELETE",
     );
     expect(disconnect).toBeTruthy();
+  });
+
+  it("imports multiple Spotify export files and aggregates the summary", async () => {
+    render(<InteropPanel />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Import Spotify export" })).toBeTruthy();
+    });
+    const input = screen.getByLabelText("Spotify export files");
+    const firstBody = JSON.stringify([{ track: "one" }]);
+    const secondBody = JSON.stringify([{ track: "two" }]);
+    fireEvent.change(input, {
+      target: {
+        files: [
+          spotifyFile("Streaming_History_Audio_2023_0.json", firstBody),
+          spotifyFile("Streaming_History_Audio_2024_0.json", secondBody),
+        ],
+      },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("status").textContent).toBe(
+        "Fetched 6 · Imported 5 · Duplicates 1 · Skipped 0",
+      );
+    });
+    const spotifyRequests = apiMock.mock.calls.filter(
+      ([path, init]) => path === "/integrations/spotify/import" && init?.method === "POST",
+    );
+    expect(spotifyRequests.map(([, init]) => init?.body)).toEqual([firstBody, secondBody]);
+  });
+
+  it("rejects non-JSON Spotify files and shows import errors", async () => {
+    spotifyFailure = "file is not a valid Spotify streaming history export";
+    render(<InteropPanel />);
+
+    const input = screen.getByLabelText("Spotify export files");
+    fireEvent.change(input, {
+      target: { files: [spotifyFile("Streaming_History_Audio_0.json", "{}")] },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toBe(spotifyFailure);
+    });
+
+    fireEvent.change(input, {
+      target: { files: [spotifyFile("my_spotify_data.zip", "zip")] },
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain("Unzip the Spotify export");
+    });
   });
 
   it("explains when Last.fm is not configured and shows user lookup errors", async () => {

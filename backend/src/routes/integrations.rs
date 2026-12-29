@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use axum::{
     Json,
+    body::Bytes,
     extract::{Path, State},
     http::StatusCode,
 };
@@ -16,6 +17,7 @@ use crate::{
     error::AppError,
     extract::ApiJson,
     lastfm::{self, LastFmError, LastFmTrack},
+    spotify::{self, SpotifyImportError},
     state::AppState,
 };
 
@@ -27,6 +29,7 @@ const LASTFM_SYNC_PAGE_LIMIT: u16 = 200;
 const LASTFM_MAX_SYNC_PAGES: u32 = 10;
 const LASTFM_MAX_SYNC_TRACKS: usize = 2000;
 const LASTFM_CONCURRENCY: usize = 3;
+const SPOTIFY_IMPORT_BATCH_SIZE: usize = 250;
 
 #[derive(Serialize)]
 pub struct ListenBrainzTokenList {
@@ -126,6 +129,85 @@ pub struct LastFmImportSummary {
     skipped: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     next_before: Option<DateTime<Utc>>,
+}
+
+#[derive(Serialize)]
+pub struct SpotifyImportSummary {
+    fetched: usize,
+    imported: usize,
+    duplicates: usize,
+    skipped: usize,
+}
+
+pub async fn import_spotify(
+    State(state): State<AppState>,
+    user: AuthUser,
+    body: Bytes,
+) -> Result<Json<SpotifyImportSummary>, AppError> {
+    let imports_private = user_imports_private(&state, user.id).await?;
+    let parsed = spotify::parse_history(&body, Utc::now()).map_err(map_spotify_import_error)?;
+    let mut summary = SpotifyImportSummary {
+        fetched: parsed.fetched,
+        imported: 0,
+        duplicates: 0,
+        skipped: parsed.skipped,
+    };
+
+    let mut seen = HashSet::with_capacity(parsed.listens.len());
+    let mut prepared = Vec::with_capacity(parsed.listens.len());
+    for listen in parsed.listens {
+        let duration_s = listen.listened_s.max(scrobble::MIN_TRACK_DURATION_S + 1);
+        let track = match (TrackInput {
+            number: String::new(),
+            title: listen.title.clone(),
+            artist: listen.artist.clone(),
+            subtitle: None,
+            album: listen.album.clone(),
+            year: None,
+            duration_s,
+            cover_url: None,
+        })
+        .normalized()
+        {
+            Ok(track) => track,
+            Err(_) => {
+                summary.skipped += 1;
+                continue;
+            }
+        };
+        if !seen.insert(listen.external_id.clone()) {
+            summary.duplicates += 1;
+            continue;
+        }
+        prepared.push((listen, track));
+    }
+
+    for batch in prepared.chunks(SPOTIFY_IMPORT_BATCH_SIZE) {
+        let mut tx = state.pool.begin().await?;
+        for (listen, track) in batch {
+            let (_, created) = db::insert_scrobble_in_tx(
+                &mut tx,
+                db::NewScrobble {
+                    user_id: user.id,
+                    track,
+                    played_at: listen.played_at,
+                    listened_s: listen.listened_s,
+                    source: "spotify",
+                    external_id: Some(listen.external_id.as_str()),
+                    is_private: imports_private,
+                },
+            )
+            .await?;
+            if created {
+                summary.imported += 1;
+            } else {
+                summary.duplicates += 1;
+            }
+        }
+        tx.commit().await?;
+    }
+
+    Ok(Json(summary))
 }
 
 pub async fn lastfm_status(
@@ -483,6 +565,17 @@ async fn user_imports_private(state: &AppState, user_id: i64) -> Result<bool, Ap
     db::user_imports_private(&state.pool, user_id)
         .await?
         .ok_or(AppError::Unauthorized)
+}
+
+fn map_spotify_import_error(error: SpotifyImportError) -> AppError {
+    match error {
+        SpotifyImportError::InvalidJson => {
+            AppError::Validation("file is not a valid Spotify streaming history export".to_owned())
+        }
+        SpotifyImportError::TooManyEntries { max } => {
+            AppError::Validation(format!("Spotify export must contain at most {max} entries"))
+        }
+    }
 }
 
 fn map_lastfm_error(error: LastFmError) -> AppError {
