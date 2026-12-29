@@ -383,6 +383,9 @@ export function ProfilePage({ username }: { username: string }) {
 
   useEffect(() => {
     document.title = title ? `${title} · Auralus` : "Auralus";
+    return () => {
+      document.title = "AURALIS // RETRO CYBER RADIO";
+    };
   }, [title]);
 
   return (

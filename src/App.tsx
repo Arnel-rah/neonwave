@@ -164,7 +164,7 @@ function getRelativePath(file: File): string {
   return file.name;
 }
 
-export default function App() {
+export default function App({ active = true }: { active?: boolean }) {
   const { user, status: authStatus, logout } = useAuth();
 
   const [sharedPlaylistId, setSharedPlaylistId] = useState<number | null>(() =>
@@ -437,6 +437,7 @@ export default function App() {
   }, [togglePlay]);
 
   useEffect(() => {
+    if (!active) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
@@ -452,7 +453,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [active]);
 
   return (
     <div className="app-canvas text-ink relative isolate flex h-screen w-screen overflow-hidden">
