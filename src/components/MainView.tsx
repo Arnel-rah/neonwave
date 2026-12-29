@@ -85,7 +85,7 @@ export const MainView: React.FC<MainViewProps> = ({
     <main className="text-ink h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[16px]">
       <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         {searchOpen ? (
-          <div className="focus-within:border-accent/70 flex h-11 w-full max-w-sm items-center gap-3 rounded-full border border-white/[0.1] bg-white/[0.025] px-4 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset] transition-all duration-200 focus-within:bg-white/[0.04]">
+          <div className="focus-within:border-accent/70 flex h-11 w-full max-w-sm items-center gap-3 rounded-full border border-white/[0.1] px-4 transition-colors duration-200">
             <Search className="text-accent h-4 w-4 shrink-0" />
             <input
               ref={inputRef}
@@ -110,11 +110,11 @@ export const MainView: React.FC<MainViewProps> = ({
           <button
             type="button"
             onClick={() => onToggleSearch(true)}
-            className="group text-muted hover:text-accent hover:border-accent/40 flex h-11 w-full max-w-sm cursor-pointer items-center gap-3 rounded-full border border-white/[0.08] bg-white/[0.015] px-4 font-mono text-[13px] tracking-[0.14em] uppercase transition-all duration-200 hover:bg-white/[0.03]"
+            className="group text-muted hover:text-accent hover:border-accent/40 flex h-11 w-full max-w-sm cursor-pointer items-center gap-3 rounded-full border border-white/[0.08] px-4 font-mono text-[13px] tracking-[0.14em] uppercase transition-colors duration-200"
           >
             <Search className="text-accent h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
             <span>Search</span>
-            <span className="text-accent/70 ml-auto rounded-md border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[11px] tracking-normal">
+            <span className="text-accent/70 ml-auto rounded-md border border-white/[0.08] px-1.5 py-0.5 text-[11px] tracking-normal">
               ^K
             </span>
           </button>
@@ -185,7 +185,7 @@ export const MainView: React.FC<MainViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectTrack(track)}
-                    className="group focus-visible:outline-accent flex w-full cursor-pointer items-center gap-3.5 px-1 py-3 text-left transition-colors hover:bg-white/[0.02] focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                    className="group focus-visible:outline-accent flex w-full cursor-pointer items-center gap-3.5 px-1 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
                   >
                     <Cover
                       url={track.coverUrl}
@@ -215,17 +215,8 @@ export const MainView: React.FC<MainViewProps> = ({
         </section>
       ) : (
         <>
-          <section className="relative mb-14 pb-12">
-            <div
-              aria-hidden="true"
-              className="bg-accent/[0.07] pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="bg-magenta/[0.07] pointer-events-none absolute right-1/4 -bottom-24 h-56 w-56 rounded-full blur-3xl"
-            />
-
-            <div className="relative max-w-2xl space-y-5">
+          <section className="mb-14 pb-12">
+            <div className="max-w-2xl space-y-5">
               <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.22em] uppercase">
                 Your space
               </p>
