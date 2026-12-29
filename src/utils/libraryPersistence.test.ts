@@ -83,6 +83,30 @@ describe("local library persistence", () => {
     expect(result.sourceFiles[0]).toBe(first);
     expect(result.sourceFiles[1]).toBe(second);
     expect(result.tracks[0].audioUrl).toBe(`blob:mock-${first.name}`);
+    expect(result.coverBlobs).toHaveLength(2);
+  });
+
+  it("imports large batches concurrently while preserving sorted order", async () => {
+    const files = Array.from({ length: 10 }, (_, index) => {
+      const number = String(index + 1).padStart(2, "0");
+      return namedFile(
+        `${number} - Artist - Track ${number}.mp3`,
+        `Album/${number} - Artist - Track ${number}.mp3`,
+        index + 1,
+      );
+    }).reverse();
+
+    const result = await importLocalFolder(files as unknown as FileList);
+
+    expect(result.tracks.map((track) => track.title)).toEqual(
+      Array.from({ length: 10 }, (_, index) => `Track ${String(index + 1).padStart(2, "0")}`),
+    );
+    expect(result.tracks.map((track) => track.number)).toEqual(
+      Array.from({ length: 10 }, (_, index) => String(index + 1).padStart(2, "0")),
+    );
+    expect(result.sourceFiles).toHaveLength(10);
+    expect(result.sourceFiles[0]).toBe(files[files.length - 1]);
+    expect(result.coverBlobs).toHaveLength(10);
   });
 
   it("hydrates persisted records with their own metadata and a fallback cover", async () => {

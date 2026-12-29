@@ -164,17 +164,6 @@ function getRelativePath(file: File): string {
   return file.name;
 }
 
-async function blobUrlToBlob(url: string | undefined): Promise<Blob | undefined> {
-  if (!url || !url.startsWith("blob:")) return undefined;
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return undefined;
-    return await res.blob();
-  } catch {
-    return undefined;
-  }
-}
-
 export default function App() {
   const { user, status: authStatus, logout } = useAuth();
 
@@ -213,6 +202,10 @@ export default function App() {
   const { selectTrack, togglePlay, syncCatalog, playNext, enqueue, removeAt, audioElement } =
     engine;
   const currentTrack = engine.currentTrack ?? activeCatalog[0] ?? POPULAR_TRACKS[0];
+  const handleRemoveQueueItem = useCallback(
+    (idx: number) => removeAt(engine.currentIndex + 1 + idx),
+    [engine.currentIndex, removeAt],
+  );
 
   useScrobbler(engine.currentTrack, engine.currentTime, engine.isPlaying);
 
@@ -270,7 +263,7 @@ export default function App() {
       hasUserInteractedRef.current = true;
       setEngineError(null);
 
-      const { tracks, objectUrls, sourceFiles } = await importLocalFolder(files);
+      const { tracks, objectUrls, sourceFiles, coverBlobs } = await importLocalFolder(files);
       if (tracks.length === 0) {
         revokeLocalUrls(objectUrls);
         setEngineError("Aucun fichier audio compatible trouvé dans ce dossier.");
@@ -301,9 +294,6 @@ export default function App() {
 
         if (!matchedFile || matchedFile.size === 0) continue;
 
-        const coverBlob = await blobUrlToBlob(track.coverUrl);
-        const fileData = await matchedFile.arrayBuffer();
-
         records.push({
           id: track.id,
           title: track.title,
@@ -316,10 +306,10 @@ export default function App() {
           relativePath: getRelativePath(matchedFile),
           size: matchedFile.size,
           lastModified: matchedFile.lastModified,
-          fileData,
+          file: matchedFile,
           fileName: matchedFile.name,
           fileType: matchedFile.type,
-          coverBlob,
+          coverBlob: coverBlobs[i],
           importedAt: now + i,
         });
       }
@@ -328,7 +318,7 @@ export default function App() {
         try {
           await savePersistedTracks(records);
         } catch {
-          throw new Error("Not implemented");
+          setEngineError("La bibliothèque locale n'a pas pu être sauvegardée.");
         }
       }
     },
@@ -587,7 +577,7 @@ export default function App() {
             onSelectTrack={handleSelectTrack}
             onPlayNext={playNext}
             onEnqueue={enqueue}
-            onRemoveQueueItem={(idx) => removeAt(engine.currentIndex + 1 + idx)}
+            onRemoveQueueItem={handleRemoveQueueItem}
             isFavorite={favorites.isFavorite(currentTrack)}
             favoriteDisabled={user === null}
             onToggleFavorite={handleToggleFavorite}
