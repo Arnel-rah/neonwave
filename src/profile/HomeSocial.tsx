@@ -80,7 +80,7 @@ function formatRelativeTime(iso: string): string {
 function SocialSkeleton() {
   return (
     <div aria-hidden="true" className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
-      <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
+      <div className="rounded-2xl border border-white/[0.06] p-5">
         <div className="bg-subtle h-4 w-28 animate-pulse rounded" />
         <div className="mt-4 flex gap-4">
           {[0, 1, 2].map((item) => (
@@ -91,7 +91,7 @@ function SocialSkeleton() {
           ))}
         </div>
       </div>
-      <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
+      <div className="space-y-3 rounded-2xl border border-white/[0.06] p-5">
         <div className="bg-subtle h-4 w-32 animate-pulse rounded" />
         {[0, 1, 2].map((item) => (
           <div key={item} className="flex items-center gap-3">
@@ -376,12 +376,8 @@ export function HomeSocial({ authStatus, onLogin, onOpenFriends }: HomeSocialPro
       {authStatus === "loading" ? (
         <SocialSkeleton />
       ) : !signedIn ? (
-        <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-br from-white/[0.04] to-transparent p-6">
-          <div
-            aria-hidden="true"
-            className="bg-magenta/10 pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full blur-3xl"
-          />
-          <div className="relative flex flex-wrap items-center justify-between gap-4">
+        <div className="rounded-2xl border border-white/[0.07] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <span className="border-magenta/50 bg-magenta-soft text-magenta flex h-12 w-12 shrink-0 items-center justify-center rounded-full border">
                 <Users className="h-5 w-5" aria-hidden="true" />
@@ -402,12 +398,8 @@ export function HomeSocial({ authStatus, onLogin, onOpenFriends }: HomeSocialPro
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-colors hover:border-white/[0.1]">
-            <div
-              aria-hidden="true"
-              className="bg-magenta/[0.05] pointer-events-none absolute -top-20 -left-16 h-40 w-40 rounded-full blur-3xl"
-            />
-            <div className="relative">
+          <div className="rounded-2xl border border-white/[0.07] p-5 transition-colors hover:border-white/[0.1]">
+            <div>
               <PeoplePanel
                 friends={friendsApi.data?.friends ?? []}
                 suggestions={friendsApi.data?.suggestions ?? []}
@@ -417,12 +409,8 @@ export function HomeSocial({ authStatus, onLogin, onOpenFriends }: HomeSocialPro
               />
             </div>
           </div>
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-colors hover:border-white/[0.1]">
-            <div
-              aria-hidden="true"
-              className="bg-accent/[0.05] pointer-events-none absolute -top-20 -right-16 h-40 w-40 rounded-full blur-3xl"
-            />
-            <div className="relative">
+          <div className="rounded-2xl border border-white/[0.07] p-5 transition-colors hover:border-white/[0.1]">
+            <div>
               <FeedPanel
                 items={feedApi.data?.items ?? []}
                 loading={feedApi.loading}
