@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import { useAuth } from "./auth/AuthContext";
 import { MainView } from "./components/MainView";
+import { LoadingSignal } from "./components/ui/LoadingSignal";
 import { PlayerPanel } from "./components/PlayerPanel";
 import { Sidebar } from "./components/Sidebar";
 import { useAudioEngine } from "./hooks/useAudioEngine";
@@ -493,11 +494,8 @@ export default function App() {
         <div className="flex min-h-0 flex-1">
           <Suspense
             fallback={
-              <div
-                role="status"
-                className="text-accent flex min-w-0 flex-1 animate-pulse items-center justify-center font-mono text-[14px] tracking-[0.24em] uppercase"
-              >
-                Loading signal…
+              <div className="flex min-w-0 flex-1 items-center justify-center">
+                <LoadingSignal label="Loading signal" className="text-accent" />
               </div>
             }
           >

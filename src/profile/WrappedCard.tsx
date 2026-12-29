@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 import { Button } from "../components/ui/Button";
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import type { Wrapped } from "../types/profile";
 import { formatActivityDate } from "./activity";
 import { describeError, formatMinutes } from "./format";
@@ -19,7 +20,7 @@ interface WrappedEntry {
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-line bg-page/60 rounded-none border px-4 py-3">
+    <div>
       <p className="text-muted font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
         {label}
       </p>
@@ -32,16 +33,16 @@ function StatTile({ label, value }: { label: string; value: string }) {
 
 function WrappedRanking({ title, entries }: { title: string; entries: WrappedEntry[] }) {
   return (
-    <div className="border-line bg-page/60 rounded-none border p-4">
+    <div className="min-w-0 space-y-2">
       <h4 className="neon-magenta font-mono text-[13px] font-bold tracking-[0.2em] uppercase">
         {title}
       </h4>
       {entries.length === 0 ? (
-        <p className="text-muted mt-3 font-mono text-xs">No data yet.</p>
+        <p className="text-muted font-mono text-xs">No data yet.</p>
       ) : (
-        <ol className="mt-3 space-y-2">
+        <ol className="space-y-1">
           {entries.map((entry, index) => (
-            <li key={entry.key} className="flex items-center gap-3 text-sm">
+            <li key={entry.key} className="flex items-center gap-3 py-1.5 text-sm">
               <span
                 className={`w-4 shrink-0 font-mono text-[13px] tabular-nums ${
                   index === 0 ? "text-accent font-bold" : "text-faint"
@@ -59,7 +60,7 @@ function WrappedRanking({ title, entries }: { title: string; entries: WrappedEnt
                   </span>
                 )}
               </span>
-              <span className="border-line text-muted shrink-0 rounded-none border px-2 py-0.5 font-mono text-[13px] tabular-nums">
+              <span className="text-accent shrink-0 font-mono text-[13px] tabular-nums">
                 {entry.plays}
               </span>
             </li>
@@ -118,7 +119,7 @@ export function WrappedCard({ username }: { username: string }) {
               setYear(Number(event.target.value));
               setCopied(false);
             }}
-            className="border-line bg-page/70 text-accent focus-visible:border-accent focus-visible:ring-accent/30 cursor-pointer rounded-none border px-3 py-2 font-mono text-[14px] font-bold outline-none focus-visible:ring-2"
+            className="text-accent focus-visible:outline-accent cursor-pointer bg-transparent px-1 py-1 font-mono text-[14px] font-bold outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {years.map((option) => (
               <option key={option} value={option}>
@@ -143,21 +144,16 @@ export function WrappedCard({ username }: { username: string }) {
         </div>
       </div>
 
-      {loading && !data && (
-        <div aria-hidden="true" className="bg-subtle border-line h-64 animate-pulse border" />
-      )}
+      {loading && !data && <LoadingSignal label="Loading wrapped" className="py-4" />}
 
       {error && !data && (
-        <p
-          role="alert"
-          className="border-danger bg-danger-soft text-danger rounded-none border px-4 py-3 font-mono text-xs"
-        >
+        <p role="alert" className="text-danger font-mono text-[13px]">
           {describeError(error)}
         </p>
       )}
 
       {data && data.scrobbles === 0 && (
-        <div className="cyber-panel border-line rounded-none border border-dashed px-5 py-8 text-center">
+        <div className="py-6 text-center">
           <p className="text-ink font-display text-sm font-bold tracking-[0.04em] uppercase">
             No listens in {data.year}
           </p>
@@ -168,7 +164,7 @@ export function WrappedCard({ username }: { username: string }) {
       )}
 
       {data && data.scrobbles > 0 && (
-        <article className="cyber-panel cyber-frame border-line relative overflow-hidden rounded-none border-2 p-5 sm:p-6">
+        <article className="space-y-5">
           <header className="flex items-start justify-between gap-4">
             <div>
               <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
@@ -178,19 +174,19 @@ export function WrappedCard({ username }: { username: string }) {
                 Your year in music
               </h3>
             </div>
-            <span className="border-magenta bg-magenta-soft text-magenta rounded-none border px-2.5 py-1 font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
+            <span className="text-magenta font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
               Auralus
             </span>
           </header>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
             <StatTile label="Listens" value={data.scrobbles.toLocaleString("en-US")} />
             <StatTile label="Time listened" value={formatMinutes(data.minutes)} />
             <StatTile label="Artists" value={data.unique_artists.toLocaleString("en-US")} />
             <StatTile label="Albums" value={data.unique_albums.toLocaleString("en-US")} />
           </div>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="grid gap-8 md:grid-cols-2">
             <WrappedRanking
               title="Top artists"
               entries={data.top_artists.map((entry) => ({
@@ -218,11 +214,11 @@ export function WrappedCard({ username }: { username: string }) {
               }))}
             />
 
-            <div className="border-line bg-page/60 rounded-none border p-4">
+            <div className="min-w-0 space-y-2">
               <h4 className="neon-magenta font-mono text-[13px] font-bold tracking-[0.2em] uppercase">
                 Signature moments
               </h4>
-              <dl className="mt-3 space-y-3 text-sm">
+              <dl className="space-y-3 text-sm">
                 {data.busiest_day && (
                   <div>
                     <dt className="text-muted text-[13px] tracking-[0.14em] uppercase">
@@ -264,7 +260,7 @@ export function WrappedCard({ username }: { username: string }) {
             </div>
           </div>
 
-          <p className="text-muted mt-4 font-mono text-[13px] tracking-[0.16em] uppercase">
+          <p className="text-muted font-mono text-[13px] tracking-[0.16em] uppercase">
             {data.unique_tracks} unique {data.unique_tracks === 1 ? "track" : "tracks"} ·{" "}
             {data.unique_artists} {data.unique_artists === 1 ? "artist" : "artists"}
           </p>

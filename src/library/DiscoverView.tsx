@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { syncSharedPlaylistParam } from "../library/discoverLink";
 import { mapJamendoTracks, useJamendoTracks, useJamendoTrends } from "../library/jamendo";
 import { playlistTrackToTrack, trackKey } from "../library/trackMapping";
@@ -174,7 +175,7 @@ function PublicPlaylistDetail({
         All playlists
       </button>
 
-      {loading && !data && <p className="text-muted font-mono text-[13px]">Loading playlist…</p>}
+      {loading && !data && <LoadingSignal label="Loading playlist" className="py-2" />}
 
       {error && !data && (
         <p role="alert" className="text-danger font-mono text-[13px]">
@@ -433,7 +434,7 @@ export function DiscoverView({
 
         {trimmedQuery ? (
           jamendoTracksLoading && !jamendoTracksData ? (
-            <p className="text-muted font-mono text-[13px]">Loading tracks…</p>
+            <LoadingSignal label="Loading tracks" className="py-2" />
           ) : jamendoTracks.length === 0 ? (
             <div className="text-muted flex items-center justify-center py-6">
               <ListMusic className="h-5 w-5" />
@@ -496,7 +497,7 @@ export function DiscoverView({
         )}
 
         {loading && !data ? (
-          <p className="text-muted font-mono text-[13px]">Loading playlists…</p>
+          <LoadingSignal label="Loading playlists" className="py-2" />
         ) : allPlaylists.length === 0 ? (
           <div className="text-muted flex items-center justify-center py-8">
             <Users className="h-5 w-5" />
