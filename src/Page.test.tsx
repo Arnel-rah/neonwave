@@ -1,10 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Page } from "./Page";
 
 vi.mock("./App", () => ({
-  default: () => <div>Main application</div>,
+  default: () => (
+    <div data-testid="app-root">
+      <span>Main application</span>
+      <a href="/u/nel">Open profile</a>
+    </div>
+  ),
 }));
 
 vi.mock("./auth/AuthPage", () => ({
@@ -18,12 +23,18 @@ vi.mock("./auth/ChooseUsername", () => ({
 }));
 
 vi.mock("./profile/ProfilePage", () => ({
-  ProfilePage: ({ username }: { username: string }) => <div>Profile: {username}</div>,
+  ProfilePage: ({ username }: { username: string }) => (
+    <div>
+      <span>Profile: {username}</span>
+      <a href="/">Back to app</a>
+    </div>
+  ),
 }));
 
 describe("Page routing", () => {
   afterEach(() => {
     cleanup();
+    window.history.replaceState(null, "", "/");
   });
 
   it("renders the main app for the root and unknown paths", () => {
@@ -55,5 +66,26 @@ describe("Page routing", () => {
   it("falls back to the main app for malformed profile paths", () => {
     render(<Page pathname="/u/bad%20name" />);
     expect(screen.getByText("Main application")).toBeTruthy();
+  });
+
+  it("keeps the main app mounted while visiting a profile and navigating back", async () => {
+    window.history.replaceState(null, "", "/");
+    render(<Page />);
+    const appRoot = screen.getByTestId("app-root");
+    expect(appRoot.parentElement?.className).toBe("");
+
+    fireEvent.click(screen.getByRole("link", { name: "Open profile" }));
+
+    expect(await screen.findByText("Profile: nel")).toBeTruthy();
+    expect(window.location.pathname).toBe("/u/nel");
+    expect(screen.getByTestId("app-root")).toBe(appRoot);
+    expect(appRoot.parentElement?.className).toBe("hidden");
+
+    fireEvent.click(screen.getByRole("link", { name: "Back to app" }));
+
+    expect(screen.queryByText("Profile: nel")).toBeNull();
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByTestId("app-root")).toBe(appRoot);
+    expect(appRoot.parentElement?.className).toBe("");
   });
 });
