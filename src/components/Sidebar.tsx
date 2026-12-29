@@ -179,7 +179,7 @@ export const Sidebar: FC<SidebarProps> = ({
   onLogin,
 }) => {
   return (
-    <aside className="flex w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none">
+    <aside className="bg-page flex w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none">
       <div className="w-full px-1">
         <a
           href="/"
@@ -191,8 +191,6 @@ export const Sidebar: FC<SidebarProps> = ({
       </div>
 
       <ProfileBlock user={user} authStatus={authStatus} onLogin={onLogin} />
-
-      <div className="via-accent/50 h-px w-full bg-linear-to-r from-transparent to-transparent" />
 
       <NavGroup
         ariaLabel="Main navigation"

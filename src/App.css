@@ -112,10 +112,6 @@ h4 {
 .app-canvas {
   position: relative;
   background-color: var(--color-page);
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(255, 43, 214, 0.14), transparent 34%),
-    radial-gradient(circle at 88% 100%, rgba(0, 240, 255, 0.11), transparent 38%);
-  background-size: auto;
 }
 
 .cyber-panel {
