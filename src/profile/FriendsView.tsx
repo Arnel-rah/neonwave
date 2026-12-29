@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 
 import type { AuthStatus } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import type { FriendsData, ProfileCard } from "../types/profile";
 import { FollowButton } from "./FollowButton";
 import { useApi } from "./useApi";
@@ -116,7 +117,7 @@ function PeopleSection({
 }
 
 function PeopleSkeleton() {
-  return <p className="text-muted font-mono text-[14px]">Loading people…</p>;
+  return <LoadingSignal label="Loading people" className="py-4" />;
 }
 
 function EmptyState() {

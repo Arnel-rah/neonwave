@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from "react";
 
 import App from "./App";
+import { LoadingSignal } from "./components/ui/LoadingSignal";
 
 const AuthPage = lazy(() =>
   import("./auth/AuthPage").then((module) => ({ default: module.AuthPage })),
@@ -17,11 +18,8 @@ const AUTH_PATH = /^\/(login|register)\/?$/;
 
 function PageFallback() {
   return (
-    <main
-      role="status"
-      className="app-canvas text-accent flex min-h-screen items-center justify-center font-mono text-xs tracking-[0.18em] uppercase"
-    >
-      Loading…
+    <main className="app-canvas flex min-h-screen items-center justify-center">
+      <LoadingSignal label="Loading" className="text-accent" />
     </main>
   );
 }

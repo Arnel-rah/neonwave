@@ -1,3 +1,4 @@
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { formatDuration } from "../utils/player";
 import type { RecentItem } from "../types/profile";
 import { Cover } from "./Cover";
@@ -20,34 +21,13 @@ export function RecentList({
   const list = usePaginated<RecentItem>(`/users/${username}/recent?limit=20`);
 
   if (list.loading) {
-    return (
-      <div aria-hidden="true" className="border-line bg-surface/80 overflow-hidden border-2 p-2">
-        <div className="space-y-1.5">
-          {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="flex animate-pulse items-center gap-3 px-3 py-2.5">
-              <div className="bg-subtle h-11 w-11 shrink-0" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="bg-subtle h-3.5 w-2/5" />
-                <div className="bg-line-soft h-3 w-1/4" />
-              </div>
-              <div className="space-y-1.5 text-right">
-                <div className="bg-subtle ml-auto h-3 w-16" />
-                <div className="bg-line-soft ml-auto h-2.5 w-20" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <LoadingSignal label="Loading listens" className="py-4" />;
   }
 
   if (list.error) {
     return (
-      <div
-        role="alert"
-        className="border-danger bg-danger-soft text-danger border px-4 py-3.5 font-mono text-xs"
-      >
-        <p className="text-[13px] font-bold tracking-[0.18em] uppercase">History unavailable</p>
+      <div role="alert" className="text-danger font-mono text-[13px]">
+        <p className="font-bold tracking-[0.18em] uppercase">History unavailable</p>
         <p className="text-ink-2 mt-1">{describeError(list.error)}</p>
       </div>
     );
@@ -55,7 +35,7 @@ export function RecentList({
 
   if (list.items.length === 0) {
     return (
-      <div className="border-line bg-surface/60 border-2 border-dashed px-5 py-8 text-center">
+      <div className="py-6 text-center">
         <p className="text-ink font-display text-xs font-bold tracking-wide uppercase">
           No listens yet
         </p>
@@ -68,24 +48,14 @@ export function RecentList({
 
   return (
     <div className="space-y-3">
-      <div className="border-line bg-surface/80 overflow-hidden border-2">
-        <ul className="divide-line-soft divide-y">
+      <div>
+        <ul className="space-y-1">
           {list.items.map((item) => {
             const pct = completionRatio(item.listened_s, item.duration_s);
 
             return (
-              <li
-                key={item.id}
-                className="group hover:bg-subtle relative flex items-center gap-3.5 px-3.5 py-2.5 transition-colors"
-              >
-                <span
-                  aria-hidden="true"
-                  className="bg-accent/0 group-hover:bg-accent absolute inset-y-1.5 left-0 w-0.5 shadow-[0_0_8px_rgba(0,240,255,0.7)] transition-colors"
-                />
-
-                <div className="border-line relative shrink-0 overflow-hidden border">
-                  <Cover url={item.cover_url ?? resolveCover?.(item) ?? null} alt={item.title} />
-                </div>
+              <li key={item.id} className="group relative flex items-center gap-3.5 py-2.5">
+                <Cover url={item.cover_url ?? resolveCover?.(item) ?? null} alt={item.title} />
 
                 <div className="min-w-0 flex-1">
                   <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
@@ -109,8 +79,11 @@ export function RecentList({
                     <span className="text-muted">{formatDuration(item.duration_s)}</span>
                   </p>
                   <div className="mt-1 flex items-center justify-end gap-2">
-                    <div aria-hidden="true" className="bg-subtle h-1 w-10 overflow-hidden">
-                      <div className="bg-accent h-full" style={{ width: `${pct}%` }} />
+                    <div
+                      aria-hidden="true"
+                      className="bg-subtle h-1 w-10 overflow-hidden rounded-full"
+                    >
+                      <div className="bg-accent h-full rounded-full" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="text-muted truncate text-[13px]">
                       {formatDateTime(item.played_at)}
