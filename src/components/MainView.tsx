@@ -82,10 +82,10 @@ export const MainView: React.FC<MainViewProps> = ({
   }, [query, searchableTracks]);
 
   return (
-    <main className="text-ink h-full min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[16px]">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <main className="text-ink h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[16px]">
+      <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         {searchOpen ? (
-          <div className="border-line focus-within:border-accent flex h-10 w-full max-w-sm items-center gap-2 rounded-xl border bg-white/[0.02] px-3.5 transition-colors">
+          <div className="focus-within:border-accent/70 flex h-11 w-full max-w-sm items-center gap-3 rounded-full border border-white/[0.1] bg-white/[0.025] px-4 shadow-[0_1px_0_0_rgba(255,255,255,0.04)_inset] transition-all duration-200 focus-within:bg-white/[0.04]">
             <Search className="text-accent h-4 w-4 shrink-0" />
             <input
               ref={inputRef}
@@ -97,7 +97,7 @@ export const MainView: React.FC<MainViewProps> = ({
             />
             <IconButton
               aria-label="Close search"
-              className="p-0.5"
+              className="hover:text-magenta rounded-full p-1 transition-colors hover:bg-white/[0.06]"
               onClick={() => {
                 onSearchChange("");
                 onToggleSearch(false);
@@ -110,127 +110,133 @@ export const MainView: React.FC<MainViewProps> = ({
           <button
             type="button"
             onClick={() => onToggleSearch(true)}
-            className="text-muted hover:text-accent hover:border-accent/40 flex h-10 w-full max-w-sm cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 font-mono text-[14px] tracking-[0.1em] uppercase transition-colors"
+            className="group text-muted hover:text-accent hover:border-accent/40 flex h-11 w-full max-w-sm cursor-pointer items-center gap-3 rounded-full border border-white/[0.08] bg-white/[0.015] px-4 font-mono text-[13px] tracking-[0.14em] uppercase transition-all duration-200 hover:bg-white/[0.03]"
           >
-            <Search className="text-accent h-4 w-4 shrink-0" />
+            <Search className="text-accent h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
             <span>Search</span>
-            <span className="text-accent/80 ml-auto text-[13px]">^K</span>
+            <span className="text-accent/70 ml-auto rounded-md border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[11px] tracking-normal">
+              ^K
+            </span>
           </button>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <span aria-hidden="true" className="bg-line hidden h-5 w-px sm:block" />
-
-          <div className="flex items-center gap-1">
-            <input
-              ref={folderInputRef}
-              type="file"
-              multiple
-              accept="audio/*"
-              className="hidden"
-              onChange={(e) => {
-                if (e.target.files && e.target.files.length > 0) {
-                  onImportFolder(e.target.files);
-                }
-                e.target.value = "";
-              }}
-            />
+        <div className="flex items-center gap-1">
+          <input
+            ref={folderInputRef}
+            type="file"
+            multiple
+            accept="audio/*"
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files && e.target.files.length > 0) {
+                onImportFolder(e.target.files);
+              }
+              e.target.value = "";
+            }}
+          />
+          <IconButton
+            aria-label="Open local music folder"
+            title="Open local music folder"
+            className="hover:text-magenta p-2"
+            onClick={() => folderInputRef.current?.click()}
+          >
+            <FolderOpen className="h-4 w-4" />
+          </IconButton>
+          {HEADER_ACTIONS.map((action) => (
             <IconButton
-              aria-label="Open local music folder"
-              title="Open local music folder"
-              className="hover:text-magenta p-2"
-              onClick={() => folderInputRef.current?.click()}
+              key={action.id}
+              aria-label={action.label}
+              className="hover:text-accent rounded-lg p-2"
             >
-              <FolderOpen className="h-4 w-4" />
+              {action.icon}
             </IconButton>
-            {HEADER_ACTIONS.map((action) => (
-              <IconButton
-                key={action.id}
-                aria-label={action.label}
-                className="hover:text-accent rounded-lg p-2"
-              >
-                {action.icon}
-              </IconButton>
-            ))}
-            {isAuthenticated && (
-              <IconButton
-                aria-label="Logout"
-                className="hover:text-magenta rounded-lg p-2"
-                onClick={onLogout}
-              >
-                <LogOut className="h-4 w-4" />
-              </IconButton>
-            )}
-          </div>
+          ))}
+          {isAuthenticated && (
+            <IconButton
+              aria-label="Logout"
+              className="hover:text-magenta rounded-lg p-2"
+              onClick={onLogout}
+            >
+              <LogOut className="h-4 w-4" />
+            </IconButton>
+          )}
         </div>
       </header>
 
       {query ? (
-        <section aria-label="Search results" className="space-y-4 pb-6">
-          <div className="flex flex-wrap items-end justify-between gap-2">
+        <section aria-label="Search results" className="pb-10">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
             <h2 className="text-ink font-display text-2xl font-black tracking-[-0.01em] uppercase">
               Search results
             </h2>
-            <span className="text-muted font-mono text-[13px] tracking-[0.12em] uppercase">
+            <span className="text-muted font-mono text-[12px] tracking-[0.16em] uppercase">
               {searchResults.length} {searchResults.length === 1 ? "track" : "tracks"}
             </span>
           </div>
 
           {searchResults.length === 0 ? (
-            <p className="text-muted rounded-xl border border-white/[0.06] bg-white/[0.015] px-4 py-8 text-center font-mono text-[14px]">
+            <p className="text-muted py-12 text-center font-mono text-[14px]">
               No tracks found for “{searchQuery.trim()}”.
             </p>
           ) : (
-            <div className="divide-line-soft divide-y overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.015]">
+            <ul className="divide-y divide-white/[0.05]">
               {searchResults.map((track) => (
-                <button
-                  key={track.id}
-                  type="button"
-                  onClick={() => onSelectTrack(track)}
-                  className="group hover:bg-subtle focus-visible:outline-accent flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-                >
-                  <Cover url={track.coverUrl} alt={track.album} className="h-11 w-11" />
-                  <span className="min-w-0 flex-1">
-                    <span className="text-ink group-hover:text-magenta font-display block truncate text-xs font-bold tracking-[0.02em] uppercase">
-                      {track.title}
+                <li key={track.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTrack(track)}
+                    className="group focus-visible:outline-accent flex w-full cursor-pointer items-center gap-3.5 px-1 py-3 text-left transition-colors hover:bg-white/[0.02] focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                  >
+                    <Cover
+                      url={track.coverUrl}
+                      alt={track.album}
+                      className="h-11 w-11 rounded-md"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="text-ink group-hover:text-magenta font-display block truncate text-xs font-bold tracking-[0.02em] uppercase">
+                        {track.title}
+                      </span>
+                      <span className="text-muted block truncate font-mono text-[13px]">
+                        {track.artist} · {track.album}
+                      </span>
                     </span>
-                    <span className="text-muted block truncate font-mono text-[14px]">
-                      {track.artist} · {track.album}
+                    <span className="text-muted hidden font-mono text-[13px] tabular-nums sm:block">
+                      {formatDuration(track.duration)}
                     </span>
-                  </span>
-                  <span className="text-muted hidden font-mono text-[14px] tabular-nums sm:block">
-                    {formatDuration(track.duration)}
-                  </span>
-                  <Play className="text-accent h-4 w-4 shrink-0" aria-hidden="true" />
-                </button>
+                    <Play
+                      className="text-accent h-4 w-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       ) : (
         <>
-          <section className="relative overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.02] px-6 py-8 sm:px-8 sm:py-10">
+          <section className="relative mb-14 pb-12">
             <div
               aria-hidden="true"
-              className="bg-accent/10 pointer-events-none absolute -top-28 -right-20 h-72 w-72 rounded-full blur-3xl"
+              className="bg-accent/[0.07] pointer-events-none absolute -top-24 -left-16 h-64 w-64 rounded-full blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="bg-magenta/10 pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full blur-3xl"
+              className="bg-magenta/[0.07] pointer-events-none absolute right-1/4 -bottom-24 h-56 w-56 rounded-full blur-3xl"
             />
 
-            <div className="relative max-w-2xl space-y-4">
-              <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
+            <div className="relative max-w-2xl space-y-5">
+              <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.22em] uppercase">
                 Your space
               </p>
-              <h1 className="chromatic-text text-ink font-display text-4xl leading-[0.95] font-black tracking-[-0.02em] break-words uppercase sm:text-6xl">
+              <h1 className="chromatic-text text-ink font-display text-4xl leading-[0.92] font-black tracking-[-0.02em] break-words uppercase sm:text-6xl">
                 {userName ? `Welcome back, ${userName}` : "Welcome to Auralis"}
               </h1>
-              <p className="text-muted max-w-xl text-[16px] leading-relaxed">
-                A calm corner for your music: jump into new sounds, follow your circle and keep
-                every scrobble close.
+              <p className="text-muted max-w-xl text-[15px] leading-relaxed">
+                A quiet place for your music. Discover new sounds, follow your circle, and keep
+                every listen close.
               </p>
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <div className="flex flex-wrap items-center gap-2.5 pt-3">
                 <Button
                   variant="primary"
                   size="md"
