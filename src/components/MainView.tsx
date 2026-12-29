@@ -85,7 +85,7 @@ export const MainView: React.FC<MainViewProps> = ({
     <main className="text-ink h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[16px]">
       <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
         {searchOpen ? (
-          <div className="focus-within:border-accent/70 flex h-11 w-full max-w-sm items-center gap-3 rounded-full border border-white/[0.1] px-4 transition-colors duration-200">
+          <div className="flex h-9 w-full max-w-sm items-center gap-2.5">
             <Search className="text-accent h-4 w-4 shrink-0" />
             <input
               ref={inputRef}
@@ -97,7 +97,7 @@ export const MainView: React.FC<MainViewProps> = ({
             />
             <IconButton
               aria-label="Close search"
-              className="hover:text-magenta rounded-full p-1 transition-colors hover:bg-white/[0.06]"
+              className="text-muted hover:text-magenta p-1 transition-colors"
               onClick={() => {
                 onSearchChange("");
                 onToggleSearch(false);
@@ -110,13 +110,10 @@ export const MainView: React.FC<MainViewProps> = ({
           <button
             type="button"
             onClick={() => onToggleSearch(true)}
-            className="group text-muted hover:text-accent hover:border-accent/40 flex h-11 w-full max-w-sm cursor-pointer items-center gap-3 rounded-full border border-white/[0.08] px-4 font-mono text-[13px] tracking-[0.14em] uppercase transition-colors duration-200"
+            className="group text-muted hover:text-accent flex cursor-pointer items-center gap-2.5 py-2 font-mono text-[13px] tracking-[0.14em] uppercase transition-colors"
           >
-            <Search className="text-accent h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+            <Search className="text-accent h-4 w-4 shrink-0" />
             <span>Search</span>
-            <span className="text-accent/70 ml-auto rounded-md border border-white/[0.08] px-1.5 py-0.5 text-[11px] tracking-normal">
-              ^K
-            </span>
           </button>
         )}
 
