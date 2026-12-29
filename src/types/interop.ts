@@ -36,3 +36,10 @@ export interface LastFmImportSummary {
   skipped: number;
   next_before?: string | null;
 }
+
+export interface SpotifyImportSummary {
+  fetched: number;
+  imported: number;
+  duplicates: number;
+  skipped: number;
+}

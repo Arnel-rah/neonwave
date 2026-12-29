@@ -1,6 +1,6 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
-use sqlx::{PgExecutor, PgPool};
+use sqlx::{PgExecutor, PgPool, Postgres, Transaction};
 
 use crate::domain::track::TrackInput;
 
@@ -46,6 +46,16 @@ pub async fn insert_scrobble(
     pool: &PgPool,
     scrobble: NewScrobble<'_>,
 ) -> Result<(i64, bool), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    let result = insert_scrobble_in_tx(&mut tx, scrobble).await?;
+    tx.commit().await?;
+    Ok(result)
+}
+
+pub async fn insert_scrobble_in_tx(
+    tx: &mut Transaction<'_, Postgres>,
+    scrobble: NewScrobble<'_>,
+) -> Result<(i64, bool), sqlx::Error> {
     let NewScrobble {
         user_id,
         track,
@@ -55,22 +65,20 @@ pub async fn insert_scrobble(
         external_id,
         is_private,
     } = scrobble;
-    let mut tx = pool.begin().await?;
 
     if let Some(external_id) = external_id {
         let existing: Option<i64> =
             sqlx::query_scalar("SELECT id FROM scrobbles WHERE user_id = $1 AND external_id = $2")
                 .bind(user_id)
                 .bind(external_id)
-                .fetch_optional(&mut *tx)
+                .fetch_optional(&mut **tx)
                 .await?;
         if let Some(id) = existing {
-            tx.commit().await?;
             return Ok((id, false));
         }
     }
 
-    let track_id = upsert_track(&mut *tx, track).await?;
+    let track_id = upsert_track(&mut **tx, track).await?;
     let inserted: Option<i64> = sqlx::query_scalar(
         "INSERT INTO scrobbles \
            (user_id, track_id, played_at, listened_s, source, external_id, is_private) \
@@ -85,7 +93,7 @@ pub async fn insert_scrobble(
     .bind(source)
     .bind(external_id)
     .bind(is_private)
-    .fetch_optional(&mut *tx)
+    .fetch_optional(&mut **tx)
     .await?;
 
     let (id, created) = match inserted {
@@ -103,13 +111,12 @@ pub async fn insert_scrobble(
             .bind(track_id)
             .bind(played_at)
             .bind(external_id)
-            .fetch_one(&mut *tx)
+            .fetch_one(&mut **tx)
             .await?;
             (existing, false)
         }
     };
 
-    tx.commit().await?;
     Ok((id, created))
 }
 
