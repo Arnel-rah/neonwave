@@ -54,8 +54,8 @@ function PersonCard({
   onChanged: () => void;
 }) {
   return (
-    <li className="group border-line bg-page/55 hover:border-magenta rounded-none border p-4 transition-colors hover:shadow-[0_0_18px_rgba(255,43,214,0.12)]">
-      <div className="flex items-center gap-3.5">
+    <li className="group">
+      <div className="flex items-center gap-3.5 py-2">
         <ProfileAvatar profile={profile} />
         <div className="min-w-0 flex-1">
           <a
@@ -87,7 +87,7 @@ function PeopleSection({
 }) {
   return (
     <section aria-labelledby="friends-people-heading" className="space-y-4">
-      <div className="border-line flex items-end justify-between gap-4 border-b pb-2">
+      <div className="flex items-end justify-between gap-4">
         <div>
           <h2
             id="friends-people-heading"
@@ -97,11 +97,11 @@ function PeopleSection({
           </h2>
           <p className="text-muted mt-1 font-mono text-[14px]">{subtitle}</p>
         </div>
-        <span className="border-magenta bg-magenta-soft text-magenta rounded-none border px-2.5 py-0.5 font-mono text-[13px] font-bold tabular-nums">
+        <span className="text-magenta font-mono text-[13px] font-bold tabular-nums">
           {profiles.length}
         </span>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
         {profiles.map((profile) => (
           <PersonCard
             key={profile.username}
@@ -116,31 +116,13 @@ function PeopleSection({
 }
 
 function PeopleSkeleton() {
-  return (
-    <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2">
-      {[0, 1, 2, 3].map((index) => (
-        <div
-          key={index}
-          className="border-line bg-page/55 flex animate-pulse items-center gap-3.5 border p-4"
-        >
-          <div className="bg-subtle border-line h-14 w-14 shrink-0 border" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <div className="bg-subtle h-3.5 w-1/2" />
-            <div className="bg-line-soft h-3 w-1/3" />
-          </div>
-          <div className="bg-subtle border-line h-8 w-20 border" />
-        </div>
-      ))}
-    </div>
-  );
+  return <p className="text-muted font-mono text-[14px]">Loading people…</p>;
 }
 
 function EmptyState() {
   return (
-    <section className="cyber-panel border-line rounded-none border border-dashed px-6 py-12 text-center">
-      <span className="border-magenta bg-magenta-soft text-magenta mx-auto flex h-12 w-12 items-center justify-center rounded-none border-2">
-        <Users className="h-5 w-5" aria-hidden="true" />
-      </span>
+    <section className="py-10 text-center">
+      <Users className="text-magenta mx-auto h-6 w-6" aria-hidden="true" />
       <h2 className="text-ink font-display mt-4 text-lg font-bold tracking-[0.08em] uppercase">
         No one here yet
       </h2>
@@ -166,7 +148,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
   return (
     <main className="h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <div className="mx-auto max-w-4xl space-y-7">
-        <header className="border-line border-b pb-5">
+        <header>
           <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
             Signal network
           </p>
@@ -181,10 +163,8 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
         {authStatus === "loading" ? (
           <PeopleSkeleton />
         ) : !signedIn ? (
-          <section className="cyber-panel border-line rounded-none border border-dashed px-6 py-12 text-center">
-            <span className="border-magenta bg-magenta-soft text-magenta mx-auto flex h-12 w-12 items-center justify-center rounded-none border-2">
-              <Users className="h-5 w-5" aria-hidden="true" />
-            </span>
+          <section className="py-10 text-center">
+            <Users className="text-magenta mx-auto h-6 w-6" aria-hidden="true" />
             <h2 className="text-ink font-display mt-4 text-lg font-bold tracking-[0.08em] uppercase">
               Your circle starts here
             </h2>
@@ -200,10 +180,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
         ) : friendsApi.loading ? (
           <PeopleSkeleton />
         ) : friendsApi.error ? (
-          <p
-            role="alert"
-            className="border-danger bg-danger-soft text-danger rounded-none border px-4 py-3 font-mono text-xs"
-          >
+          <p role="alert" className="text-danger font-mono text-[13px]">
             Could not load friends. Please try again in a moment.
           </p>
         ) : hasFriends || suggestions.length > 0 ? (
