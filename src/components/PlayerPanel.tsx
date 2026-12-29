@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import type { FC, KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
 import {
@@ -338,7 +338,9 @@ interface NextSongsListProps {
   onRemoveQueueItem?: (index: number) => void;
 }
 
-const NextSongsList: FC<NextSongsListProps> = ({
+const NEXT_SONGS_PAGE_SIZE = 30;
+
+const NextSongsList = memo(function NextSongsList({
   tracks,
   currentTrackId,
   isPlaying,
@@ -346,7 +348,11 @@ const NextSongsList: FC<NextSongsListProps> = ({
   onPlayNext,
   onEnqueue,
   onRemoveQueueItem,
-}) => {
+}: NextSongsListProps) {
+  const [visibleCount, setVisibleCount] = useState(NEXT_SONGS_PAGE_SIZE);
+  const visibleTracks = tracks.slice(0, visibleCount);
+  const remaining = tracks.length - visibleTracks.length;
+
   return (
     <section
       aria-label="Next songs"
@@ -363,7 +369,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
 
       <motion.div layout className="space-y-1">
         <AnimatePresence initial={false} mode="popLayout">
-          {tracks.map((track, idx) => {
+          {visibleTracks.map((track, idx) => {
             const isCurrent = track.id === currentTrackId;
 
             return (
@@ -373,7 +379,7 @@ const NextSongsList: FC<NextSongsListProps> = ({
                 initial={{ opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -16 }}
-                transition={{ ...SPRING, delay: idx * 0.04 }}
+                transition={{ ...SPRING, delay: Math.min(idx, 6) * 0.025 }}
                 className={`group flex w-full items-center justify-between gap-1.5 border-l-2 p-1.5 transition-colors [@media(max-height:600px)]:p-1 ${
                   isCurrent ? "border-accent bg-accent-soft" : "hover:bg-subtle border-transparent"
                 }`}
@@ -396,6 +402,8 @@ const NextSongsList: FC<NextSongsListProps> = ({
                       <img
                         src={track.coverUrl}
                         alt={track.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -472,9 +480,21 @@ const NextSongsList: FC<NextSongsListProps> = ({
           })}
         </AnimatePresence>
       </motion.div>
+
+      {remaining > 0 && (
+        <button
+          type="button"
+          onClick={() =>
+            setVisibleCount((count) => Math.min(tracks.length, count + NEXT_SONGS_PAGE_SIZE))
+          }
+          className="text-muted hover:text-accent w-full cursor-pointer rounded-none py-2 text-center font-mono text-[12px] tracking-[0.12em] uppercase transition-colors"
+        >
+          Show {Math.min(NEXT_SONGS_PAGE_SIZE, remaining)} more ({remaining} left)
+        </button>
+      )}
     </section>
   );
-};
+});
 
 export const PlayerPanel: FC<PlayerPanelProps> = ({
   currentTrack,
