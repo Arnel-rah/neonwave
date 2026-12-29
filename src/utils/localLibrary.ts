@@ -258,18 +258,18 @@ function parseMp4Cover(bytes: Uint8Array): EmbeddedCover | null {
   return { data: bytes.slice(dataBox[0] + 8, dataBox[1]), mime };
 }
 
-function coverToBlobUrl(cover: EmbeddedCover | null | undefined): string | null {
+function coverToBlob(cover: EmbeddedCover | null | undefined): Blob | null {
   if (!cover || cover.data.byteLength === 0) return null;
   const buffer = new ArrayBuffer(cover.data.byteLength);
   new Uint8Array(buffer).set(cover.data);
-  const blob = new Blob([buffer], { type: cover.mime });
-  return URL.createObjectURL(blob);
+  return new Blob([buffer], { type: cover.mime });
 }
 
 async function extractFileMetadata(file: File): Promise<{
   title?: string;
   artist?: string;
   album?: string;
+  coverBlob: Blob | null;
   coverUrl: string | null;
 }> {
   try {
@@ -278,15 +278,17 @@ async function extractFileMetadata(file: File): Promise<{
 
     const id3 = parseId3v2(bytes);
     const cover = id3.cover ?? parseFlacCover(bytes) ?? parseMp4Cover(bytes);
+    const coverBlob = coverToBlob(cover);
 
     return {
       title: id3.title,
       artist: id3.artist,
       album: id3.album,
-      coverUrl: coverToBlobUrl(cover),
+      coverBlob,
+      coverUrl: coverBlob ? URL.createObjectURL(coverBlob) : null,
     };
   } catch {
-    return { coverUrl: null };
+    return { coverBlob: null, coverUrl: null };
   }
 }
 
@@ -336,58 +338,91 @@ function readDuration(url: string): Promise<number> {
   });
 }
 
+const METADATA_CONCURRENCY = 6;
+
+interface ImportedLocalEntry {
+  track: Track;
+  file: File;
+  coverBlob?: Blob;
+}
+
 export async function importLocalFolder(files: FileList): Promise<{
   tracks: Track[];
   objectUrls: string[];
   sourceFiles: File[];
+  coverBlobs: Array<Blob | undefined>;
 }> {
   const audioFiles = Array.from(files)
     .filter(isAudioFile)
     .sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
 
   const objectUrls: string[] = [];
+  const entries: Array<ImportedLocalEntry | undefined> = new Array(audioFiles.length);
+  const albumCoverCache = new Map<string, string>();
+  let nextIndex = 0;
+
+  const worker = async () => {
+    while (nextIndex < audioFiles.length) {
+      const idx = nextIndex;
+      nextIndex += 1;
+      const file = audioFiles[idx];
+
+      const audioUrl = URL.createObjectURL(file);
+      objectUrls.push(audioUrl);
+
+      const fileMeta = parseTrackMetaFromFilename(file);
+      const tagMeta = await extractFileMetadata(file);
+      const duration = await readDuration(audioUrl);
+      const sourceKey = file.webkitRelativePath || file.name;
+
+      const title = tagMeta.title || fileMeta.title;
+      const artist = tagMeta.artist || fileMeta.artist;
+      const album = tagMeta.album || fileMeta.album;
+
+      let coverUrl = tagMeta.coverUrl;
+      if (coverUrl) {
+        objectUrls.push(coverUrl);
+        if (!albumCoverCache.has(album)) {
+          albumCoverCache.set(album, coverUrl);
+        }
+      } else {
+        coverUrl = albumCoverCache.get(album) ?? fallbackCoverDataUrl(album || artist);
+      }
+
+      entries[idx] = {
+        track: {
+          id: `local-${sourceKey}-${file.size}-${file.lastModified}`,
+          number: String(idx + 1).padStart(2, "0"),
+          title,
+          artist,
+          album,
+          year: String(new Date(file.lastModified).getFullYear()),
+          duration,
+          coverUrl,
+          audioUrl,
+        },
+        file,
+        coverBlob: tagMeta.coverBlob ?? undefined,
+      };
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(METADATA_CONCURRENCY, audioFiles.length) }, () => worker()),
+  );
+
   const tracks: Track[] = [];
   const sourceFiles: File[] = [];
-  const albumCoverCache = new Map<string, string>();
+  const coverBlobs: Array<Blob | undefined> = [];
 
-  for (const [idx, file] of audioFiles.entries()) {
-    const audioUrl = URL.createObjectURL(file);
-    objectUrls.push(audioUrl);
+  entries.forEach((entry) => {
+    if (!entry) return;
+    tracks.push(entry.track);
+    sourceFiles.push(entry.file);
+    coverBlobs.push(entry.coverBlob);
+  });
 
-    const fileMeta = parseTrackMetaFromFilename(file);
-    const tagMeta = await extractFileMetadata(file);
-    const duration = await readDuration(audioUrl);
-    const sourceKey = file.webkitRelativePath || file.name;
-
-    const title = tagMeta.title || fileMeta.title;
-    const artist = tagMeta.artist || fileMeta.artist;
-    const album = tagMeta.album || fileMeta.album;
-
-    let coverUrl = tagMeta.coverUrl;
-    if (coverUrl) {
-      objectUrls.push(coverUrl);
-      if (!albumCoverCache.has(album)) {
-        albumCoverCache.set(album, coverUrl);
-      }
-    } else {
-      coverUrl = albumCoverCache.get(album) ?? fallbackCoverDataUrl(album || artist);
-    }
-
-    tracks.push({
-      id: `local-${sourceKey}-${file.size}-${file.lastModified}`,
-      number: String(idx + 1).padStart(2, "0"),
-      title,
-      artist,
-      album,
-      year: String(new Date(file.lastModified).getFullYear()),
-      duration,
-      coverUrl,
-      audioUrl,
-    });
-    sourceFiles.push(file);
-  }
-
-  return { tracks, objectUrls, sourceFiles };
+  return { tracks, objectUrls, sourceFiles, coverBlobs };
 }
 
 export function revokeLocalUrls(urls: string[]): void {
