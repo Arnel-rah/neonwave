@@ -44,12 +44,12 @@ function SocialAvatar({ profile, size = "lg" }: SocialAvatarProps) {
           src={profile.avatar_url}
           alt=""
           loading="lazy"
-          className={`border-magenta group-hover:border-accent ${sizeClass} rounded-full border object-cover transition-colors`}
+          className={`border-magenta group-hover:border-accent group-hover:shadow-[0_0_0_3px_rgba(var(--accent-rgb,255,255,255),0.08)] ${sizeClass} rounded-full border object-cover transition-all duration-200`}
         />
       ) : (
         <span
           aria-hidden="true"
-          className={`border-magenta bg-subtle text-magenta group-hover:border-accent group-hover:text-accent font-display flex ${sizeClass} items-center justify-center rounded-full border font-black uppercase transition-colors ${
+          className={`border-magenta bg-subtle text-magenta group-hover:border-accent group-hover:text-accent font-display flex group-hover:shadow-[0_0_0_3px_rgba(var(--accent-rgb,255,255,255),0.08)] ${sizeClass} items-center justify-center rounded-full border font-black uppercase transition-all duration-200 ${
             size === "lg" ? "text-xl" : "text-base"
           }`}
         >
@@ -288,7 +288,7 @@ function FeedPanel({
           {items.slice(0, 5).map((item) => (
             <li
               key={item.id}
-              className="hover:bg-subtle/60 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors"
+              className="hover:bg-subtle/60 group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors"
             >
               <SocialAvatar
                 profile={{
@@ -324,7 +324,7 @@ function FeedPanel({
               <Cover
                 url={item.cover_url}
                 alt={item.title}
-                className="border-line h-12 w-12 rounded-lg border"
+                className="border-line h-12 w-12 rounded-lg border transition-transform duration-200 group-hover:scale-105"
               />
             </li>
           ))}
@@ -345,15 +345,15 @@ export function HomeSocial({ authStatus, onLogin, onOpenFriends }: HomeSocialPro
   }
 
   return (
-    <section aria-labelledby="home-social-heading" className="space-y-4">
+    <section aria-labelledby="home-social-heading" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
+          <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.24em] uppercase">
             Music circle
           </p>
           <h2
             id="home-social-heading"
-            className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase"
+            className="text-ink font-display text-2xl font-black tracking-[-0.01em] uppercase"
           >
             Friends &amp; scrobbles
           </h2>
@@ -362,10 +362,13 @@ export function HomeSocial({ authStatus, onLogin, onOpenFriends }: HomeSocialPro
           <button
             type="button"
             onClick={onOpenFriends}
-            className="text-muted hover:text-accent focus-visible:outline-accent inline-flex cursor-pointer items-center gap-1.5 rounded-full px-1 font-mono text-[13px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="group text-muted hover:text-accent focus-visible:outline-accent inline-flex cursor-pointer items-center gap-1.5 rounded-full px-1 font-mono text-[12px] font-bold tracking-[0.16em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
           >
             Open circle
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </button>
         )}
       </div>
@@ -373,41 +376,59 @@ export function HomeSocial({ authStatus, onLogin, onOpenFriends }: HomeSocialPro
       {authStatus === "loading" ? (
         <SocialSkeleton />
       ) : !signedIn ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
-          <div className="flex items-center gap-3.5">
-            <span className="border-magenta bg-magenta-soft text-magenta flex h-12 w-12 shrink-0 items-center justify-center rounded-full border">
-              <Users className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-ink font-display text-sm font-bold tracking-[0.04em] uppercase">
-                Join the music circle
-              </p>
-              <p className="text-muted mt-1 font-mono text-[13px]">
-                Sign in to follow music fans and share your scrobbles.
-              </p>
+        <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-br from-white/[0.04] to-transparent p-6">
+          <div
+            aria-hidden="true"
+            className="bg-magenta/10 pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full blur-3xl"
+          />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <span className="border-magenta/50 bg-magenta-soft text-magenta flex h-12 w-12 shrink-0 items-center justify-center rounded-full border">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-ink font-display text-sm font-bold tracking-[0.04em] uppercase">
+                  Join the music circle
+                </p>
+                <p className="text-muted mt-1 font-mono text-[13px]">
+                  Sign in to follow music fans and share your scrobbles.
+                </p>
+              </div>
             </div>
+            <Button variant="primary" size="sm" onClick={onLogin}>
+              Sign in
+            </Button>
           </div>
-          <Button variant="primary" size="sm" onClick={onLogin}>
-            Sign in
-          </Button>
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
-            <PeoplePanel
-              friends={friendsApi.data?.friends ?? []}
-              suggestions={friendsApi.data?.suggestions ?? []}
-              loading={friendsApi.loading}
-              error={friendsApi.error}
-              onChanged={refreshSocial}
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-colors hover:border-white/[0.1]">
+            <div
+              aria-hidden="true"
+              className="bg-magenta/[0.05] pointer-events-none absolute -top-20 -left-16 h-40 w-40 rounded-full blur-3xl"
             />
+            <div className="relative">
+              <PeoplePanel
+                friends={friendsApi.data?.friends ?? []}
+                suggestions={friendsApi.data?.suggestions ?? []}
+                loading={friendsApi.loading}
+                error={friendsApi.error}
+                onChanged={refreshSocial}
+              />
+            </div>
           </div>
-          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
-            <FeedPanel
-              items={feedApi.data?.items ?? []}
-              loading={feedApi.loading}
-              error={feedApi.error}
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition-colors hover:border-white/[0.1]">
+            <div
+              aria-hidden="true"
+              className="bg-accent/[0.05] pointer-events-none absolute -top-20 -right-16 h-40 w-40 rounded-full blur-3xl"
             />
+            <div className="relative">
+              <FeedPanel
+                items={feedApi.data?.items ?? []}
+                loading={feedApi.loading}
+                error={feedApi.error}
+              />
+            </div>
           </div>
         </div>
       )}
