@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Bell, Check, LogIn, X } from "lucide-react";
+import { Bell, Check, CircleAlert, LogIn, X } from "lucide-react";
 
 import { useNotifications } from "../notifications/useNotifications";
 import { formatDateTime } from "../profile/format";
@@ -17,9 +17,6 @@ interface NotificationBellProps {
 
 const textButton =
   "text-accent hover:text-ink focus-visible:outline-accent cursor-pointer font-mono text-[12px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-
-const alertBox =
-  "border-danger bg-danger-soft/60 text-danger flex flex-wrap items-center justify-between gap-3 border px-3 py-2.5 font-mono text-[13px]";
 
 function formatRelativeTime(iso: string): string {
   const timestamp = new Date(iso).getTime();
@@ -67,18 +64,67 @@ function NotificationAvatar({ notification }: { notification: AppNotification })
   );
 }
 
+interface NotificationToastData {
+  message: string;
+  canRetry: boolean;
+  onRetry: () => void;
+  onDismiss?: () => void;
+}
+
+function NotificationToast({ message, canRetry, onRetry, onDismiss }: NotificationToastData) {
+  return (
+    <motion.div
+      role="alert"
+      aria-live="assertive"
+      initial={{ opacity: 0, y: 18, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 12, scale: 0.97 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      className="border-danger bg-surface/95 text-ink fixed right-4 bottom-4 z-[90] flex w-[min(20rem,calc(100vw-2rem))] items-start gap-3 border border-l-2 px-3.5 py-3 shadow-[0_0_28px_rgba(255,56,96,0.22)] backdrop-blur-md sm:right-6 sm:bottom-6"
+    >
+      <span
+        aria-hidden="true"
+        className="border-danger/50 bg-danger-soft text-danger mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border"
+      >
+        <CircleAlert className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-danger font-mono text-[11px] font-bold tracking-[0.18em] uppercase">
+          Signal error
+        </p>
+        <p className="text-ink-2 mt-1 text-[13px] leading-snug break-words">{message}</p>
+        {canRetry && (
+          <button type="button" onClick={onRetry} className={`${textButton} mt-2`}>
+            Retry
+          </button>
+        )}
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          aria-label="Dismiss error"
+          title="Dismiss"
+          onClick={onDismiss}
+          className="text-muted hover:text-danger focus-visible:outline-accent -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      )}
+    </motion.div>
+  );
+}
+
 interface NotificationPanelProps {
   enabled: boolean;
   items: AppNotification[];
   unreadCount: number;
   loading: boolean;
   error: string | null;
-  actionError: string | null;
+  toast: NotificationToastData | null;
   markingId: number | null;
   markingAll: boolean;
   onClose: () => void;
   onLogin: () => void;
-  onRetry: () => void;
   onMarkRead: (notificationId: number) => void;
   onMarkAllRead: () => void;
 }
@@ -89,15 +135,15 @@ function NotificationPanel({
   unreadCount,
   loading,
   error,
-  actionError,
+  toast,
   markingId,
   markingAll,
   onClose,
   onLogin,
-  onRetry,
   onMarkRead,
   onMarkAllRead,
 }: NotificationPanelProps) {
+  const scopeRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -120,9 +166,10 @@ function NotificationPanel({
       if (event.key !== "Tab") return;
 
       const panel = panelRef.current;
-      if (!panel) return;
+      const scope = scopeRef.current;
+      if (!panel || !scope) return;
       const focusable = Array.from(
-        panel.querySelectorAll<HTMLElement>(
+        scope.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
       ).filter((element) => !element.hasAttribute("hidden") && element.tabIndex >= 0);
@@ -155,6 +202,7 @@ function NotificationPanel({
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
+        ref={scopeRef}
         className="fixed inset-0 z-50 flex justify-end bg-black/60"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -231,111 +279,93 @@ function NotificationPanel({
                 </div>
               )}
 
-              {actionError && (
-                <p role="alert" className={`${alertBox} mb-4`}>
-                  {actionError}
-                </p>
-              )}
-
               {loading ? (
                 <LoadingSignal label="Loading notifications" className="py-6" />
-              ) : error && items.length === 0 ? (
-                <div role="alert" className={alertBox}>
-                  <span>{error}</span>
-                  <button type="button" onClick={onRetry} className={textButton}>
-                    Retry
-                  </button>
-                </div>
               ) : items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center">
                   <span className="border-line text-faint mb-4 flex h-14 w-14 items-center justify-center rounded-full border">
                     <Bell className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <p className="text-ink font-mono text-sm font-bold tracking-[0.14em] uppercase">
-                    All quiet
+                    {error ? "No signal" : "All quiet"}
                   </p>
                   <p className="text-muted mt-1 max-w-xs text-sm">
-                    When someone follows you, you&apos;ll see it here.
+                    {error
+                      ? "Notifications are unavailable right now. Try again from the alert."
+                      : "When someone follows you, you'll see it here."}
                   </p>
                 </div>
               ) : (
-                <>
-                  {error && (
-                    <div role="alert" className={`${alertBox} mb-4`}>
-                      <span>{error}</span>
-                      <button type="button" onClick={onRetry} className={textButton}>
-                        Retry
-                      </button>
-                    </div>
-                  )}
-                  <ul aria-label="Notifications list" className="space-y-1">
-                    {items.map((notification) => {
-                      const unread = notification.read_at === null;
-                      const actorName =
-                        notification.actor_display_name ?? notification.actor_username;
-                      const profileHref = `/u/${notification.actor_username}`;
-                      const handleOpen = () => {
-                        if (unread) onMarkRead(notification.id);
-                        onClose();
-                      };
+                <ul aria-label="Notifications list" className="space-y-1">
+                  {items.map((notification) => {
+                    const unread = notification.read_at === null;
+                    const actorName =
+                      notification.actor_display_name ?? notification.actor_username;
+                    const profileHref = `/u/${notification.actor_username}`;
+                    const handleOpen = () => {
+                      if (unread) onMarkRead(notification.id);
+                      onClose();
+                    };
 
-                      return (
-                        <li key={notification.id} className="flex items-start gap-2 px-1 py-3">
-                          <a
-                            href={profileHref}
-                            onClick={handleOpen}
-                            className="group focus-visible:outline-accent flex min-w-0 flex-1 items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2"
-                          >
-                            <NotificationAvatar notification={notification} />
-                            <span className="min-w-0 flex-1">
-                              <span className="text-ink-2 block text-sm leading-snug">
-                                <span
-                                  className={`font-bold transition-colors ${
-                                    unread
-                                      ? "text-accent group-hover:text-magenta"
-                                      : "text-ink group-hover:text-magenta"
-                                  }`}
-                                >
-                                  {actorName}
-                                </span>{" "}
-                                {notification.kind === "follow"
-                                  ? "started following you."
-                                  : "sent an update."}
-                              </span>
-                              <span className="text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[12px]">
-                                <span>@{notification.actor_username}</span>
-                                <span aria-hidden="true">·</span>
-                                <time
-                                  dateTime={notification.created_at}
-                                  title={formatDateTime(notification.created_at)}
-                                >
-                                  {formatRelativeTime(notification.created_at)}
-                                </time>
-                                {unread && <span className="sr-only">Unread</span>}
-                              </span>
+                    return (
+                      <li key={notification.id} className="flex items-start gap-2 px-1 py-3">
+                        <a
+                          href={profileHref}
+                          onClick={handleOpen}
+                          className="group focus-visible:outline-accent flex min-w-0 flex-1 items-start gap-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
+                          <NotificationAvatar notification={notification} />
+                          <span className="min-w-0 flex-1">
+                            <span className="text-ink-2 block text-sm leading-snug">
+                              <span
+                                className={`font-bold transition-colors ${
+                                  unread
+                                    ? "text-accent group-hover:text-magenta"
+                                    : "text-ink group-hover:text-magenta"
+                                }`}
+                              >
+                                {actorName}
+                              </span>{" "}
+                              {notification.kind === "follow"
+                                ? "started following you."
+                                : "sent an update."}
                             </span>
-                          </a>
-                          {unread && (
-                            <button
-                              type="button"
-                              aria-label={`Mark notification from @${notification.actor_username} as read`}
-                              title="Mark as read"
-                              onClick={() => onMarkRead(notification.id)}
-                              disabled={actionsBusy}
-                              className="text-muted hover:text-accent focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              <Check className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </>
+                            <span className="text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[12px]">
+                              <span>@{notification.actor_username}</span>
+                              <span aria-hidden="true">·</span>
+                              <time
+                                dateTime={notification.created_at}
+                                title={formatDateTime(notification.created_at)}
+                              >
+                                {formatRelativeTime(notification.created_at)}
+                              </time>
+                              {unread && <span className="sr-only">Unread</span>}
+                            </span>
+                          </span>
+                        </a>
+                        {unread && (
+                          <button
+                            type="button"
+                            aria-label={`Mark notification from @${notification.actor_username} as read`}
+                            title="Mark as read"
+                            onClick={() => onMarkRead(notification.id)}
+                            disabled={actionsBusy}
+                            className="text-muted hover:text-accent focus-visible:outline-accent inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
           )}
         </motion.aside>
+        <AnimatePresence>
+          {toast && <NotificationToast key={`${toast.message}:${toast.canRetry}`} {...toast} />}
+        </AnimatePresence>
       </motion.div>
     </MotionConfig>
   );
@@ -353,10 +383,22 @@ export function NotificationBell({ enabled, active = true, onLogin }: Notificati
     markingId,
     markingAll,
     refresh,
+    dismissActionError,
     markRead,
     markAllRead,
   } = useNotifications(enabled);
   const close = useCallback(() => setOpen(false), []);
+
+  const toastMessage = actionError ?? error;
+  const toast: NotificationToastData | null =
+    enabled && toastMessage
+      ? {
+          message: toastMessage,
+          canRetry: error !== null,
+          onRetry: refresh,
+          onDismiss: actionError ? dismissActionError : undefined,
+        }
+      : null;
 
   const badgeLabel =
     enabled && unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications";
@@ -400,17 +442,24 @@ export function NotificationBell({ enabled, active = true, onLogin }: Notificati
             unreadCount={unreadCount}
             loading={loading}
             error={error}
-            actionError={actionError}
+            toast={toast}
             markingId={markingId}
             markingAll={markingAll}
             onClose={close}
             onLogin={onLogin}
-            onRetry={refresh}
             onMarkRead={(notificationId) => void markRead(notificationId)}
             onMarkAllRead={() => void markAllRead()}
           />
         )}
       </AnimatePresence>
+
+      {!panelOpen && (
+        <MotionConfig reducedMotion="user">
+          <AnimatePresence>
+            {toast && <NotificationToast key={`${toast.message}:${toast.canRetry}`} {...toast} />}
+          </AnimatePresence>
+        </MotionConfig>
+      )}
     </>
   );
 }

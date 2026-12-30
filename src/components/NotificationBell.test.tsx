@@ -138,6 +138,12 @@ describe("NotificationBell", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Service unavailable");
+    expect(alert.className).toContain("fixed");
+    expect(alert.className).toContain("right-4");
+    expect(alert.className).toContain("bottom-4");
+    expect(
+      within(screen.getByRole("dialog", { name: "Notifications" })).queryByRole("alert"),
+    ).toBeNull();
 
     fail = false;
     fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
@@ -146,6 +152,33 @@ describe("NotificationBell", () => {
       expect(screen.getByRole("button", { name: "Notifications, 1 unread" })).toBeTruthy(),
     );
     expect(await screen.findByText("Yumei")).toBeTruthy();
+  });
+
+  it("shows failed mark actions as a dismissible toast", async () => {
+    apiMock.mockImplementation(async (path, init) => {
+      if (path === "/notifications?limit=30" && !init?.method) {
+        return { items: [notification()], unread_count: 1 };
+      }
+      if (path === "/notifications/7/read") throw new Error("Service unavailable");
+      return undefined;
+    });
+
+    render(<NotificationBell enabled onLogin={vi.fn()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Notifications, 1 unread" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Mark notification from @yumei as read" }),
+    );
+
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Could not mark notification as read.");
+    expect(alert.className).toContain("fixed");
+    expect(
+      within(screen.getByRole("dialog", { name: "Notifications" })).queryByRole("alert"),
+    ).toBeNull();
+
+    fireEvent.click(within(alert).getByRole("button", { name: "Dismiss error" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    expect(screen.getByRole("button", { name: "Notifications, 1 unread" })).toBeTruthy();
   });
 
   it("prompts guests to sign in without loading notifications", async () => {
