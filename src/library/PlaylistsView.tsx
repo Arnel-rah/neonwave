@@ -17,6 +17,7 @@ import {
 import type { AuthStatus } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { downloadM3u, formatM3u, matchM3uToTracks, parseM3u } from "../library/m3u";
 import { playlistTrackToTrack, trackKey } from "../library/trackMapping";
 import type { PlaylistsState } from "../library/usePlaylists";
@@ -268,9 +269,7 @@ function PlaylistDetailPanel({
         All playlists
       </button>
 
-      {loading && !data && (
-        <div aria-hidden="true" className="border-line bg-subtle h-44 animate-pulse border-2" />
-      )}
+      {loading && !data && <LoadingSignal label="Loading playlist" className="py-2" />}
 
       {error && !data && (
         <p
@@ -283,13 +282,9 @@ function PlaylistDetailPanel({
 
       {data && (
         <>
-          <header className="cyber-panel cyber-frame border-line rounded-none border-2 p-5">
+          <header>
             <div className="flex flex-wrap items-center gap-5">
-              <Cover
-                url={data.cover_url}
-                alt={data.name}
-                className="border-magenta h-24 w-24 border-2 shadow-[8px_8px_0_0_rgba(255,43,214,0.28)]"
-              />
+              <Cover url={data.cover_url} alt={data.name} className="h-24 w-24" />
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-accent font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
                   Personal tape
@@ -462,7 +457,7 @@ function PlaylistDetailPanel({
           )}
 
           {data.tracks.length === 0 ? (
-            <div className="border-line bg-surface/60 border-2 border-dashed px-5 py-10 text-center">
+            <div className="py-10 text-center">
               <p className="text-ink font-display text-sm font-bold tracking-wider uppercase">
                 This playlist is empty
               </p>
@@ -601,7 +596,7 @@ export function PlaylistsView({
 
   return (
     <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto bg-transparent px-7 py-6 font-sans">
-      <header className="border-line flex flex-wrap items-end justify-between gap-3 border-b pb-3">
+      <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
             Personal tapes
@@ -631,9 +626,9 @@ export function PlaylistsView({
       </header>
 
       {authStatus === "loading" ? (
-        <div aria-hidden="true" className="border-line bg-subtle h-24 animate-pulse border-2" />
+        <LoadingSignal label="Loading playlists" className="py-2" />
       ) : !signedIn ? (
-        <div className="cyber-panel cyber-frame border-line space-y-3 border-2 p-5">
+        <div className="space-y-3">
           <p className="text-muted font-mono text-[14px]">
             Sign in to create playlists and sync them with your account.
           </p>
@@ -644,10 +639,7 @@ export function PlaylistsView({
       ) : (
         <>
           {creating && (
-            <form
-              onSubmit={handleCreate}
-              className="border-line bg-surface/80 space-y-3 border-2 p-4"
-            >
+            <form onSubmit={handleCreate} className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
                 <input
                   autoFocus
@@ -722,7 +714,7 @@ export function PlaylistsView({
               ))}
             </div>
           ) : playlists.items.length === 0 ? (
-            <div className="border-line bg-surface/60 border-2 border-dashed px-5 py-10 text-center">
+            <div className="py-10 text-center">
               <p className="text-ink font-display text-sm font-bold tracking-wider uppercase">
                 No playlists yet
               </p>
@@ -731,19 +723,15 @@ export function PlaylistsView({
               </p>
             </div>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="space-y-1">
               {playlists.items.map((playlist) => (
                 <li key={playlist.id}>
                   <button
                     type="button"
                     onClick={() => setSelectedId(playlist.id)}
-                    className="group border-line bg-surface/80 hover:border-magenta focus-visible:ring-accent/50 flex w-full cursor-pointer items-center gap-3.5 border-2 p-3 text-left transition-all hover:shadow-[6px_6px_0_0_rgba(255,43,214,0.18)] focus:outline-none focus-visible:ring-2"
+                    className="group focus-visible:outline-accent flex w-full cursor-pointer items-center gap-3.5 px-1 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
                   >
-                    <Cover
-                      url={playlist.cover_url}
-                      alt={playlist.name}
-                      className="border-line group-hover:border-magenta h-16 w-16 border-2 transition-colors"
-                    />
+                    <Cover url={playlist.cover_url} alt={playlist.name} className="h-16 w-16" />
                     <div className="min-w-0 flex-1">
                       <p className="text-ink group-hover:text-magenta font-display truncate text-sm font-bold tracking-[0.03em] uppercase transition-colors">
                         {playlist.name}
