@@ -42,7 +42,7 @@ function importSummaryText(summary: {
   return `Fetched ${summary.fetched} · Imported ${summary.imported} · Duplicates ${summary.duplicates} · Skipped ${summary.skipped}`;
 }
 
-export function InteropPanel() {
+export function InteropPanel({ embedded = false }: { embedded?: boolean } = {}) {
   const { user, setImportsPrivate } = useAuth();
   const [tokenVersion, setTokenVersion] = useState(0);
   const tokens = useApi<ListenBrainzTokenList>("/me/listenbrainz/tokens", tokenVersion);
@@ -241,29 +241,46 @@ export function InteropPanel() {
     }
   }
 
+  const ServiceHeading = embedded ? "h4" : "h3";
+  const SubHeading = embedded ? "h5" : "h4";
+
   return (
     <section aria-labelledby="integrations-heading" className="space-y-4">
-      <div>
-        <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
-          Data bridges
-        </p>
-        <h2
-          id="integrations-heading"
-          className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase"
-        >
-          Integrations
-        </h2>
-        <p className="text-muted mt-1 font-mono text-[14px]">
-          Bring your listening history in from the apps and services you already use.
-        </p>
-      </div>
+      {embedded ? (
+        <div>
+          <h3
+            id="integrations-heading"
+            className="text-ink font-display text-lg font-bold tracking-wider uppercase"
+          >
+            Scrobbling &amp; imports
+          </h3>
+          <p className="text-muted mt-1 font-mono text-[14px]">
+            Bring your listening history in from the apps and services you already use.
+          </p>
+        </div>
+      ) : (
+        <div>
+          <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
+            Data bridges
+          </p>
+          <h2
+            id="integrations-heading"
+            className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase"
+          >
+            Integrations
+          </h2>
+          <p className="text-muted mt-1 font-mono text-[14px]">
+            Bring your listening history in from the apps and services you already use.
+          </p>
+        </div>
+      )}
 
       <article className="space-y-4">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
+            <ServiceHeading className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
               ListenBrainz
-            </h3>
+            </ServiceHeading>
             <p className="text-muted mt-0.5 text-sm">
               Submit listens from any ListenBrainz-compatible scrobbler.
             </p>
@@ -372,9 +389,9 @@ export function InteropPanel() {
 
         <div className="mt-4">
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-faint text-[13px] font-medium tracking-[0.16em] uppercase">
+            <SubHeading className="text-faint text-[13px] font-medium tracking-[0.16em] uppercase">
               Active tokens
-            </h4>
+            </SubHeading>
             {tokens.data && tokens.data.items.length > 0 && (
               <span className="text-muted text-[14px] tabular-nums">
                 {tokens.data.items.length}/10
@@ -426,9 +443,9 @@ export function InteropPanel() {
       <article className="space-y-4">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
+            <ServiceHeading className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
               Spotify
-            </h3>
+            </ServiceHeading>
             <p className="text-muted mt-0.5 text-sm">
               Import your streaming history from a file without connecting an account.
             </p>
@@ -461,7 +478,7 @@ export function InteropPanel() {
             {spotifyBusy ? "Importing…" : "Import Spotify export"}
           </button>
           <span className="text-muted font-mono text-xs">
-            JSON files · follows the imported-listens privacy setting below
+            JSON files · follows the imported-listens privacy setting
           </span>
         </div>
 
@@ -480,9 +497,9 @@ export function InteropPanel() {
       <article className="space-y-4">
         <header className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
+            <ServiceHeading className="text-ink font-display text-lg font-bold tracking-[0.05em] uppercase">
               Last.fm
-            </h3>
+            </ServiceHeading>
             <p className="text-muted mt-0.5 text-sm">
               Import your Last.fm scrobbles and keep them in sync.
             </p>
@@ -609,41 +626,45 @@ export function InteropPanel() {
           </p>
         )}
 
-        <div className="mt-4 flex items-start justify-between gap-4">
-          <div>
-            <p id="imports-private-label" className="text-ink font-mono text-xs font-bold">
-              Keep imported listens private
-            </p>
-            <p className="text-muted mt-0.5 font-mono text-[14px]">
-              Imported listens and now-playing stay hidden from other listeners. App scrobbles
-              follow your profile visibility.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={importsPrivate}
-            aria-labelledby="imports-private-label"
-            onClick={() => void toggleImportsPrivacy()}
-            disabled={!user || privacyBusy}
-            className={`focus-visible:ring-accent/60 relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-none border transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-              importsPrivate ? "border-accent bg-accent-soft" : "border-line bg-subtle"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-none shadow-sm transition-transform ${
-                importsPrivate
-                  ? "bg-accent translate-x-5 shadow-[0_0_10px_rgba(0,240,255,0.7)]"
-                  : "bg-muted translate-x-0"
-              }`}
-            />
-          </button>
-        </div>
-        {privacyError && (
-          <p role="alert" className="text-danger mt-3 text-sm">
-            {privacyError}
-          </p>
+        {!embedded && (
+          <>
+            <div className="mt-4 flex items-start justify-between gap-4">
+              <div>
+                <p id="imports-private-label" className="text-ink font-mono text-xs font-bold">
+                  Keep imported listens private
+                </p>
+                <p className="text-muted mt-0.5 font-mono text-[14px]">
+                  Imported listens and now-playing stay hidden from other listeners. App scrobbles
+                  follow your profile visibility.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={importsPrivate}
+                aria-labelledby="imports-private-label"
+                onClick={() => void toggleImportsPrivacy()}
+                disabled={!user || privacyBusy}
+                className={`focus-visible:ring-accent/60 relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-none border transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                  importsPrivate ? "border-accent bg-accent-soft" : "border-line bg-subtle"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-none shadow-sm transition-transform ${
+                    importsPrivate
+                      ? "bg-accent translate-x-5 shadow-[0_0_10px_rgba(0,240,255,0.7)]"
+                      : "bg-muted translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+            {privacyError && (
+              <p role="alert" className="text-danger mt-3 text-sm">
+                {privacyError}
+              </p>
+            )}
+          </>
         )}
       </article>
     </section>
