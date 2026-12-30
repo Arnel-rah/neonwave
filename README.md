@@ -54,6 +54,12 @@ sync; without it the frontend shows that Last.fm is not configured.
 `LASTFM_API_URL`, `JAMENDO_CLIENT_ID`, `API_BASE_URL`, `COOKIE_SECURE`, `HOST`,
 `PORT`, and `RUST_LOG` are optional. See `backend/.env.example` for defaults.
 
+YouTube discovery and audio proxying are disabled by default. Set
+`YTDLP_ENABLED=true` to enable them; the backend then runs `yt-dlp` (configurable
+with `YTDLP_PATH`, `YTDLP_TIMEOUT_SECONDS`, and `YTDLP_MAX_CONCURRENCY`) and
+needs `ffmpeg` plus a JavaScript runtime on `PATH`. The API Docker image
+installs those tools only with `--build-arg WITH_YTDLP=true`.
+
 ## Checks
 
 Frontend:

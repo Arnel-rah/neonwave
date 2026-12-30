@@ -81,8 +81,25 @@ const trends: PublicTrends = {
   top_tracks: [],
 };
 
-function mockApi() {
+function mockApi({ youtubeEnabled = false }: { youtubeEnabled?: boolean } = {}) {
   apiMock.mockImplementation(((path: string) => {
+    if (path === "/discover/youtube/status") {
+      return Promise.resolve({ enabled: youtubeEnabled });
+    }
+    if (path.startsWith("/discover/youtube/search")) {
+      return Promise.resolve({
+        results: [
+          {
+            id: "dQw4w9WgXcQ",
+            title: "Never Gonna Give You Up",
+            artist: "Rick Astley",
+            album: "",
+            duration_s: 213,
+            cover_url: "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+          },
+        ],
+      });
+    }
     if (path.startsWith("/discover/trends")) {
       return Promise.resolve(trends);
     }
@@ -173,8 +190,50 @@ describe("DiscoverView", () => {
     await waitFor(() => expect(onInitialPlaylistConsumed).toHaveBeenCalledTimes(1));
   });
 
+  it("searches and queues YouTube tracks when the integration is enabled", async () => {
+    mockApi({ youtubeEnabled: true });
+    const onPlayQueue = vi.fn();
+    render(
+      <DiscoverView
+        currentTrack={currentTrack}
+        onPlayQueue={onPlayQueue}
+        initialPlaylistId={null}
+        onInitialPlaylistConsumed={vi.fn()}
+      />,
+    );
+
+    const youtubeButton = await screen.findByRole("button", { name: "YouTube" });
+    fireEvent.click(youtubeButton);
+
+    const input = screen.getByPlaceholderText("Search YouTube tracks…");
+    fireEvent.change(input, { target: { value: "rick" } });
+
+    await waitFor(
+      () =>
+        expect(apiMock).toHaveBeenCalledWith(expect.stringContaining("/discover/youtube/search")),
+      { timeout: 2000 },
+    );
+    expect(await screen.findByText("Never Gonna Give You Up")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Never Gonna Give You Up/ }));
+    expect(onPlayQueue).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          id: "youtube-dQw4w9WgXcQ",
+          source: "youtube",
+          externalId: "dQw4w9WgXcQ",
+          audioUrl: expect.stringContaining("/discover/youtube/audio/dQw4w9WgXcQ"),
+        }),
+      ],
+      0,
+    );
+  });
+
   it("shows an error when the playlist cannot be loaded", async () => {
     apiMock.mockImplementation(((path: string) => {
+      if (path === "/discover/youtube/status") {
+        return Promise.resolve({ enabled: false });
+      }
       if (path.startsWith("/discover/jamendo")) {
         return Promise.resolve({ results: [] });
       }

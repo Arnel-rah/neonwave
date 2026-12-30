@@ -3,6 +3,8 @@ export type NavSection =
 
 export type RepeatMode = "OFF" | "ALL" | "ONE";
 
+export type TrackSource = "catalog" | "youtube";
+
 export interface Track {
   id: string;
   number: string;
@@ -14,4 +16,6 @@ export interface Track {
   duration: number;
   coverUrl: string;
   audioUrl?: string;
+  source?: TrackSource;
+  externalId?: string;
 }

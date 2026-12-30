@@ -16,7 +16,8 @@ import {
 import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { syncSharedPlaylistParam } from "../library/discoverLink";
 import { mapJamendoTracks, useJamendoTracks, useJamendoTrends } from "../library/jamendo";
-import { playlistTrackToTrack, trackKey } from "../library/trackMapping";
+import { playlistTrackToTrack, tracksMatch } from "../library/trackMapping";
+import { useYoutubeSearch, useYoutubeStatus } from "../library/youtube";
 import { Cover } from "../profile/Cover";
 import { describeError, formatDateTime } from "../profile/format";
 import { useApi } from "../profile/useApi";
@@ -151,7 +152,6 @@ function PublicPlaylistDetail({
   const { data, error, loading } = useApi<PlaylistDetail>(`/playlists/${playlistId}`);
   const [copied, setCopied] = useState(false);
   const tracks = useMemo(() => (data ? data.tracks.map(playlistTrackToTrack) : []), [data]);
-  const currentKey = trackKey(currentTrack);
 
   async function handleShare() {
     const shareUrl = `${window.location.origin}/?playlist=${playlistId}`;
@@ -245,7 +245,7 @@ function PublicPlaylistDetail({
           ) : (
             <ol className="divide-line-soft divide-y">
               {data.tracks.map((item, index) => {
-                const isCurrent = trackKey(item) === currentKey;
+                const isCurrent = tracksMatch(item, currentTrack);
                 return (
                   <li key={item.id}>
                     <button
@@ -301,6 +301,7 @@ export function DiscoverView({
 }: DiscoverViewProps) {
   const [selectedId, setSelectedId] = useState<number | null>(initialPlaylistId);
   const [refreshToken, setRefreshToken] = useState(0);
+  const [source, setSource] = useState<"jamendo" | "youtube">("jamendo");
   const [showAllJamendo, setShowAllJamendo] = useState(false);
   const [showAllPlaylists, setShowAllPlaylists] = useState(false);
   const consumedRef = useRef(false);
@@ -308,17 +309,28 @@ export function DiscoverView({
     "/discover/playlists?limit=30",
     refreshToken,
   );
+  const { enabled: youtubeEnabled } = useYoutubeStatus(refreshToken);
+  const activeSource = youtubeEnabled ? source : "jamendo";
   const [jamendoSearch, setJamendoSearch] = useState("");
+  const [youtubeSearch, setYoutubeSearch] = useState("");
   const {
     data: jamendoTracksData,
     error: jamendoTracksError,
     loading: jamendoTracksLoading,
   } = useJamendoTracks({ q: jamendoSearch.trim() || undefined, limit: 20 });
   const { data: jamendoTrendsData } = useJamendoTrends({ limit: 8 });
+  const {
+    tracks: youtubeTracks,
+    error: youtubeTracksError,
+    loading: youtubeTracksLoading,
+  } = useYoutubeSearch(youtubeSearch, {
+    limit: 20,
+    enabled: youtubeEnabled && activeSource === "youtube",
+    refreshToken,
+  });
 
   const jamendoTracks = useMemo(() => mapJamendoTracks(jamendoTracksData), [jamendoTracksData]);
   const jamendoTrends = useMemo(() => mapJamendoTracks(jamendoTrendsData), [jamendoTrendsData]);
-  const currentKey = trackKey(currentTrack);
 
   useEffect(() => {
     if (initialPlaylistId !== null && !consumedRef.current) {
@@ -348,7 +360,9 @@ export function DiscoverView({
     );
   }
 
-  const trimmedQuery = jamendoSearch.trim();
+  const trimmedJamendoQuery = jamendoSearch.trim();
+  const trimmedYoutubeQuery = youtubeSearch.trim();
+  const activeSearch = activeSource === "youtube" ? youtubeSearch : jamendoSearch;
   const visibleJamendoTracks = showAllJamendo
     ? jamendoTracks
     : jamendoTracks.slice(0, JAMENDO_INITIAL_LIMIT);
@@ -357,6 +371,24 @@ export function DiscoverView({
     ? allPlaylists
     : allPlaylists.slice(0, PLAYLISTS_INITIAL_LIMIT);
 
+  function updateSearch(value: string) {
+    if (activeSource === "youtube") {
+      setYoutubeSearch(value);
+    } else {
+      setJamendoSearch(value);
+      setShowAllJamendo(false);
+    }
+  }
+
+  function clearSearch() {
+    if (activeSource === "youtube") {
+      setYoutubeSearch("");
+    } else {
+      setJamendoSearch("");
+      setShowAllJamendo(false);
+    }
+  }
+
   return (
     <main className="h-full min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-7 py-6 font-sans">
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -364,27 +396,56 @@ export function DiscoverView({
           Discover
         </h1>
 
-        <div className="flex w-full items-center gap-2.5 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          {youtubeEnabled && (
+            <div
+              role="group"
+              aria-label="Track source"
+              className="flex items-center gap-1 rounded-full border border-white/10 p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={activeSource === "jamendo"}
+                onClick={() => setSource("jamendo")}
+                className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase transition-colors ${
+                  activeSource === "jamendo"
+                    ? "bg-accent-soft text-accent"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                Jamendo
+              </button>
+              <button
+                type="button"
+                aria-pressed={activeSource === "youtube"}
+                onClick={() => setSource("youtube")}
+                className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase transition-colors ${
+                  activeSource === "youtube"
+                    ? "bg-magenta-soft text-magenta"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                YouTube
+              </button>
+            </div>
+          )}
+
           <div className="relative min-w-0 flex-1 sm:w-72">
             <Search className="text-accent pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
             <input
               autoComplete="off"
-              value={jamendoSearch}
-              onChange={(e) => {
-                setJamendoSearch(e.target.value);
-                setShowAllJamendo(false);
-              }}
+              value={activeSearch}
+              onChange={(e) => updateSearch(e.target.value)}
               className="border-line text-ink placeholder-faint focus:border-accent w-full rounded-full border bg-transparent py-2 pr-9 pl-10 font-mono text-xs transition-colors outline-none"
-              placeholder="Search Jamendo tracks…"
+              placeholder={
+                activeSource === "youtube" ? "Search YouTube tracks…" : "Search Jamendo tracks…"
+              }
             />
-            {jamendoSearch && (
+            {activeSearch && (
               <button
                 type="button"
-                onClick={() => {
-                  setJamendoSearch("");
-                  setShowAllJamendo(false);
-                }}
-                aria-label="Clear Jamendo search"
+                onClick={clearSearch}
+                aria-label={`Clear ${activeSource === "youtube" ? "YouTube" : "Jamendo"} search`}
                 className="text-muted hover:text-magenta absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -406,67 +467,112 @@ export function DiscoverView({
 
       <TrendsPanel refreshToken={refreshToken} />
 
-      <section aria-labelledby="jamendo-catalog-heading" className="space-y-4">
+      <section aria-labelledby="catalog-heading" className="space-y-4">
         <div className="flex items-baseline justify-between gap-3">
           <h2
-            id="jamendo-catalog-heading"
+            id="catalog-heading"
             className="neon-cyan font-display text-sm font-extrabold tracking-[0.16em] uppercase"
           >
-            {trimmedQuery ? "Search results" : "Jamendo"}
+            {activeSource === "youtube"
+              ? trimmedYoutubeQuery
+                ? "Search results"
+                : "YouTube"
+              : trimmedJamendoQuery
+                ? "Search results"
+                : "Jamendo"}
           </h2>
 
-          {trimmedQuery && jamendoTracks.length > JAMENDO_INITIAL_LIMIT && (
-            <button
-              type="button"
-              onClick={() => setShowAllJamendo((prev) => !prev)}
-              className="text-accent hover:text-magenta cursor-pointer font-mono text-xs font-bold tracking-[0.12em] uppercase transition-colors"
-            >
-              {showAllJamendo ? "Show less" : `Show all (${jamendoTracks.length})`}
-            </button>
-          )}
+          {activeSource === "jamendo" &&
+            trimmedJamendoQuery &&
+            jamendoTracks.length > JAMENDO_INITIAL_LIMIT && (
+              <button
+                type="button"
+                onClick={() => setShowAllJamendo((prev) => !prev)}
+                className="text-accent hover:text-magenta cursor-pointer font-mono text-xs font-bold tracking-[0.12em] uppercase transition-colors"
+              >
+                {showAllJamendo ? "Show less" : `Show all (${jamendoTracks.length})`}
+              </button>
+            )}
         </div>
 
-        {jamendoTracksError && (
-          <p role="alert" className="text-danger font-mono text-[13px]">
-            {jamendoTracksError.message}
-          </p>
-        )}
+        {activeSource === "youtube" ? (
+          <>
+            {youtubeTracksError && (
+              <p role="alert" className="text-danger font-mono text-[13px]">
+                {youtubeTracksError.message}
+              </p>
+            )}
 
-        {trimmedQuery ? (
-          jamendoTracksLoading && !jamendoTracksData ? (
-            <LoadingSignal label="Loading tracks" className="py-2" />
-          ) : jamendoTracks.length === 0 ? (
-            <div className="text-muted flex items-center justify-center py-6">
-              <ListMusic className="h-5 w-5" />
-            </div>
-          ) : (
-            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              {visibleJamendoTracks.map((track) => (
-                <li key={track.id}>
-                  <TrackTile
-                    track={track}
-                    isPlaying={trackKey(track) === currentKey}
-                    onPlay={() => onPlayQueue([track], 0)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )
+            {!trimmedYoutubeQuery ? (
+              <div className="text-muted flex items-center justify-center gap-2 py-6 font-mono text-xs">
+                <ListMusic className="h-5 w-5" />
+                Search YouTube to add tracks to the queue.
+              </div>
+            ) : youtubeTracksLoading && youtubeTracks.length === 0 ? (
+              <LoadingSignal label="Loading YouTube tracks" className="py-2" />
+            ) : youtubeTracks.length === 0 ? (
+              <div className="text-muted flex items-center justify-center py-6">
+                <ListMusic className="h-5 w-5" />
+              </div>
+            ) : (
+              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                {youtubeTracks.map((track) => (
+                  <li key={track.id}>
+                    <TrackTile
+                      track={track}
+                      isPlaying={tracksMatch(track, currentTrack)}
+                      onPlay={() => onPlayQueue([track], 0)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
-          jamendoTrends.length > 0 && (
-            <ul className="flex snap-x gap-4 overflow-x-auto pb-2">
-              {jamendoTrends.slice(0, JAMENDO_INITIAL_LIMIT).map((track) => (
-                <li key={track.id} className="shrink-0">
-                  <TrackTile
-                    track={track}
-                    isPlaying={trackKey(track) === currentKey}
-                    compact
-                    onPlay={() => onPlayQueue([track], 0)}
-                  />
-                </li>
-              ))}
-            </ul>
-          )
+          <>
+            {jamendoTracksError && (
+              <p role="alert" className="text-danger font-mono text-[13px]">
+                {jamendoTracksError.message}
+              </p>
+            )}
+
+            {trimmedJamendoQuery ? (
+              jamendoTracksLoading && !jamendoTracksData ? (
+                <LoadingSignal label="Loading tracks" className="py-2" />
+              ) : jamendoTracks.length === 0 ? (
+                <div className="text-muted flex items-center justify-center py-6">
+                  <ListMusic className="h-5 w-5" />
+                </div>
+              ) : (
+                <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                  {visibleJamendoTracks.map((track) => (
+                    <li key={track.id}>
+                      <TrackTile
+                        track={track}
+                        isPlaying={tracksMatch(track, currentTrack)}
+                        onPlay={() => onPlayQueue([track], 0)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )
+            ) : (
+              jamendoTrends.length > 0 && (
+                <ul className="flex snap-x gap-4 overflow-x-auto pb-2">
+                  {jamendoTrends.slice(0, JAMENDO_INITIAL_LIMIT).map((track) => (
+                    <li key={track.id} className="shrink-0">
+                      <TrackTile
+                        track={track}
+                        isPlaying={tracksMatch(track, currentTrack)}
+                        compact
+                        onPlay={() => onPlayQueue([track], 0)}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )
+            )}
+          </>
         )}
       </section>
 

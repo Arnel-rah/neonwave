@@ -91,6 +91,8 @@ fn track_item_from_row(row: PlaylistTrackRow) -> PlaylistTrackItem {
             year: row.year,
             duration_s: row.duration_s,
             cover_url: row.cover_url,
+            source: row.source,
+            external_id: row.external_id,
         },
     }
 }
