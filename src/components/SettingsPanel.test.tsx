@@ -38,7 +38,6 @@ const baseUser: User = {
 
 function renderPanel(overrides: Partial<ComponentProps<typeof SettingsPanel>> = {}) {
   const props: ComponentProps<typeof SettingsPanel> = {
-    open: true,
     onClose: vi.fn(),
     volume: 0.42,
     muted: false,

@@ -68,6 +68,7 @@ describe("MainView settings", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "Close settings" }));
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
