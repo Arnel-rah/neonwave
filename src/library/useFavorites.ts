@@ -9,6 +9,7 @@ import { looseTrackKey, trackKey } from "./trackMapping";
 function itemFromTrack(trackId: number, track: Track): FavoriteItem {
   const parsedYear = Number.parseInt(track.year, 10);
   const duration = Number.isFinite(track.duration) ? Math.round(track.duration) : 0;
+  const source = track.source === "youtube" ? "youtube" : "catalog";
 
   return {
     track_id: trackId,
@@ -20,8 +21,17 @@ function itemFromTrack(trackId: number, track: Track): FavoriteItem {
     year: Number.isFinite(parsedYear) ? parsedYear : null,
     duration_s: Math.max(1, duration),
     cover_url: track.coverUrl?.startsWith("https://") ? track.coverUrl : null,
+    source,
+    external_id: source === "youtube" ? (track.externalId ?? null) : null,
     favorited_at: new Date().toISOString(),
   };
+}
+
+function pendingKeyForTrack(track: Track): string {
+  if (track.source === "youtube" && track.externalId) {
+    return `key:youtube:${track.externalId}`;
+  }
+  return `key:${trackKey(track)}`;
 }
 
 interface FavoritesData {
@@ -109,11 +119,19 @@ export function useFavorites(userId: number | null): FavoritesState {
 
   const favoriteFor = useCallback(
     (track: Track): FavoriteItem | undefined => {
+      if (track.source === "youtube") {
+        if (!track.externalId) return undefined;
+        return items.find(
+          (item) => item.source === "youtube" && item.external_id === track.externalId,
+        );
+      }
+
+      const catalogItems = items.filter((item) => item.source !== "youtube");
       const exact = trackKey(track);
-      const exactMatch = items.find((item) => trackKey(item) === exact);
+      const exactMatch = catalogItems.find((item) => trackKey(item) === exact);
       if (exactMatch) return exactMatch;
       const loose = looseTrackKey(track);
-      return items.find((item) => looseTrackKey(item) === loose);
+      return catalogItems.find((item) => looseTrackKey(item) === loose);
     },
     [items],
   );
@@ -123,7 +141,7 @@ export function useFavorites(userId: number | null): FavoritesState {
   const isPending = useCallback(
     (track: Track): boolean => {
       const existing = favoriteFor(track);
-      return pendingKeys.has(existing ? `id:${existing.track_id}` : `key:${trackKey(track)}`);
+      return pendingKeys.has(existing ? `id:${existing.track_id}` : pendingKeyForTrack(track));
     },
     [favoriteFor, pendingKeys],
   );
@@ -132,7 +150,7 @@ export function useFavorites(userId: number | null): FavoritesState {
     async (track: Track): Promise<boolean> => {
       if (userId === null) return false;
       const existing = favoriteFor(track);
-      const pendingKey = existing ? `id:${existing.track_id}` : `key:${trackKey(track)}`;
+      const pendingKey = existing ? `id:${existing.track_id}` : pendingKeyForTrack(track);
       setPendingKeys((previous) => new Set(previous).add(pendingKey));
 
       try {

@@ -1,4 +1,4 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 const MAX_TEXT_CHARS: usize = 200;
 const MAX_URL_CHARS: usize = 2048;
@@ -6,6 +6,30 @@ const MAX_NUMBER_CHARS: usize = 16;
 const MIN_YEAR: i32 = 1000;
 const MAX_YEAR: i32 = 9999;
 const MAX_DURATION_S: i32 = 36_000;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TrackSource {
+    #[default]
+    Catalog,
+    Youtube,
+}
+
+impl TrackSource {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Catalog => "catalog",
+            Self::Youtube => "youtube",
+        }
+    }
+}
+
+pub fn is_youtube_video_id(value: &str) -> bool {
+    value.len() == 11
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct TrackInput {
@@ -21,6 +45,10 @@ pub struct TrackInput {
     pub year: Option<i32>,
     pub duration_s: i32,
     pub cover_url: Option<String>,
+    #[serde(default)]
+    pub source: TrackSource,
+    #[serde(default)]
+    pub external_id: Option<String>,
 }
 
 impl TrackInput {
@@ -70,13 +98,34 @@ impl TrackInput {
             return Err("cover_url must be an https URL of at most 2048 characters");
         }
 
+        self.external_id = self
+            .external_id
+            .map(|external_id| external_id.trim().to_owned())
+            .filter(|external_id| !external_id.is_empty());
+
+        match self.source {
+            TrackSource::Youtube => {
+                let Some(external_id) = self.external_id.as_deref() else {
+                    return Err("external_id is required for youtube tracks");
+                };
+                if !is_youtube_video_id(external_id) {
+                    return Err("external_id must be an 11 character YouTube video ID");
+                }
+            }
+            TrackSource::Catalog => {
+                if self.external_id.is_some() {
+                    return Err("external_id is only allowed for youtube tracks");
+                }
+            }
+        }
+
         Ok(self)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::TrackInput;
+    use super::{TrackInput, TrackSource};
 
     fn track(cover_url: Option<&str>) -> TrackInput {
         TrackInput {
@@ -88,6 +137,8 @@ mod tests {
             year: None,
             duration_s: 227,
             cover_url: cover_url.map(str::to_owned),
+            source: TrackSource::Catalog,
+            external_id: None,
         }
     }
 
@@ -141,5 +192,27 @@ mod tests {
         let mut blank_subtitle = track(None);
         blank_subtitle.subtitle = Some("   ".to_owned());
         assert_eq!(blank_subtitle.normalized().unwrap().subtitle, None);
+    }
+
+    #[test]
+    fn validates_youtube_source_and_external_id() {
+        let mut youtube = track(None);
+        youtube.source = TrackSource::Youtube;
+        youtube.external_id = Some("  dQw4w9WgXcQ ".to_owned());
+        let normalized = youtube.normalized().unwrap();
+        assert_eq!(normalized.external_id.as_deref(), Some("dQw4w9WgXcQ"));
+
+        let mut missing = track(None);
+        missing.source = TrackSource::Youtube;
+        assert!(missing.normalized().is_err());
+
+        let mut invalid = track(None);
+        invalid.source = TrackSource::Youtube;
+        invalid.external_id = Some("short".to_owned());
+        assert!(invalid.normalized().is_err());
+
+        let mut catalog_with_id = track(None);
+        catalog_with_id.external_id = Some("dQw4w9WgXcQ".to_owned());
+        assert!(catalog_with_id.normalized().is_err());
     }
 }

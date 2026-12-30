@@ -6,7 +6,7 @@ import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
 import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { downloadM3u, formatM3u } from "../library/m3u";
-import { favoriteItemToTrack, trackKey } from "../library/trackMapping";
+import { favoriteItemToTrack, tracksMatch } from "../library/trackMapping";
 import type { FavoritesState } from "../library/useFavorites";
 import { Cover } from "../profile/Cover";
 import type { Track } from "../types/music";
@@ -30,7 +30,6 @@ export function SavedView({
   onPlayQueue,
 }: SavedViewProps) {
   const tracks = useMemo(() => favorites.items.map(favoriteItemToTrack), [favorites.items]);
-  const currentKey = trackKey(currentTrack);
 
   function handleExport() {
     downloadM3u("favorites", formatM3u(tracks));
@@ -116,7 +115,7 @@ export function SavedView({
               {favorites.items.map((item, index) => {
                 const track = tracks[index];
                 const isPending = favorites.isPending(track);
-                const isCurrent = trackKey(item) === currentKey;
+                const isCurrent = tracksMatch(item, currentTrack);
 
                 return (
                   <li

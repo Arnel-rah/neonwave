@@ -2,17 +2,44 @@ use chrono::{DateTime, NaiveDate, Utc};
 use serde::Serialize;
 use sqlx::{PgExecutor, PgPool, Postgres, Transaction};
 
-use crate::domain::track::TrackInput;
+use crate::domain::track::{TrackInput, TrackSource};
 
 pub async fn upsert_track<'e, E>(executor: E, track: &TrackInput) -> Result<i64, sqlx::Error>
 where
     E: PgExecutor<'e>,
 {
+    if track.source == TrackSource::Youtube {
+        return sqlx::query_scalar(
+            "INSERT INTO tracks \
+               (track_number, title, artist, subtitle, album, year, duration_s, cover_url, source, external_id) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'youtube', $9) \
+             ON CONFLICT (source, external_id) WHERE external_id IS NOT NULL \
+             DO UPDATE SET \
+               cover_url = COALESCE(EXCLUDED.cover_url, tracks.cover_url), \
+               title = EXCLUDED.title, \
+               artist = EXCLUDED.artist, \
+               album = EXCLUDED.album, \
+               duration_s = EXCLUDED.duration_s \
+             RETURNING id",
+        )
+        .bind(&track.number)
+        .bind(&track.title)
+        .bind(&track.artist)
+        .bind(&track.subtitle)
+        .bind(&track.album)
+        .bind(track.year.map(|year| year as i16))
+        .bind(track.duration_s)
+        .bind(&track.cover_url)
+        .bind(&track.external_id)
+        .fetch_one(executor)
+        .await;
+    }
+
     sqlx::query_scalar(
         "INSERT INTO tracks \
-           (track_number, title, artist, subtitle, album, year, duration_s, cover_url) \
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
-         ON CONFLICT (title, artist, album) \
+           (track_number, title, artist, subtitle, album, year, duration_s, cover_url, source) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'catalog') \
+         ON CONFLICT (title, artist, album) WHERE source = 'catalog' \
          DO UPDATE SET \
            cover_url = COALESCE(tracks.cover_url, EXCLUDED.cover_url), \
            track_number = COALESCE(NULLIF(tracks.track_number, ''), EXCLUDED.track_number), \
@@ -173,6 +200,14 @@ pub async fn get_cached_json(
     row.map(|(payload,)| serde_json::from_str(&payload))
         .transpose()
         .map_err(|e| sqlx::Error::Decode(Box::new(e)))
+}
+
+pub async fn delete_cached_json(pool: &PgPool, cache_key: &str) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM jamendo_cache WHERE cache_key = $1")
+        .bind(cache_key)
+        .execute(pool)
+        .await?;
+    Ok(())
 }
 
 pub async fn set_cached_json(
@@ -924,6 +959,8 @@ pub struct TrackRow {
     pub year: Option<i32>,
     pub duration_s: i32,
     pub cover_url: Option<String>,
+    pub source: String,
+    pub external_id: Option<String>,
 }
 
 #[derive(Serialize, sqlx::FromRow)]
@@ -938,13 +975,16 @@ pub struct FavoriteRow {
     pub year: Option<i32>,
     pub duration_s: i32,
     pub cover_url: Option<String>,
+    pub source: String,
+    pub external_id: Option<String>,
     pub favorited_at: DateTime<Utc>,
 }
 
 pub async fn list_favorites(pool: &PgPool, user_id: i64) -> Result<Vec<FavoriteRow>, sqlx::Error> {
     sqlx::query_as::<_, FavoriteRow>(
         "SELECT f.track_id, t.track_number, t.title, t.artist, t.subtitle, t.album, \
-                t.year::int AS year, t.duration_s, t.cover_url, f.created_at AS favorited_at \
+                t.year::int AS year, t.duration_s, t.cover_url, t.source, t.external_id, \
+                f.created_at AS favorited_at \
          FROM favorites f \
          JOIN tracks t ON t.id = f.track_id \
          WHERE f.user_id = $1 \
@@ -1192,6 +1232,8 @@ pub struct PlaylistTrackRow {
     pub year: Option<i32>,
     pub duration_s: i32,
     pub cover_url: Option<String>,
+    pub source: String,
+    pub external_id: Option<String>,
 }
 
 pub async fn playlist_tracks(
@@ -1200,7 +1242,8 @@ pub async fn playlist_tracks(
 ) -> Result<Vec<PlaylistTrackRow>, sqlx::Error> {
     sqlx::query_as::<_, PlaylistTrackRow>(
         "SELECT pt.position, pt.added_at, t.id AS track_id, t.track_number, t.title, \
-                t.artist, t.subtitle, t.album, t.year::int AS year, t.duration_s, t.cover_url \
+                t.artist, t.subtitle, t.album, t.year::int AS year, t.duration_s, t.cover_url, \
+                t.source, t.external_id \
          FROM playlist_tracks pt \
          JOIN tracks t ON t.id = pt.track_id \
          WHERE pt.playlist_id = $1 \
@@ -1524,6 +1567,7 @@ pub async fn find_known_track(
         "SELECT duration_s, cover_url \
          FROM tracks \
          WHERE lower(artist) = lower($1) AND lower(title) = lower($2) \
+           AND source = 'catalog' \
            AND duration_s > 30 \
          ORDER BY id \
          LIMIT 1",

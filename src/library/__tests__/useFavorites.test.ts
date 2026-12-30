@@ -106,6 +106,53 @@ describe("useFavorites", () => {
     expect(result.current.error).toMatch(/Could not update favorites/);
   });
 
+  it("matches YouTube favorites by external id without matching catalog homonyms", async () => {
+    const youtubeFavorite: FavoriteItem = {
+      ...favorite,
+      track_id: 11,
+      title: "Never Gonna Give You Up",
+      artist: "Rick Astley",
+      album: "",
+      year: null,
+      duration_s: 213,
+      source: "youtube",
+      external_id: "dQw4w9WgXcQ",
+    };
+    apiMock.mockResolvedValueOnce({ items: [youtubeFavorite] });
+
+    const { result } = renderHook(() => useFavorites(1));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const youtubeTrack = track({
+      id: "youtube-dQw4w9WgXcQ",
+      title: "Never Gonna Give You Up",
+      artist: "Rick Astley",
+      album: "",
+      source: "youtube",
+      externalId: "dQw4w9WgXcQ",
+    });
+    const catalogTrack = track({
+      id: "local-2",
+      title: "Never Gonna Give You Up",
+      artist: "Rick Astley",
+      album: "",
+    });
+
+    expect(result.current.favoriteFor(youtubeTrack)?.track_id).toBe(11);
+    expect(result.current.favoriteFor(catalogTrack)).toBeUndefined();
+
+    apiMock.mockResolvedValueOnce({ track_id: 12 });
+    await act(async () => {
+      expect(await result.current.toggle(catalogTrack)).toBe(true);
+    });
+    const calls = apiMock.mock.calls;
+    const [requestPath, requestInit] = calls[calls.length - 1];
+    expect(requestPath).toBe("/favorites");
+    expect(JSON.parse(String(requestInit?.body)).track).toEqual(
+      expect.objectContaining({ source: "catalog", external_id: null }),
+    );
+  });
+
   it("removes a favorite by item", async () => {
     apiMock.mockResolvedValueOnce({ items: [favorite] });
     const { result } = renderHook(() => useFavorites(1));

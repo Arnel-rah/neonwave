@@ -15,6 +15,7 @@ mod rate_limit;
 mod scrobbles;
 mod trends;
 mod users;
+mod youtube;
 
 use axum::{
     Router, middleware,
@@ -73,6 +74,8 @@ pub fn router(state: AppState) -> Router {
         .route("/discover/trends", get(trends::trends))
         .route("/discover/jamendo/tracks", get(jamendo::tracks))
         .route("/discover/jamendo/trends", get(jamendo::trends))
+        .route("/discover/youtube/status", get(youtube::status))
+        .route("/discover/youtube/search", get(youtube::search))
         .route(
             "/playlists/{playlist_id}",
             get(playlists::detail)
@@ -128,7 +131,9 @@ pub fn router(state: AppState) -> Router {
             rate_limit_middleware,
         ));
 
-    let media = Router::new().route("/discover/jamendo/audio/{track_id}", get(jamendo::audio));
+    let media = Router::new()
+        .route("/discover/jamendo/audio/{track_id}", get(jamendo::audio))
+        .route("/discover/youtube/audio/{video_id}", get(youtube::audio));
 
     let spotify_import = Router::new()
         .route(

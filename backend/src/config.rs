@@ -15,6 +15,10 @@ pub struct Config {
     pub jamendo_client_id: Option<String>,
     pub lastfm_api_key: Option<String>,
     pub lastfm_api_url: String,
+    pub ytdlp_enabled: bool,
+    pub ytdlp_path: String,
+    pub ytdlp_timeout_seconds: u64,
+    pub ytdlp_max_concurrency: usize,
 }
 
 #[derive(Debug, Error)]
@@ -67,6 +71,24 @@ impl Config {
             api_base_url: env::var("API_BASE_URL")
                 .unwrap_or_else(|_| format!("http://localhost:{port}")),
             cookie_secure: env::var("COOKIE_SECURE").is_ok_and(|v| v == "true"),
+            ytdlp_enabled: env::var("YTDLP_ENABLED").is_ok_and(|value| {
+                matches!(value.trim().to_ascii_lowercase().as_str(), "true" | "1")
+            }),
+            ytdlp_path: env::var("YTDLP_PATH")
+                .ok()
+                .map(|value| value.trim().to_owned())
+                .filter(|value| !value.is_empty())
+                .unwrap_or_else(|| "yt-dlp".to_owned()),
+            ytdlp_timeout_seconds: env::var("YTDLP_TIMEOUT_SECONDS")
+                .ok()
+                .and_then(|value| value.parse::<u64>().ok())
+                .map(|value| value.clamp(3, 60))
+                .unwrap_or(20),
+            ytdlp_max_concurrency: env::var("YTDLP_MAX_CONCURRENCY")
+                .ok()
+                .and_then(|value| value.parse::<usize>().ok())
+                .map(|value| value.clamp(1, 8))
+                .unwrap_or(2),
         })
     }
 }
