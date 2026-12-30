@@ -532,6 +532,7 @@ export default function App({ active = true }: { active?: boolean }) {
               />
             ) : (
               <MainView
+                active={active}
                 searchOpen={searchOpen}
                 onToggleSearch={setSearchOpen}
                 searchQuery={searchQuery}
@@ -547,6 +548,14 @@ export default function App({ active = true }: { active?: boolean }) {
                 onOpenFriends={() => setActiveSection("FRIENDS")}
                 onLogout={() => void logout()}
                 onImportFolder={(files) => void handleImportFolder(files)}
+                volume={engine.volume}
+                muted={engine.muted}
+                shuffle={engine.shuffle}
+                repeatMode={engine.repeatMode}
+                onVolumeChange={engine.setVolume}
+                onToggleMute={engine.toggleMute}
+                onToggleShuffle={engine.toggleShuffle}
+                onCycleRepeat={engine.cycleRepeat}
               />
             )}
           </Suspense>
