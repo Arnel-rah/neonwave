@@ -74,10 +74,28 @@ vi.mock("./components/Sidebar", () => ({
 }));
 
 vi.mock("./components/MainView", () => ({
-  MainView: ({ onPlayHero }: { onPlayHero: () => void }) => (
-    <button type="button" onClick={onPlayHero}>
-      Hero action
-    </button>
+  MainView: ({
+    onPlayHero,
+    onToggleMute,
+    onCycleRepeat,
+    repeatMode,
+  }: {
+    onPlayHero: () => void;
+    onToggleMute: () => void;
+    onCycleRepeat: () => void;
+    repeatMode: string;
+  }) => (
+    <>
+      <button type="button" onClick={onPlayHero}>
+        Hero action
+      </button>
+      <button type="button" onClick={onToggleMute}>
+        Settings mute
+      </button>
+      <button type="button" onClick={onCycleRepeat}>
+        Settings repeat {repeatMode}
+      </button>
+    </>
   ),
 }));
 
@@ -113,6 +131,17 @@ describe("hero playback", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hero action" }));
 
     expect(audioEngineMock.togglePlay).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes the playback settings and handlers to the main view", () => {
+    render(<App />);
+
+    expect(screen.getByRole("button", { name: "Settings repeat OFF" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Settings mute" }));
+    fireEvent.click(screen.getByRole("button", { name: "Settings repeat OFF" }));
+
+    expect(audioEngineMock.state.toggleMute).toHaveBeenCalledTimes(1);
+    expect(audioEngineMock.state.cycleRepeat).toHaveBeenCalledTimes(1);
   });
 
   it("does not pause when React state lags behind audio already playing", () => {
