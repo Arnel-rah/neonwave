@@ -28,7 +28,7 @@ async fn seed_scrobble(
         "WITH t AS ( \
            INSERT INTO tracks (title, artist, album, duration_s, cover_url) \
            VALUES ($2, $3, $4, 200, $5) \
-           ON CONFLICT (title, artist, album) DO UPDATE \
+           ON CONFLICT (title, artist, album) WHERE source = 'catalog' DO UPDATE \
              SET cover_url = COALESCE(tracks.cover_url, EXCLUDED.cover_url) \
            RETURNING id \
          ) \

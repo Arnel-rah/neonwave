@@ -166,6 +166,8 @@ pub async fn import_spotify(
             year: None,
             duration_s,
             cover_url: None,
+            source: crate::domain::track::TrackSource::Catalog,
+            external_id: None,
         })
         .normalized()
         {
@@ -517,6 +519,8 @@ async fn resolve_lastfm_track(
         year: None,
         duration_s,
         cover_url,
+        source: crate::domain::track::TrackSource::Catalog,
+        external_id: None,
     })
     .normalized()
     {

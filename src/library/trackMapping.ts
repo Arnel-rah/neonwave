@@ -1,6 +1,7 @@
 import type { ApiTrackFields, FavoriteItem, PlaylistTrackItem } from "../types/library";
 import type { Track } from "../types/music";
 import { fallbackCoverDataUrl } from "../utils/localLibrary";
+import { isYoutubeVideoId, youtubeAudioPath } from "./youtube";
 
 export function trackKey(track: Pick<Track, "title" | "artist" | "album">): string {
   return [track.title, track.artist, track.album ?? ""]
@@ -13,6 +14,26 @@ export function looseTrackKey(track: Pick<Track, "title" | "artist">): string {
 }
 
 export function apiTrackToTrack(source: ApiTrackFields, serverId: number): Track {
+  const coverUrl =
+    source.cover_url ?? fallbackCoverDataUrl(`${source.artist} ${source.album || source.title}`);
+
+  if (source.source === "youtube" && isYoutubeVideoId(source.external_id)) {
+    return {
+      id: `youtube-${source.external_id}`,
+      number: source.number ?? "",
+      title: source.title,
+      artist: source.artist,
+      subtitle: source.subtitle ?? undefined,
+      album: source.album ?? "",
+      year: source.year == null ? "" : String(source.year),
+      duration: source.duration_s,
+      coverUrl,
+      audioUrl: youtubeAudioPath(source.external_id),
+      source: "youtube",
+      externalId: source.external_id,
+    };
+  }
+
   return {
     id: `remote-${serverId}`,
     number: source.number ?? "",
@@ -22,9 +43,32 @@ export function apiTrackToTrack(source: ApiTrackFields, serverId: number): Track
     album: source.album ?? "",
     year: source.year == null ? "" : String(source.year),
     duration: source.duration_s,
-    coverUrl:
-      source.cover_url ?? fallbackCoverDataUrl(`${source.artist} ${source.album || source.title}`),
+    coverUrl,
+    source: "catalog",
   };
+}
+
+export interface TrackIdentity {
+  title: string;
+  artist: string;
+  album?: string | null;
+  source?: string | null;
+  externalId?: string | null;
+  external_id?: string | null;
+}
+
+export function tracksMatch(a: TrackIdentity, b: TrackIdentity): boolean {
+  const aYoutube = a.source === "youtube";
+  const bYoutube = b.source === "youtube";
+  if (aYoutube || bYoutube) {
+    const aId = a.externalId ?? a.external_id ?? "";
+    const bId = b.externalId ?? b.external_id ?? "";
+    return aYoutube && bYoutube && Boolean(aId) && aId === bId;
+  }
+  return (
+    trackKey({ title: a.title, artist: a.artist, album: a.album ?? "" }) ===
+    trackKey({ title: b.title, artist: b.artist, album: b.album ?? "" })
+  );
 }
 
 export function favoriteItemToTrack(item: FavoriteItem): Track {
@@ -36,6 +80,8 @@ export function playlistTrackToTrack(item: PlaylistTrackItem): Track {
 }
 
 export function resolvePlayableTrack(track: Track, catalog: Track[]): Track {
+  if (track.source === "youtube") return track;
+
   const exactKey = trackKey(track);
   const looseKey = looseTrackKey(track);
   let best: Track | null = null;

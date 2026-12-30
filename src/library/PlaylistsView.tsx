@@ -19,7 +19,7 @@ import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
 import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { downloadM3u, formatM3u, matchM3uToTracks, parseM3u } from "../library/m3u";
-import { playlistTrackToTrack, trackKey } from "../library/trackMapping";
+import { playlistTrackToTrack, tracksMatch } from "../library/trackMapping";
 import type { PlaylistsState } from "../library/usePlaylists";
 import { ApiError, api } from "../lib/api";
 import { Cover } from "../profile/Cover";
@@ -75,7 +75,6 @@ function PlaylistDetailPanel({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const detailTracks = useMemo(() => (data ? data.tracks.map(playlistTrackToTrack) : []), [data]);
-  const currentKey = trackKey(currentTrack);
 
   function reload() {
     setRefreshToken((value) => value + 1);
@@ -468,7 +467,7 @@ function PlaylistDetailPanel({
           ) : (
             <ol className="space-y-1">
               {data.tracks.map((item, index) => {
-                const isCurrent = trackKey(item) === currentKey;
+                const isCurrent = tracksMatch(item, currentTrack);
                 return (
                   <li
                     key={item.id}

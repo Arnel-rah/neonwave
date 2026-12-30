@@ -180,6 +180,8 @@ fn parse_metadata(metadata: &TrackMetadata) -> ParseResult<ParsedMetadata> {
             year: None,
             duration_s,
             cover_url: None,
+            source: crate::domain::track::TrackSource::Catalog,
+            external_id: None,
         }
         .normalized()
         .ok(),

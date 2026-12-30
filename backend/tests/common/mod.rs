@@ -37,9 +37,38 @@ pub fn test_app_with_lastfm(
         lastfm_api_url: lastfm_api_url.to_owned(),
         api_base_url: "http://localhost:8080".to_owned(),
         cookie_secure,
+        ytdlp_enabled: false,
+        ytdlp_path: "yt-dlp".to_owned(),
+        ytdlp_timeout_seconds: 20,
+        ytdlp_max_concurrency: 2,
     };
     let state = AppState::new(pool, config).unwrap();
     build_app(state, HeaderValue::from_str(origin).unwrap())
+}
+
+pub fn test_app_with_ytdlp(pool: PgPool, ytdlp_path: &str) -> Router {
+    let config = Config {
+        database_url: String::new(),
+        allowed_origin: "http://localhost:1420".to_owned(),
+        host: "127.0.0.1".parse().unwrap(),
+        port: 0,
+        github_client_id: "test".to_owned(),
+        github_client_secret: "test".to_owned(),
+        jamendo_client_id: None,
+        lastfm_api_key: None,
+        lastfm_api_url: "https://ws.audioscrobbler.com/2.0/".to_owned(),
+        api_base_url: "http://localhost:8080".to_owned(),
+        cookie_secure: false,
+        ytdlp_enabled: true,
+        ytdlp_path: ytdlp_path.to_owned(),
+        ytdlp_timeout_seconds: 5,
+        ytdlp_max_concurrency: 1,
+    };
+    let state = AppState::new(pool, config).unwrap();
+    build_app(
+        state,
+        HeaderValue::from_str("http://localhost:1420").unwrap(),
+    )
 }
 
 pub fn test_app_with_origin(pool: PgPool, origin: &str) -> Router {
