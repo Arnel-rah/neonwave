@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { MotionConfig, motion } from "framer-motion";
 import {
   ExternalLink,
   LogIn,
@@ -17,7 +18,6 @@ import type { RepeatMode } from "../types/music";
 import { LoadingSignal } from "./ui/LoadingSignal";
 
 interface SettingsPanelProps {
-  open: boolean;
   onClose: () => void;
   volume: number;
   muted: boolean;
@@ -105,7 +105,6 @@ function SettingsSwitch({
 }
 
 export function SettingsPanel({
-  open,
   onClose,
   volume,
   muted,
@@ -125,17 +124,15 @@ export function SettingsPanel({
   const [logoutBusy, setLogoutBusy] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     return () => {
       previouslyFocused?.focus();
     };
-  }, [open]);
+  }, []);
 
   useEffect(() => {
-    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -173,9 +170,7 @@ export function SettingsPanel({
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
+  }, [onClose]);
 
   async function updatePrivacy(kind: "public" | "imports") {
     if (privacyBusy !== null || !user) return;
@@ -206,235 +201,247 @@ export function SettingsPanel({
   const volumePercent = Math.round(volume * 100);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/60"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <aside
-        ref={panelRef}
-        id="settings-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-title"
-        tabIndex={-1}
-        className="bg-page text-ink relative flex h-full w-full max-w-xl flex-col overflow-y-auto px-6 py-6 shadow-[-24px_0_60px_rgba(0,0,0,0.5)] outline-none sm:px-8"
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        className="fixed inset-0 z-50 flex justify-end bg-black/60"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.24, ease: "easeOut" }}
+        onMouseDown={(event) => {
+          if (event.target === event.currentTarget) onClose();
+        }}
       >
-        <header className="mb-8 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.22em] uppercase">
-              Control deck
-            </p>
-            <h2
-              id="settings-title"
-              className="text-ink font-display text-3xl font-black tracking-[-0.01em] uppercase"
+        <motion.aside
+          ref={panelRef}
+          id="settings-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-title"
+          tabIndex={-1}
+          initial={{ x: "100%" }}
+          animate={{ x: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ x: "100%", transition: { duration: 0.28, ease: [0.4, 0, 1, 1] } }}
+          className="bg-page text-ink relative flex h-full w-full max-w-xl flex-col overflow-y-auto px-6 py-6 shadow-[-24px_0_60px_rgba(0,0,0,0.5)] outline-none sm:px-8"
+        >
+          <header className="mb-8 flex items-start justify-between gap-4">
+            <div>
+              <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.22em] uppercase">
+                Control deck
+              </p>
+              <h2
+                id="settings-title"
+                className="text-ink font-display text-3xl font-black tracking-[-0.01em] uppercase"
+              >
+                Settings
+              </h2>
+              <p className="text-muted mt-2 text-sm">
+                Account, privacy, imports, and how your music plays.
+              </p>
+            </div>
+            <button
+              ref={closeRef}
+              type="button"
+              aria-label="Close settings"
+              onClick={onClose}
+              className="text-muted hover:text-magenta focus-visible:outline-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
-              Settings
-            </h2>
-            <p className="text-muted mt-2 text-sm">
-              Account, privacy, imports, and how your music plays.
-            </p>
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            aria-label="Close settings"
-            onClick={onClose}
-            className="text-muted hover:text-magenta focus-visible:outline-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </header>
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </header>
 
-        <div className="space-y-9 pb-4">
-          <section aria-labelledby="settings-account-heading" className="space-y-4">
-            <h3 id="settings-account-heading" className={SECTION_HEADING}>
-              Account
-            </h3>
+          <div className="space-y-9 pb-4">
+            <section aria-labelledby="settings-account-heading" className="space-y-4">
+              <h3 id="settings-account-heading" className={SECTION_HEADING}>
+                Account
+              </h3>
 
-            {authStatus === "loading" ? (
-              <LoadingSignal label="Loading account" />
-            ) : user ? (
-              <>
-                <div className="flex items-center gap-4">
-                  <div className="border-magenta bg-subtle text-magenta flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border">
-                    {user.avatar_url ? (
-                      <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
-                    ) : user.username ? (
-                      <span aria-hidden="true" className="font-display text-xl font-bold uppercase">
-                        {user.username.charAt(0)}
-                      </span>
-                    ) : (
-                      <UserIcon className="h-6 w-6" aria-hidden="true" />
-                    )}
+              {authStatus === "loading" ? (
+                <LoadingSignal label="Loading account" />
+              ) : user ? (
+                <>
+                  <div className="flex items-center gap-4">
+                    <div className="border-magenta bg-subtle text-magenta flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border">
+                      {user.avatar_url ? (
+                        <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                      ) : user.username ? (
+                        <span
+                          aria-hidden="true"
+                          className="font-display text-xl font-bold uppercase"
+                        >
+                          {user.username.charAt(0)}
+                        </span>
+                      ) : (
+                        <UserIcon className="h-6 w-6" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-ink font-display truncate text-lg font-bold uppercase">
+                        {displayName}
+                      </p>
+                      <p className="text-muted truncate font-mono text-[14px]">@{user.username}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-ink font-display truncate text-lg font-bold uppercase">
-                      {displayName}
-                    </p>
-                    <p className="text-muted truncate font-mono text-[14px]">@{user.username}</p>
-                  </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <a
-                    href={`/u/${user.username}`}
-                    onClick={onClose}
-                    className={`${primaryButton} no-underline`}
-                  >
-                    View profile
-                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => void handleLogout()}
-                    disabled={logoutBusy}
-                    className={secondaryButton}
-                  >
-                    <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
-                    {logoutBusy ? "Signing out…" : "Sign out"}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={`/u/${user.username}`}
+                      onClick={onClose}
+                      className={`${primaryButton} no-underline`}
+                    >
+                      View profile
+                      <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      disabled={logoutBusy}
+                      className={secondaryButton}
+                    >
+                      <LogOut aria-hidden="true" className="h-3.5 w-3.5" />
+                      {logoutBusy ? "Signing out…" : "Sign out"}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-muted text-sm leading-relaxed">
+                    You&apos;re browsing as a guest. Sign in to sync your profile, privacy choices,
+                    and listening history.
+                  </p>
+                  <button type="button" onClick={onLogin} className={primaryButton}>
+                    <LogIn aria-hidden="true" className="h-3.5 w-3.5" />
+                    Sign in
                   </button>
                 </div>
-              </>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-muted text-sm leading-relaxed">
-                  You&apos;re browsing as a guest. Sign in to sync your profile, privacy choices,
-                  and listening history.
+              )}
+            </section>
+
+            <section aria-labelledby="settings-privacy-heading" className="space-y-4">
+              <h3 id="settings-privacy-heading" className={SECTION_HEADING}>
+                Privacy
+              </h3>
+
+              {user ? (
+                <div className="space-y-5">
+                  <SettingsSwitch
+                    label="Public profile"
+                    description="Let other listeners see your profile, favorites, and app scrobbles."
+                    checked={user.is_public}
+                    disabled={privacyBusy !== null}
+                    busy={privacyBusy === "public"}
+                    onChange={() => void updatePrivacy("public")}
+                  />
+                  <SettingsSwitch
+                    label="Keep imported listens private"
+                    description="Imported listens and now-playing stay hidden from other listeners."
+                    checked={user.imports_private}
+                    disabled={privacyBusy !== null}
+                    busy={privacyBusy === "imports"}
+                    onChange={() => void updatePrivacy("imports")}
+                  />
+                  {privacyError && (
+                    <p role="alert" className="text-danger font-mono text-[13px]">
+                      {privacyError}
+                    </p>
+                  )}
+                </div>
+              ) : authStatus === "loading" ? (
+                <LoadingSignal label="Loading privacy" />
+              ) : (
+                <p className="text-muted font-mono text-sm">
+                  Sign in to control your profile and imported-listens privacy.
                 </p>
-                <button type="button" onClick={onLogin} className={primaryButton}>
-                  <LogIn aria-hidden="true" className="h-3.5 w-3.5" />
-                  Sign in
-                </button>
+              )}
+            </section>
+
+            <section aria-labelledby="settings-playback-heading" className="space-y-5">
+              <h3 id="settings-playback-heading" className={SECTION_HEADING}>
+                Playback
+              </h3>
+
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label htmlFor="settings-volume" className="text-ink font-mono text-xs font-bold">
+                    Volume
+                  </label>
+                  <span className="text-muted font-mono text-xs tabular-nums">
+                    {muted ? "Muted" : `${volumePercent}%`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label={muted ? "Unmute" : "Mute"}
+                    onClick={onToggleMute}
+                    className="text-ink-2 hover:text-accent focus-visible:outline-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {muted ? (
+                      <VolumeX className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                  <input
+                    id="settings-volume"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={volumePercent}
+                    onChange={(event) => onVolumeChange(Number(event.target.value) / 100)}
+                    className="accent-accent h-1.5 min-w-0 flex-1 cursor-pointer"
+                  />
+                </div>
               </div>
-            )}
-          </section>
 
-          <section aria-labelledby="settings-privacy-heading" className="space-y-4">
-            <h3 id="settings-privacy-heading" className={SECTION_HEADING}>
-              Privacy
-            </h3>
+              <SettingsSwitch
+                label="Shuffle playback"
+                description="Play the queue in a randomized order."
+                checked={shuffle}
+                onChange={onToggleShuffle}
+              />
 
-            {user ? (
-              <div className="space-y-5">
-                <SettingsSwitch
-                  label="Public profile"
-                  description="Let other listeners see your profile, favorites, and app scrobbles."
-                  checked={user.is_public}
-                  disabled={privacyBusy !== null}
-                  busy={privacyBusy === "public"}
-                  onChange={() => void updatePrivacy("public")}
-                />
-                <SettingsSwitch
-                  label="Keep imported listens private"
-                  description="Imported listens and now-playing stay hidden from other listeners."
-                  checked={user.imports_private}
-                  disabled={privacyBusy !== null}
-                  busy={privacyBusy === "imports"}
-                  onChange={() => void updatePrivacy("imports")}
-                />
-                {privacyError && (
-                  <p role="alert" className="text-danger font-mono text-[13px]">
-                    {privacyError}
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p id="settings-repeat-label" className="text-ink font-mono text-xs font-bold">
+                    Repeat mode
                   </p>
-                )}
-              </div>
-            ) : authStatus === "loading" ? (
-              <LoadingSignal label="Loading privacy" />
-            ) : (
-              <p className="text-muted font-mono text-sm">
-                Sign in to control your profile and imported-listens privacy.
-              </p>
-            )}
-          </section>
-
-          <section aria-labelledby="settings-playback-heading" className="space-y-5">
-            <h3 id="settings-playback-heading" className={SECTION_HEADING}>
-              Playback
-            </h3>
-
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <label htmlFor="settings-volume" className="text-ink font-mono text-xs font-bold">
-                  Volume
-                </label>
-                <span className="text-muted font-mono text-xs tabular-nums">
-                  {muted ? "Muted" : `${volumePercent}%`}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
+                  <p
+                    id="settings-repeat-description"
+                    className="text-muted mt-0.5 font-mono text-[14px] leading-snug"
+                  >
+                    Cycle through off, queue repeat, and single-track repeat.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  aria-label={muted ? "Unmute" : "Mute"}
-                  onClick={onToggleMute}
-                  className="text-ink-2 hover:text-accent focus-visible:outline-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                  aria-label="Change repeat mode"
+                  aria-describedby="settings-repeat-description"
+                  onClick={onCycleRepeat}
+                  className={`${secondaryButton} mt-0.5 shrink-0`}
                 >
-                  {muted ? (
-                    <VolumeX className="h-4 w-4" aria-hidden="true" />
-                  ) : (
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                  )}
+                  <Repeat aria-hidden="true" className="h-3.5 w-3.5" />
+                  {REPEAT_LABEL[repeatMode]}
                 </button>
-                <input
-                  id="settings-volume"
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={volumePercent}
-                  onChange={(event) => onVolumeChange(Number(event.target.value) / 100)}
-                  className="accent-accent h-1.5 min-w-0 flex-1 cursor-pointer"
-                />
               </div>
-            </div>
-
-            <SettingsSwitch
-              label="Shuffle playback"
-              description="Play the queue in a randomized order."
-              checked={shuffle}
-              onChange={onToggleShuffle}
-            />
-
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <p id="settings-repeat-label" className="text-ink font-mono text-xs font-bold">
-                  Repeat mode
-                </p>
-                <p
-                  id="settings-repeat-description"
-                  className="text-muted mt-0.5 font-mono text-[14px] leading-snug"
-                >
-                  Cycle through off, queue repeat, and single-track repeat.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Change repeat mode"
-                aria-describedby="settings-repeat-description"
-                onClick={onCycleRepeat}
-                className={`${secondaryButton} mt-0.5 shrink-0`}
-              >
-                <Repeat aria-hidden="true" className="h-3.5 w-3.5" />
-                {REPEAT_LABEL[repeatMode]}
-              </button>
-            </div>
-          </section>
-
-          {user && <InteropPanel embedded />}
-
-          {!user && authStatus !== "loading" && (
-            <section aria-labelledby="settings-connections-heading" className="space-y-2">
-              <h3 id="settings-connections-heading" className={SECTION_HEADING}>
-                Scrobbling &amp; imports
-              </h3>
-              <p className="text-muted font-mono text-sm">
-                Sign in to connect ListenBrainz, import Spotify history, or sync Last.fm.
-              </p>
             </section>
-          )}
-        </div>
-      </aside>
-    </div>
+
+            {user && <InteropPanel embedded />}
+
+            {!user && authStatus !== "loading" && (
+              <section aria-labelledby="settings-connections-heading" className="space-y-2">
+                <h3 id="settings-connections-heading" className={SECTION_HEADING}>
+                  Scrobbling &amp; imports
+                </h3>
+                <p className="text-muted font-mono text-sm">
+                  Sign in to connect ListenBrainz, import Spotify history, or sync Last.fm.
+                </p>
+              </section>
+            )}
+          </div>
+        </motion.aside>
+      </motion.div>
+    </MotionConfig>
   );
 }

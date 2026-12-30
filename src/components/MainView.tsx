@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { Bell, FolderOpen, LogOut, Play, Search, Settings, X } from "lucide-react";
 
 import type { AuthStatus } from "../auth/AuthContext";
@@ -275,21 +276,23 @@ export const MainView: React.FC<MainViewProps> = ({
         )}
       </main>
 
-      {panelOpen && (
-        <SettingsPanel
-          open={panelOpen}
-          onClose={closeSettings}
-          volume={volume}
-          muted={muted}
-          shuffle={shuffle}
-          repeatMode={repeatMode}
-          onVolumeChange={onVolumeChange}
-          onToggleMute={onToggleMute}
-          onToggleShuffle={onToggleShuffle}
-          onCycleRepeat={onCycleRepeat}
-          onLogin={onLogin}
-        />
-      )}
+      <AnimatePresence>
+        {panelOpen && (
+          <SettingsPanel
+            key="settings-panel"
+            onClose={closeSettings}
+            volume={volume}
+            muted={muted}
+            shuffle={shuffle}
+            repeatMode={repeatMode}
+            onVolumeChange={onVolumeChange}
+            onToggleMute={onToggleMute}
+            onToggleShuffle={onToggleShuffle}
+            onCycleRepeat={onCycleRepeat}
+            onLogin={onLogin}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 };
