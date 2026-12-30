@@ -706,14 +706,117 @@ pub async fn now_playing(
 }
 
 pub async fn follow(pool: &PgPool, follower_id: i64, followed_id: i64) -> Result<(), sqlx::Error> {
-    sqlx::query(
-        "INSERT INTO follows (follower_id, followed_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    let mut tx = pool.begin().await?;
+    let inserted: Option<i64> = sqlx::query_scalar(
+        "INSERT INTO follows (follower_id, followed_id) VALUES ($1, $2) \
+         ON CONFLICT DO NOTHING RETURNING follower_id",
     )
     .bind(follower_id)
     .bind(followed_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+
+    if inserted.is_some() {
+        create_notification(&mut *tx, followed_id, follower_id, "follow").await?;
+    }
+
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn create_notification<'e, E>(
+    executor: E,
+    recipient_id: i64,
+    actor_id: i64,
+    kind: &str,
+) -> Result<(), sqlx::Error>
+where
+    E: PgExecutor<'e>,
+{
+    sqlx::query("INSERT INTO notifications (recipient_id, actor_id, kind) VALUES ($1, $2, $3)")
+        .bind(recipient_id)
+        .bind(actor_id)
+        .bind(kind)
+        .execute(executor)
+        .await?;
+    Ok(())
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct NotificationItem {
+    pub id: i64,
+    pub kind: String,
+    pub created_at: DateTime<Utc>,
+    pub read_at: Option<DateTime<Utc>>,
+    pub actor_username: String,
+    pub actor_display_name: Option<String>,
+    pub actor_avatar_url: Option<String>,
+}
+
+pub async fn notifications(
+    pool: &PgPool,
+    recipient_id: i64,
+    limit: i64,
+) -> Result<Vec<NotificationItem>, sqlx::Error> {
+    sqlx::query_as::<_, NotificationItem>(
+        "SELECT n.id, n.kind, n.created_at, n.read_at, \
+                u.username AS actor_username, \
+                u.display_name AS actor_display_name, \
+                u.avatar_url AS actor_avatar_url \
+         FROM notifications n \
+         JOIN users u ON u.id = n.actor_id \
+         WHERE n.recipient_id = $1 \
+         ORDER BY n.created_at DESC, n.id DESC \
+         LIMIT $2",
+    )
+    .bind(recipient_id)
+    .bind(limit)
+    .fetch_all(pool)
+    .await
+}
+
+pub async fn unread_notification_count(
+    pool: &PgPool,
+    recipient_id: i64,
+) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT count(*) FROM notifications WHERE recipient_id = $1 AND read_at IS NULL",
+    )
+    .bind(recipient_id)
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn mark_notification_read(
+    pool: &PgPool,
+    recipient_id: i64,
+    notification_id: i64,
+) -> Result<bool, sqlx::Error> {
+    let updated: Option<i64> = sqlx::query_scalar(
+        "UPDATE notifications \
+         SET read_at = COALESCE(read_at, now()) \
+         WHERE id = $1 AND recipient_id = $2 \
+         RETURNING id",
+    )
+    .bind(notification_id)
+    .bind(recipient_id)
+    .fetch_optional(pool)
+    .await?;
+    Ok(updated.is_some())
+}
+
+pub async fn mark_all_notifications_read(
+    pool: &PgPool,
+    recipient_id: i64,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query(
+        "UPDATE notifications SET read_at = now() \
+         WHERE recipient_id = $1 AND read_at IS NULL",
+    )
+    .bind(recipient_id)
     .execute(pool)
     .await?;
-    Ok(())
+    Ok(result.rows_affected())
 }
 
 pub async fn unfollow_by_username(

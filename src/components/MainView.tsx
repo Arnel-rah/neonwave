@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { Bell, FolderOpen, LogOut, Play, Search, Settings, X } from "lucide-react";
+import { FolderOpen, LogOut, Play, Search, Settings, X } from "lucide-react";
 
 import type { AuthStatus } from "../auth/AuthContext";
 import { Cover } from "../profile/Cover";
 import { HomeSocial } from "../profile/HomeSocial";
 import type { RepeatMode, Track } from "../types/music";
 import { Button } from "./ui/Button";
+import { NotificationBell } from "./NotificationBell";
 import { SettingsPanel } from "./SettingsPanel";
 import { IconButton } from "./ui/IconButton";
 import { PlayingBars } from "./ui/PlayingBars";
@@ -37,11 +38,6 @@ interface MainViewProps {
   onToggleShuffle: () => void;
   onCycleRepeat: () => void;
 }
-
-const HEADER_ACTIONS = [
-  { id: "notifications", label: "Notifications", icon: <Bell className="h-4 w-4" /> },
-  { id: "settings", label: "Settings", icon: <Settings className="h-4 w-4" /> },
-];
 
 function formatDuration(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "--:--";
@@ -163,19 +159,17 @@ export const MainView: React.FC<MainViewProps> = ({
             >
               <FolderOpen className="h-4 w-4" />
             </IconButton>
-            {HEADER_ACTIONS.map((action) => (
-              <IconButton
-                key={action.id}
-                aria-label={action.label}
-                aria-expanded={action.id === "settings" ? panelOpen : undefined}
-                aria-controls={action.id === "settings" ? "settings-panel" : undefined}
-                active={action.id === "settings" && panelOpen}
-                className="hover:text-accent rounded-lg p-2"
-                onClick={action.id === "settings" ? () => setSettingsOpen(true) : undefined}
-              >
-                {action.icon}
-              </IconButton>
-            ))}
+            <NotificationBell enabled={isAuthenticated} active={active} onLogin={onLogin} />
+            <IconButton
+              aria-label="Settings"
+              aria-expanded={panelOpen}
+              aria-controls="settings-panel"
+              active={panelOpen}
+              className="hover:text-accent rounded-lg p-2"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Settings className="h-4 w-4" />
+            </IconButton>
             {isAuthenticated && (
               <IconButton
                 aria-label="Logout"
