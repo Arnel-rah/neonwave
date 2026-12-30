@@ -23,8 +23,13 @@ export function useNotifications(enabled: boolean) {
   const refresh = useCallback(() => {
     if (!enabled) return;
     setError(null);
+    setActionError(null);
     setRefreshToken((token) => token + 1);
   }, [enabled]);
+
+  const dismissActionError = useCallback(() => {
+    setActionError(null);
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;
@@ -122,10 +127,11 @@ export function useNotifications(enabled: boolean) {
     unreadCount: enabled ? unreadCount : 0,
     loading: enabled && items === null && error === null,
     error: enabled ? error : null,
-    actionError,
+    actionError: enabled ? actionError : null,
     markingId,
     markingAll,
     refresh,
+    dismissActionError,
     markRead,
     markAllRead,
   };
