@@ -4,6 +4,7 @@ import { Download, Heart, Play } from "lucide-react";
 import type { AuthStatus } from "../auth/AuthContext";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
+import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { downloadM3u, formatM3u } from "../library/m3u";
 import { favoriteItemToTrack, trackKey } from "../library/trackMapping";
 import type { FavoritesState } from "../library/useFavorites";
@@ -37,7 +38,7 @@ export function SavedView({
 
   return (
     <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto bg-transparent px-7 py-6 font-sans">
-      <header className="border-line flex flex-wrap items-end justify-between gap-4 border-b pb-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
           <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
             Local archive
@@ -77,13 +78,9 @@ export function SavedView({
       </header>
 
       {authStatus === "loading" ? (
-        <div aria-hidden="true" className="space-y-3 py-2">
-          {[0, 1, 2].map((index) => (
-            <div key={index} className="border-line bg-subtle/50 h-14 animate-pulse border-b" />
-          ))}
-        </div>
+        <LoadingSignal label="Loading saved tracks" className="py-2" />
       ) : !signedIn ? (
-        <div className="cyber-panel border-line space-y-4 border border-dashed px-6 py-10 text-center">
+        <div className="space-y-4 py-10 text-center">
           <p className="text-muted font-mono text-xs">
             Sign in to keep your favorites and export them as M3U.
           </p>
@@ -103,13 +100,9 @@ export function SavedView({
           )}
 
           {favorites.loading && favorites.items.length === 0 ? (
-            <div aria-hidden="true" className="space-y-3 py-2">
-              {[0, 1, 2, 3].map((index) => (
-                <div key={index} className="border-line bg-subtle/50 h-14 animate-pulse border-b" />
-              ))}
-            </div>
+            <LoadingSignal label="Loading saved tracks" className="py-2" />
           ) : favorites.items.length === 0 ? (
-            <div className="cyber-panel border-line space-y-2 border border-dashed px-6 py-12 text-center">
+            <div className="space-y-2 py-12 text-center">
               <Heart className="text-magenta mx-auto h-6 w-6" />
               <p className="text-ink font-display text-sm font-bold tracking-[0.04em] uppercase">
                 No saved tracks yet
@@ -119,7 +112,7 @@ export function SavedView({
               </p>
             </div>
           ) : (
-            <ul className="divide-line-soft border-line bg-page/55 divide-y border">
+            <ul className="space-y-1">
               {favorites.items.map((item, index) => {
                 const track = tracks[index];
                 const isPending = favorites.isPending(track);
@@ -146,11 +139,7 @@ export function SavedView({
                       >
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <Cover
-                        url={item.cover_url}
-                        alt={item.title}
-                        className="border-line h-12 w-12 shrink-0 rounded-none border"
-                      />
+                      <Cover url={item.cover_url} alt={item.title} className="h-12 w-12 shrink-0" />
                       <span className="min-w-0 flex-1">
                         <span
                           className={`font-display block truncate text-sm font-bold tracking-[0.02em] uppercase ${

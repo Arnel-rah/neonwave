@@ -54,14 +54,18 @@ export function RecentList({
             const pct = completionRatio(item.listened_s, item.duration_s);
 
             return (
-              <li key={item.id} className="group relative flex items-center gap-3.5 py-2.5">
-                <Cover url={item.cover_url ?? resolveCover?.(item) ?? null} alt={item.title} />
+              <li key={item.id} className="group relative flex items-center gap-4 py-3.5">
+                <Cover
+                  url={item.cover_url ?? resolveCover?.(item) ?? null}
+                  alt={item.title}
+                  className="h-14 w-14"
+                />
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
+                  <p className="text-ink font-display truncate text-sm font-bold tracking-[0.03em] uppercase">
                     {item.title}
                   </p>
-                  <p className="text-muted truncate font-mono text-[13px]">
+                  <p className="text-muted truncate font-mono text-[14px]">
                     {item.artist}
                     {item.album ? (
                       <>
@@ -72,7 +76,7 @@ export function RecentList({
                   </p>
                 </div>
 
-                <div className="w-28 shrink-0 text-right font-mono text-[13px] tabular-nums">
+                <div className="w-32 shrink-0 text-right font-mono text-[14px] tabular-nums">
                   <p className="text-ink-2">
                     {formatDuration(item.listened_s)}
                     <span className="text-faint"> / </span>
@@ -81,7 +85,7 @@ export function RecentList({
                   <div className="mt-1 flex items-center justify-end gap-2">
                     <div
                       aria-hidden="true"
-                      className="bg-subtle h-1 w-10 overflow-hidden rounded-full"
+                      className="bg-subtle h-1.5 w-12 overflow-hidden rounded-full"
                     >
                       <div className="bg-accent h-full rounded-full" style={{ width: `${pct}%` }} />
                     </div>
