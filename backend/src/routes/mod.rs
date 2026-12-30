@@ -8,6 +8,7 @@ mod integrations;
 mod jamendo;
 mod listenbrainz;
 mod me;
+mod notifications;
 mod now_playing;
 mod playlists;
 mod rate_limit;
@@ -98,6 +99,15 @@ pub fn router(state: AppState) -> Router {
         .route(
             "/follows/{pseudo}",
             put(follows::follow).delete(follows::unfollow),
+        )
+        .route("/notifications", get(notifications::list))
+        .route(
+            "/notifications/read-all",
+            post(notifications::mark_all_read),
+        )
+        .route(
+            "/notifications/{notification_id}/read",
+            post(notifications::mark_read),
         )
         .route("/feed", get(feed::get_feed))
         .route("/friends", get(friends::list))
