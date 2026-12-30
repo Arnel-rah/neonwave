@@ -8,6 +8,7 @@ pub mod lastfm;
 pub mod routes;
 pub mod spotify;
 pub mod state;
+pub mod youtube;
 
 use axum::{
     Router,

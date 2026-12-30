@@ -1,3 +1,5 @@
+import type { TrackSource } from "./music";
+
 export interface ApiTrackFields {
   number: string;
   title: string;
@@ -7,6 +9,8 @@ export interface ApiTrackFields {
   year: number | null;
   duration_s: number;
   cover_url: string | null;
+  source?: TrackSource;
+  external_id?: string | null;
 }
 
 export interface FavoriteItem extends ApiTrackFields {

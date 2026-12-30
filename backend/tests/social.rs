@@ -34,7 +34,7 @@ async fn seed_scrobbles(pool: &PgPool, user_id: i64, title: &str, count: i32) {
         "WITH t AS ( \
            INSERT INTO tracks (title, artist, album, duration_s) \
            VALUES ($3, 'Artist', 'Album', 200) \
-           ON CONFLICT (title, artist, album) DO UPDATE SET duration_s = tracks.duration_s \
+           ON CONFLICT (title, artist, album) WHERE source = 'catalog' DO UPDATE SET duration_s = tracks.duration_s \
            RETURNING id) \
          INSERT INTO scrobbles (user_id, track_id, played_at, listened_s) \
          SELECT $1::bigint, t.id, now() - make_interval(mins => g), 100 \

@@ -1,5 +1,5 @@
 import { api } from "../lib/api";
-import type { Track } from "../types/music";
+import type { Track, TrackSource } from "../types/music";
 
 export interface TrackPayload {
   number: string;
@@ -10,6 +10,8 @@ export interface TrackPayload {
   year: number | null;
   duration_s: number;
   cover_url: string | null;
+  source?: TrackSource;
+  external_id?: string | null;
 }
 
 export interface ScrobblePayload {
@@ -23,6 +25,7 @@ export function toTrackPayload(track: Track): TrackPayload {
   const year =
     Number.isFinite(parsedYear) && parsedYear >= 1000 && parsedYear <= 9999 ? parsedYear : null;
   const duration = Number.isFinite(track.duration) ? Math.round(track.duration) : 0;
+  const source = track.source === "youtube" ? "youtube" : "catalog";
 
   return {
     number: (track.number ?? "").trim().slice(0, 16),
@@ -33,6 +36,8 @@ export function toTrackPayload(track: Track): TrackPayload {
     year,
     duration_s: Math.min(36000, Math.max(1, duration)),
     cover_url: track.coverUrl?.startsWith("https://") ? track.coverUrl : null,
+    source,
+    external_id: source === "youtube" ? (track.externalId ?? null) : null,
   };
 }
 

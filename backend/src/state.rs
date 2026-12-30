@@ -2,6 +2,7 @@ use std::{sync::Arc, time::Duration};
 
 use axum::extract::FromRef;
 use sqlx::PgPool;
+use tokio::sync::Semaphore;
 
 use crate::config::Config;
 
@@ -10,6 +11,7 @@ pub struct AppState {
     pub pool: PgPool,
     pub config: Arc<Config>,
     pub http: reqwest::Client,
+    pub ytdlp_slots: Arc<Semaphore>,
 }
 
 impl AppState {
@@ -18,10 +20,12 @@ impl AppState {
             .connect_timeout(Duration::from_secs(10))
             .read_timeout(Duration::from_secs(30))
             .build()?;
+        let ytdlp_slots = Arc::new(Semaphore::new(config.ytdlp_max_concurrency));
         Ok(Self {
             pool,
             config: Arc::new(config),
             http,
+            ytdlp_slots,
         })
     }
 }
