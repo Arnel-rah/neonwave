@@ -1,9 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { AnimatePresence } from "framer-motion";
+
 import { useAuth } from "./auth/AuthContext";
 import { MainView } from "./components/MainView";
 import { LoadingSignal } from "./components/ui/LoadingSignal";
-import { PlayerPanel } from "./components/PlayerPanel";
+import { BottomTabBar, MobileMoreSheet } from "./components/MobileNav";
+import { MobileMiniPlayer, MobilePlayerSheet, PlayerPanel } from "./components/PlayerPanel";
 import { Sidebar } from "./components/Sidebar";
 import { useAudioEngine } from "./hooks/useAudioEngine";
 import { readSharedPlaylistId } from "./library/discoverLink";
@@ -173,6 +176,8 @@ export default function App({ active = true }: { active?: boolean }) {
   const [activeSection, setActiveSection] = useState<NavSection>(() =>
     sharedPlaylistId !== null ? "BROWSE" : "HOME",
   );
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [mobilePlayerOpen, setMobilePlayerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [engineError, setEngineError] = useState<string | null>(null);
@@ -455,8 +460,51 @@ export default function App({ active = true }: { active?: boolean }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [active]);
 
+  const handlePlayerTogglePlay = () => {
+    hasUserInteractedRef.current = true;
+    togglePlay();
+  };
+
+  const handlePlayerPrev = () => {
+    hasUserInteractedRef.current = true;
+    engine.prev();
+  };
+
+  const handlePlayerNext = () => {
+    hasUserInteractedRef.current = true;
+    engine.next();
+  };
+
+  const playerProps = {
+    currentTrack,
+    nextSongs: engine.nextSongs,
+    isPlaying: engine.isPlaying,
+    currentTime: engine.currentTime,
+    duration: engine.duration,
+    audioElement,
+    shuffle: engine.shuffle,
+    repeatMode: engine.repeatMode,
+    onTogglePlay: handlePlayerTogglePlay,
+    onPrev: handlePlayerPrev,
+    onNext: handlePlayerNext,
+    onSeek: engine.seek,
+    onToggleShuffle: engine.toggleShuffle,
+    onCycleRepeat: engine.cycleRepeat,
+    onSelectTrack: handleSelectTrack,
+    onPlayNext: playNext,
+    onEnqueue: enqueue,
+    onRemoveQueueItem: handleRemoveQueueItem,
+    isFavorite: favorites.isFavorite(currentTrack),
+    favoriteDisabled: user === null,
+    onToggleFavorite: handleToggleFavorite,
+    playlists: playlists.items,
+    playlistsDisabled: user === null,
+    onAddToPlaylist: handleAddToPlaylist,
+    onCreatePlaylistWithTrack: handleCreatePlaylistWithTrack,
+  };
+
   return (
-    <div className="app-canvas text-ink relative isolate flex h-screen w-screen overflow-hidden">
+    <div className="app-canvas text-ink relative isolate flex h-dvh w-full overflow-hidden">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
@@ -469,7 +517,7 @@ export default function App({ active = true }: { active?: boolean }) {
         {engineError && (
           <div
             role="status"
-            className="border-danger bg-danger-soft text-danger mx-6 mt-4 flex items-center justify-between gap-3 border px-4 py-2.5 font-mono text-[14px]"
+            className="border-danger bg-danger-soft text-danger mx-3 mt-3 flex items-center justify-between gap-3 border px-4 py-2.5 font-mono text-[14px] sm:mx-6 sm:mt-4"
           >
             <span>{engineError}</span>
             <button
@@ -482,7 +530,7 @@ export default function App({ active = true }: { active?: boolean }) {
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1">
+        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
           <Suspense
             fallback={
               <div className="flex min-w-0 flex-1 items-center justify-center">
@@ -560,44 +608,59 @@ export default function App({ active = true }: { active?: boolean }) {
             )}
           </Suspense>
 
-          <PlayerPanel
+          <PlayerPanel {...playerProps} />
+        </div>
+
+        <div
+          aria-hidden={mobilePlayerOpen || undefined}
+          className="relative z-30 shrink-0 lg:hidden"
+        >
+          <MobileMiniPlayer
             currentTrack={currentTrack}
-            nextSongs={engine.nextSongs}
             isPlaying={engine.isPlaying}
             currentTime={engine.currentTime}
             duration={engine.duration}
-            audioElement={engine.audioElement}
-            shuffle={engine.shuffle}
-            repeatMode={engine.repeatMode}
-            onTogglePlay={() => {
-              hasUserInteractedRef.current = true;
-              togglePlay();
+            onTogglePlay={handlePlayerTogglePlay}
+            onNext={handlePlayerNext}
+            onOpen={() => {
+              setMobileMoreOpen(false);
+              setMobilePlayerOpen(true);
             }}
-            onPrev={() => {
-              hasUserInteractedRef.current = true;
-              engine.prev();
+          />
+          <BottomTabBar
+            activeSection={activeSection}
+            moreOpen={mobileMoreOpen}
+            onSelectSection={(section) => {
+              setActiveSection(section);
+              setMobileMoreOpen(false);
             }}
-            onNext={() => {
-              hasUserInteractedRef.current = true;
-              engine.next();
-            }}
-            onSeek={engine.seek}
-            onToggleShuffle={engine.toggleShuffle}
-            onCycleRepeat={engine.cycleRepeat}
-            onSelectTrack={handleSelectTrack}
-            onPlayNext={playNext}
-            onEnqueue={enqueue}
-            onRemoveQueueItem={handleRemoveQueueItem}
-            isFavorite={favorites.isFavorite(currentTrack)}
-            favoriteDisabled={user === null}
-            onToggleFavorite={handleToggleFavorite}
-            playlists={playlists.items}
-            playlistsDisabled={user === null}
-            onAddToPlaylist={handleAddToPlaylist}
-            onCreatePlaylistWithTrack={handleCreatePlaylistWithTrack}
+            onOpenMore={() => setMobileMoreOpen(true)}
           />
         </div>
       </div>
+
+      <AnimatePresence>
+        {mobileMoreOpen && (
+          <MobileMoreSheet
+            onClose={() => setMobileMoreOpen(false)}
+            activeSection={activeSection}
+            onSelectSection={setActiveSection}
+            user={user}
+            authStatus={authStatus}
+            onLogin={() => window.location.assign("/login")}
+            onLogout={() => {
+              void logout();
+              setMobileMoreOpen(false);
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {mobilePlayerOpen && (
+          <MobilePlayerSheet {...playerProps} onClose={() => setMobilePlayerOpen(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

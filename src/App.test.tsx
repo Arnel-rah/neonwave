@@ -73,6 +73,11 @@ vi.mock("./components/Sidebar", () => ({
   Sidebar: () => null,
 }));
 
+vi.mock("./components/MobileNav", () => ({
+  BottomTabBar: () => null,
+  MobileMoreSheet: () => null,
+}));
+
 vi.mock("./components/MainView", () => ({
   MainView: ({
     onPlayHero,
@@ -101,6 +106,8 @@ vi.mock("./components/MainView", () => ({
 
 vi.mock("./components/PlayerPanel", () => ({
   PlayerPanel: () => null,
+  MobileMiniPlayer: () => null,
+  MobilePlayerSheet: () => null,
 }));
 
 describe("hero playback", () => {
