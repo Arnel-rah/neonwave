@@ -2,6 +2,18 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BottomTabBar, MobileMoreSheet } from "./MobileNav";
+import type { Track } from "../types/music";
+
+const currentTrack: Track = {
+  id: "track-1",
+  number: "01",
+  title: "Track One",
+  artist: "Artist One",
+  album: "Album One",
+  year: "2026",
+  duration: 180,
+  coverUrl: "https://example.com/cover.jpg",
+};
 
 describe("BottomTabBar", () => {
   afterEach(() => {
@@ -62,6 +74,9 @@ describe("MobileMoreSheet", () => {
         onClose={onClose}
         activeSection="HOME"
         onSelectSection={onSelectSection}
+        currentTrack={currentTrack}
+        isPlaying
+        onOpenPlayer={vi.fn()}
         user={null}
         authStatus="anonymous"
         onLogin={vi.fn()}
@@ -86,6 +101,9 @@ describe("MobileMoreSheet", () => {
         onClose={onClose}
         activeSection="HOME"
         onSelectSection={vi.fn()}
+        currentTrack={currentTrack}
+        isPlaying
+        onOpenPlayer={vi.fn()}
         user={null}
         authStatus="anonymous"
         onLogin={onLogin}
@@ -101,6 +119,29 @@ describe("MobileMoreSheet", () => {
     expect(onLogin).toHaveBeenCalledTimes(1);
   });
 
+  it("opens the current track player from the now playing row", () => {
+    const onOpenPlayer = vi.fn();
+
+    render(
+      <MobileMoreSheet
+        onClose={vi.fn()}
+        activeSection="HOME"
+        onSelectSection={vi.fn()}
+        currentTrack={currentTrack}
+        isPlaying
+        onOpenPlayer={onOpenPlayer}
+        user={null}
+        authStatus="anonymous"
+        onLogin={vi.fn()}
+        onLogout={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Now playing")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open player: Track One" }));
+    expect(onOpenPlayer).toHaveBeenCalledTimes(1);
+  });
+
   it("shows account actions for signed-in users", () => {
     const onLogout = vi.fn();
 
@@ -109,6 +150,9 @@ describe("MobileMoreSheet", () => {
         onClose={vi.fn()}
         activeSection="HOME"
         onSelectSection={vi.fn()}
+        currentTrack={currentTrack}
+        isPlaying
+        onOpenPlayer={vi.fn()}
         user={{
           id: 1,
           username: "ada",

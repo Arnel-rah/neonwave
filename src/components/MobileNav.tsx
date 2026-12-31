@@ -8,16 +8,19 @@ import {
   LogIn,
   LogOut,
   MoreHorizontal,
+  Play,
   User,
   Users,
   X,
 } from "lucide-react";
 
 import type { AuthStatus } from "../auth/AuthContext";
+import { Cover } from "../profile/Cover";
 import type { User as AuthUser } from "../types/auth";
-import type { NavSection } from "../types/music";
+import type { NavSection, Track } from "../types/music";
 import { IconButton } from "./ui/IconButton";
 import { LoadingSignal } from "./ui/LoadingSignal";
+import { PlayingBars } from "./ui/PlayingBars";
 import { LIBRARY_ITEMS, MAIN_ITEMS, type NavItemConfig } from "./navItems";
 
 const PRIMARY_TABS: NavItemConfig[] = [
@@ -58,7 +61,7 @@ export const BottomTabBar: FC<BottomTabBarProps> = ({
   return (
     <nav
       aria-label="Primary navigation"
-      className="border-line bg-page/95 flex shrink-0 items-stretch border-t px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+      className="border-line bg-page flex shrink-0 items-stretch border-t px-2 pt-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       {PRIMARY_TABS.map((tab) => {
         const isActive = !moreOpen && activeSection === tab.id;
@@ -157,6 +160,9 @@ interface MobileMoreSheetProps {
   onClose: () => void;
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
+  currentTrack: Track;
+  isPlaying: boolean;
+  onOpenPlayer: () => void;
   user: AuthUser | null;
   authStatus: AuthStatus;
   onLogin: () => void;
@@ -167,6 +173,9 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
   onClose,
   activeSection,
   onSelectSection,
+  currentTrack,
+  isPlaying,
+  onOpenPlayer,
   user,
   authStatus,
   onLogin,
@@ -219,6 +228,39 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            onClick={onOpenPlayer}
+            aria-label={`Open player: ${currentTrack.title}`}
+            className="focus-visible:outline-accent border-line-soft hover:bg-subtle group flex w-full cursor-pointer items-center gap-3 border-b py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+          >
+            <span className="border-line flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden border">
+              <Cover
+                url={currentTrack.coverUrl}
+                alt={currentTrack.title}
+                className="h-full w-full"
+              />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="neon-cyan block font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
+                Now playing
+              </span>
+              <span className="text-ink font-display mt-0.5 block truncate text-[13px] leading-tight font-bold tracking-[0.02em] uppercase">
+                {currentTrack.title}
+              </span>
+              <span className="text-muted mt-0.5 block truncate font-mono text-[13px] leading-tight">
+                {currentTrack.artist}
+              </span>
+            </span>
+            <span className="border-accent/50 bg-accent-soft text-accent flex h-9 w-9 shrink-0 items-center justify-center border">
+              {isPlaying ? (
+                <PlayingBars className="h-3.5" />
+              ) : (
+                <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+              )}
+            </span>
+          </button>
+
           <section aria-label="Account" className="border-line-soft border-t py-4">
             {authStatus === "loading" ? (
               <div className="flex min-h-14 items-center justify-center">
