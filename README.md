@@ -46,13 +46,21 @@ database connection and `GET /livez` returns `ok`.
 Application routes live under `/api/v1` and cover authentication (email/password
 and GitHub OAuth), profiles and social features, scrobbles, favorites,
 playlists, discover/trends, and Last.fm import/sync. ListenBrainz-compatible
-endpoints are exposed at `/1/submit-listens` and `/1/validate-token`.
+endpoints are exposed at `/1/submit-listens` and `/1/validate-token`. When
+`EMAIL_VERIFICATION_ENABLED=true`, email/password registrations must confirm
+their address through the link sent by Resend before signing in.
 
 Required configuration: `DATABASE_URL`, `ALLOWED_ORIGIN`, `GITHUB_CLIENT_ID`,
 and `GITHUB_CLIENT_SECRET`. Set `LASTFM_API_KEY` to enable Last.fm imports and
 sync; without it the frontend shows that Last.fm is not configured.
 `LASTFM_API_URL`, `JAMENDO_CLIENT_ID`, `API_BASE_URL`, `COOKIE_SECURE`, `HOST`,
 `PORT`, and `RUST_LOG` are optional. See `backend/.env.example` for defaults.
+
+Email verification is disabled by default. Enable it with
+`EMAIL_VERIFICATION_ENABLED=true`, which also requires `RESEND_API_KEY` and
+`EMAIL_FROM`; `RESEND_API_URL` defaults to `https://api.resend.com/emails`.
+Existing email accounts are treated as verified, and GitHub OAuth accounts are
+unaffected.
 
 YouTube discovery and audio proxying are disabled by default. Set
 `YTDLP_ENABLED=true` to enable them; the backend then runs `yt-dlp` (configurable

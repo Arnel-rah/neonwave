@@ -19,6 +19,10 @@ pub struct Config {
     pub ytdlp_path: String,
     pub ytdlp_timeout_seconds: u64,
     pub ytdlp_max_concurrency: usize,
+    pub email_verification_enabled: bool,
+    pub resend_api_key: Option<String>,
+    pub email_from: Option<String>,
+    pub resend_api_url: String,
 }
 
 #[derive(Debug, Error)]
@@ -35,6 +39,13 @@ pub enum ConfigError {
 
 fn required(name: &'static str) -> Result<String, ConfigError> {
     env::var(name).map_err(|_| ConfigError::Missing(name))
+}
+
+fn optional(name: &str) -> Option<String> {
+    env::var(name)
+        .ok()
+        .map(|value| value.trim().to_owned())
+        .filter(|value| !value.is_empty())
 }
 
 pub fn normalize_origin(origin: &str) -> String {
@@ -54,6 +65,19 @@ impl Config {
         let port: u16 = env::var("PORT")
             .unwrap_or_else(|_| "8080".to_owned())
             .parse()?;
+
+        let email_verification_enabled = env::var("EMAIL_VERIFICATION_ENABLED")
+            .is_ok_and(|value| matches!(value.trim().to_ascii_lowercase().as_str(), "true" | "1"));
+        let resend_api_key = optional("RESEND_API_KEY");
+        let email_from = optional("EMAIL_FROM");
+        if email_verification_enabled {
+            if resend_api_key.is_none() {
+                return Err(ConfigError::Missing("RESEND_API_KEY"));
+            }
+            if email_from.is_none() {
+                return Err(ConfigError::Missing("EMAIL_FROM"));
+            }
+        }
 
         Ok(Self {
             database_url: required("DATABASE_URL")?,
@@ -89,6 +113,11 @@ impl Config {
                 .and_then(|value| value.parse::<usize>().ok())
                 .map(|value| value.clamp(1, 8))
                 .unwrap_or(2),
+            email_verification_enabled,
+            resend_api_key,
+            email_from,
+            resend_api_url: optional("RESEND_API_URL")
+                .unwrap_or_else(|| "https://api.resend.com/emails".to_owned()),
         })
     }
 }

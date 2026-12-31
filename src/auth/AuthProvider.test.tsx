@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -37,20 +38,34 @@ const user = {
 };
 
 function Probe() {
-  const { status, user: currentUser, login, register, setImportsPrivate } = useAuth();
+  const {
+    status,
+    user: currentUser,
+    login,
+    register,
+    resendVerification,
+    setImportsPrivate,
+  } = useAuth();
+  const [registerResult, setRegisterResult] = useState("idle");
   return (
     <div>
       <span data-testid="status">{status}</span>
       <span data-testid="username">{currentUser?.username ?? "none"}</span>
       <span data-testid="imports-private">{String(currentUser?.imports_private ?? true)}</span>
+      <span data-testid="register-result">{registerResult}</span>
       <button type="button" onClick={() => void login("nel@example.com", "correct horse battery")}>
         login
       </button>
       <button
         type="button"
-        onClick={() => void register("nel", "nel@example.com", "correct horse battery")}
+        onClick={() =>
+          void register("nel", "nel@example.com", "correct horse battery").then(setRegisterResult)
+        }
       >
         register
+      </button>
+      <button type="button" onClick={() => void resendVerification("nel@example.com")}>
+        resend
       </button>
       <button
         type="button"
@@ -129,6 +144,52 @@ describe("AuthProvider", () => {
     });
     expect(getSessionToken()).toBe("session-1");
     expect(screen.getByTestId("username").textContent).toBe("nel");
+  });
+
+  it("stays anonymous when registration requires email verification", async () => {
+    apiMock.mockImplementation((path: string) => {
+      if (path === "/me") return new Promise(() => {});
+      if (path === "/auth/register") {
+        return Promise.resolve({ ...user, verification_required: true });
+      }
+      return Promise.reject(new Error(`unexpected path: ${path}`));
+    });
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "register" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("register-result").textContent).toBe("verification_required");
+    });
+    expect(screen.getByTestId("status").textContent).toBe("loading");
+    expect(screen.getByTestId("username").textContent).toBe("none");
+    expect(getSessionToken()).toBeNull();
+  });
+
+  it("requests a new verification email", async () => {
+    apiMock.mockImplementation((path: string) => {
+      if (path === "/me") return new Promise(() => {});
+      if (path === "/auth/resend-verification") return Promise.resolve({ status: "sent" });
+      return Promise.reject(new Error(`unexpected path: ${path}`));
+    });
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "resend" }));
+
+    await waitFor(() => {
+      expect(apiMock).toHaveBeenCalledWith("/auth/resend-verification", {
+        method: "POST",
+        body: JSON.stringify({ email: "nel@example.com" }),
+      });
+    });
   });
 
   it("updates the imported listens privacy preference", async () => {
