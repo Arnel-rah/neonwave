@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Globe, Play } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
@@ -8,7 +8,6 @@ import type { Period, Profile, Stats } from "../types/profile";
 import { ActivityHeatmap } from "./ActivityHeatmap";
 import { Cover } from "./Cover";
 import { FollowButton } from "./FollowButton";
-import { InteropPanel } from "./InteropPanel";
 import { describeError, formatMinutes } from "./format";
 import { PrivacyToggle } from "./PrivacyToggle";
 import { RecentList } from "./RecentList";
@@ -71,15 +70,10 @@ function StatsPanel({ username }: { username: string }) {
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
-            Signal metrics
-          </p>
-          <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
-            Statistics
-          </h2>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
+          Statistics
+        </h2>
         <div role="tablist" aria-label="Period" className="flex flex-wrap items-center gap-1">
           {PERIODS.map((option) => {
             const active = option.id === period;
@@ -290,14 +284,9 @@ function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: bo
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="text-accent font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
-            Public tapes
-          </p>
-          <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
-            Public playlists
-          </h2>
-        </div>
+        <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
+          Public playlists
+        </h2>
         {playlists.length > 0 && (
           <span className="text-muted font-mono text-[13px] font-medium tracking-wide uppercase">
             {playlists.length} {playlists.length === 1 ? "playlist" : "playlists"}
@@ -376,6 +365,42 @@ function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: ()
   return null;
 }
 
+function ProfileDisclosure({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <details
+      open={open}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+      className="group border-line-soft border-t pt-5"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+        <span>
+          <span className="text-ink font-display block text-xl font-bold tracking-[0.05em] uppercase">
+            {title}
+          </span>
+          <span className="text-muted mt-1 block font-mono text-[13px]">{subtitle}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="text-accent group-open:text-magenta shrink-0 font-mono text-[13px] font-bold tracking-[0.14em] uppercase transition-colors"
+        >
+          {open ? "Hide" : "Show"}
+        </span>
+      </summary>
+      {open && <div className="pt-6">{children}</div>}
+    </details>
+  );
+}
+
 export function ProfilePage({ username }: { username: string }) {
   const [profileVersion, setProfileVersion] = useState(0);
   const profile = useApi<Profile>(`/users/${username}`, profileVersion);
@@ -390,7 +415,7 @@ export function ProfilePage({ username }: { username: string }) {
 
   return (
     <div className="app-canvas text-ink h-screen w-screen overflow-y-auto font-sans">
-      <div className="mx-auto max-w-4xl space-y-10 px-6 py-8">
+      <div className="mx-auto max-w-4xl space-y-8 px-6 py-8">
         <a
           href="/"
           className="text-muted hover:text-accent inline-flex items-center gap-1.5 font-mono text-[13px] font-bold tracking-[0.2em] uppercase transition-colors"
@@ -467,24 +492,26 @@ export function ProfilePage({ username }: { username: string }) {
               />
             </header>
 
-            {profile.data.is_me && <InteropPanel />}
             <NowPlayingCard username={profile.data.username} />
-            <WrappedCard username={profile.data.username} />
             <StatsPanel username={profile.data.username} />
-            <ActivityHeatmap username={profile.data.username} />
             <PublicPlaylistsSection username={profile.data.username} isMe={profile.data.is_me} />
 
             <section className="space-y-3">
-              <div>
-                <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
-                  Scrobble timeline
-                </p>
-                <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
-                  Recent listens
-                </h2>
-              </div>
+              <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
+                Recent listens
+              </h2>
               <RecentList username={profile.data.username} />
             </section>
+
+            <ProfileDisclosure
+              title="More insights"
+              subtitle="Yearly wrapped and listening activity"
+            >
+              <div className="space-y-10">
+                <WrappedCard username={profile.data.username} />
+                <ActivityHeatmap username={profile.data.username} />
+              </div>
+            </ProfileDisclosure>
           </>
         )}
       </div>
