@@ -258,7 +258,7 @@ function PlaylistDetailPanel({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-5 overflow-y-auto bg-transparent px-7 py-6 font-sans">
+    <main className="h-full min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
       <button
         type="button"
         onClick={onBack}
@@ -594,7 +594,7 @@ export function PlaylistsView({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-6 overflow-y-auto bg-transparent px-7 py-6 font-sans">
+    <main className="h-full min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <p className="text-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">

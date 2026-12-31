@@ -102,8 +102,8 @@ export const MainView: React.FC<MainViewProps> = ({
 
   return (
     <>
-      <main className="text-ink h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans text-[16px]">
-        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
+      <main className="text-ink h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-transparent px-4 py-4 font-sans text-[16px] sm:px-7 sm:py-6">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3 sm:mb-10 sm:gap-4">
           {searchOpen ? (
             <div className="flex h-9 w-full max-w-sm items-center gap-2.5">
               <Search className="text-accent h-4 w-4 shrink-0" />
@@ -234,7 +234,7 @@ export const MainView: React.FC<MainViewProps> = ({
           </section>
         ) : (
           <>
-            <section className="mb-14 pb-12">
+            <section className="mb-8 pb-6 sm:mb-14 sm:pb-12">
               <div className="max-w-2xl space-y-5">
                 <p className="text-magenta font-mono text-[12px] font-bold tracking-[0.22em] uppercase">
                   Your space
