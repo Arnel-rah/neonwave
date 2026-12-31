@@ -396,33 +396,32 @@ export function DiscoverView({
           Discover
         </h1>
 
-        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
           {youtubeEnabled && (
             <div
               role="group"
               aria-label="Track source"
-              className="flex items-center gap-1 rounded-full border border-white/10 p-0.5"
+              className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.14em] uppercase"
             >
               <button
                 type="button"
                 aria-pressed={activeSource === "jamendo"}
                 onClick={() => setSource("jamendo")}
-                className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase transition-colors ${
-                  activeSource === "jamendo"
-                    ? "bg-accent-soft text-accent"
-                    : "text-muted hover:text-ink"
+                className={`cursor-pointer transition-colors ${
+                  activeSource === "jamendo" ? "neon-cyan" : "text-muted hover:text-ink"
                 }`}
               >
                 Jamendo
               </button>
+              <span aria-hidden="true" className="text-faint">
+                /
+              </span>
               <button
                 type="button"
                 aria-pressed={activeSource === "youtube"}
                 onClick={() => setSource("youtube")}
-                className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.12em] uppercase transition-colors ${
-                  activeSource === "youtube"
-                    ? "bg-magenta-soft text-magenta"
-                    : "text-muted hover:text-ink"
+                className={`cursor-pointer transition-colors ${
+                  activeSource === "youtube" ? "neon-magenta" : "text-muted hover:text-ink"
                 }`}
               >
                 YouTube
@@ -430,13 +429,13 @@ export function DiscoverView({
             </div>
           )}
 
-          <div className="relative min-w-0 flex-1 sm:w-72">
-            <Search className="text-accent pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2" />
+          <div className="flex h-9 min-w-0 flex-1 items-center gap-2.5 sm:w-64 sm:flex-none">
+            <Search className="text-accent h-4 w-4 shrink-0" />
             <input
               autoComplete="off"
               value={activeSearch}
               onChange={(e) => updateSearch(e.target.value)}
-              className="border-line text-ink placeholder-faint focus:border-accent w-full rounded-full border bg-transparent py-2 pr-9 pl-10 font-mono text-xs transition-colors outline-none"
+              className="text-ink placeholder-faint min-w-0 flex-1 bg-transparent font-mono text-sm outline-none"
               placeholder={
                 activeSource === "youtube" ? "Search YouTube tracks…" : "Search Jamendo tracks…"
               }
@@ -446,7 +445,7 @@ export function DiscoverView({
                 type="button"
                 onClick={clearSearch}
                 aria-label={`Clear ${activeSource === "youtube" ? "YouTube" : "Jamendo"} search`}
-                className="text-muted hover:text-magenta absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                className="text-muted hover:text-magenta shrink-0 cursor-pointer transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
