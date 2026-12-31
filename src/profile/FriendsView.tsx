@@ -147,7 +147,7 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 overflow-y-auto bg-transparent px-7 py-6 font-sans">
+    <main className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
       <div className="mx-auto max-w-4xl space-y-7">
         <header>
           <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">

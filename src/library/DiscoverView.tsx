@@ -165,7 +165,7 @@ function PublicPlaylistDetail({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-7 overflow-y-auto bg-transparent px-7 py-6 font-sans">
+    <main className="h-full min-h-0 min-w-0 flex-1 space-y-7 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
       <button
         type="button"
         onClick={onBack}
@@ -390,7 +390,7 @@ export function DiscoverView({
   }
 
   return (
-    <main className="h-full min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-7 py-6 font-sans">
+    <main className="h-full min-h-0 min-w-0 flex-1 space-y-9 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="chromatic-text text-ink font-display text-3xl font-black tracking-tight uppercase sm:text-4xl">
           Discover
