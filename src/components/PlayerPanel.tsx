@@ -2,6 +2,7 @@ import { memo, useState } from "react";
 import type { FC, KeyboardEvent, MouseEvent } from "react";
 import { AnimatePresence, MotionConfig, motion, type Variants } from "framer-motion";
 import {
+  ChevronDown,
   Heart,
   ListPlus,
   Pause,
@@ -16,6 +17,7 @@ import { useWaveform } from "../hooks/useWaveform";
 import { AddToPlaylistMenu } from "../library/AddToPlaylistMenu";
 import type { PlaylistSummary } from "../types/library";
 import type { RepeatMode, Track } from "../types/music";
+import { Cover } from "../profile/Cover";
 import { IconButton } from "./ui/IconButton";
 import { PlayingBars } from "./ui/PlayingBars";
 import { clamp, formatDuration } from "../utils/player";
@@ -431,7 +433,7 @@ const NextSongsList = memo(function NextSongsList({
                   )}
                 </button>
 
-                <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
                   {onPlayNext && (
                     <button
                       type="button"
@@ -496,6 +498,75 @@ const NextSongsList = memo(function NextSongsList({
   );
 });
 
+interface PlayerActionButtonsProps {
+  isPlaying: boolean;
+  isFavorite: boolean;
+  favoriteDisabled: boolean;
+  onToggleFavorite?: () => void;
+  playlists: PlaylistSummary[];
+  playlistsDisabled: boolean;
+  onAddToPlaylist?: (playlistId: number) => Promise<boolean>;
+  onCreatePlaylistWithTrack?: (name: string) => Promise<boolean>;
+  showStatus?: boolean;
+}
+
+const PlayerActionButtons: FC<PlayerActionButtonsProps> = ({
+  isPlaying,
+  isFavorite,
+  favoriteDisabled,
+  onToggleFavorite,
+  playlists,
+  playlistsDisabled,
+  onAddToPlaylist,
+  onCreatePlaylistWithTrack,
+  showStatus = false,
+}) => (
+  <>
+    {onToggleFavorite && (
+      <motion.div whileTap={{ scale: 0.85 }} transition={SPRING}>
+        <IconButton
+          active={isFavorite}
+          aria-label={isFavorite ? "Remove from favorites" : "Save to favorites"}
+          title={
+            favoriteDisabled
+              ? "Sign in to save favorites"
+              : isFavorite
+                ? "Remove from favorites"
+                : "Save to favorites"
+          }
+          disabled={favoriteDisabled}
+          className="p-2 disabled:cursor-not-allowed disabled:opacity-40"
+          onClick={onToggleFavorite}
+        >
+          <Heart
+            className={`h-4 w-4 transition-colors ${isFavorite ? "fill-danger text-danger" : ""}`}
+          />
+        </IconButton>
+      </motion.div>
+    )}
+    {onAddToPlaylist && onCreatePlaylistWithTrack && (
+      <AddToPlaylistMenu
+        playlists={playlists}
+        disabled={playlistsDisabled}
+        onAdd={onAddToPlaylist}
+        onCreate={onCreatePlaylistWithTrack}
+      />
+    )}
+    {showStatus && (
+      <motion.span
+        aria-hidden="true"
+        animate={
+          isPlaying ? { opacity: [1, 0.35, 1], scale: [1, 1.3, 1] } : { opacity: 0.4, scale: 1 }
+        }
+        transition={
+          isPlaying ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }
+        }
+        className={`ml-1 h-1.5 w-1.5 ${isPlaying ? "bg-accent shadow-[0_0_8px_rgba(0,240,255,0.85)]" : "bg-line"}`}
+      />
+    )}
+  </>
+);
+
 export const PlayerPanel: FC<PlayerPanelProps> = ({
   currentTrack,
   nextSongs,
@@ -532,7 +603,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         variants={container}
         initial="hidden"
         animate="show"
-        className="flex h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden px-5 py-5 font-sans select-none xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
+        className="hidden h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden px-5 py-5 font-sans select-none lg:flex xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
@@ -540,51 +611,16 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
               Now Playing
             </h2>
             <div className="flex items-center gap-0.5">
-              {onToggleFavorite && (
-                <motion.div whileTap={{ scale: 0.85 }} transition={SPRING}>
-                  <IconButton
-                    active={isFavorite}
-                    aria-label={isFavorite ? "Remove from favorites" : "Save to favorites"}
-                    title={
-                      favoriteDisabled
-                        ? "Sign in to save favorites"
-                        : isFavorite
-                          ? "Remove from favorites"
-                          : "Save to favorites"
-                    }
-                    disabled={favoriteDisabled}
-                    className="p-2 disabled:cursor-not-allowed disabled:opacity-40"
-                    onClick={onToggleFavorite}
-                  >
-                    <Heart
-                      className={`h-4 w-4 transition-colors ${
-                        isFavorite ? "fill-danger text-danger" : ""
-                      }`}
-                    />
-                  </IconButton>
-                </motion.div>
-              )}
-              {onAddToPlaylist && onCreatePlaylistWithTrack && (
-                <AddToPlaylistMenu
-                  playlists={playlists}
-                  disabled={playlistsDisabled}
-                  onAdd={onAddToPlaylist}
-                  onCreate={onCreatePlaylistWithTrack}
-                />
-              )}
-              <motion.span
-                aria-hidden="true"
-                animate={
-                  isPlaying
-                    ? { opacity: [1, 0.35, 1], scale: [1, 1.3, 1] }
-                    : { opacity: 0.4, scale: 1 }
-                }
-                transition={
-                  isPlaying
-                    ? { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
-                    : { duration: 0.2 }
-                }
-                className={`ml-1 h-1.5 w-1.5 ${isPlaying ? "bg-accent shadow-[0_0_8px_rgba(0,240,255,0.85)]" : "bg-line"}`}
+              <PlayerActionButtons
+                isPlaying={isPlaying}
+                isFavorite={isFavorite}
+                favoriteDisabled={favoriteDisabled}
+                onToggleFavorite={onToggleFavorite}
+                playlists={playlists}
+                playlistsDisabled={playlistsDisabled}
+                onAddToPlaylist={onAddToPlaylist}
+                onCreatePlaylistWithTrack={onCreatePlaylistWithTrack}
+                showStatus
               />
             </div>
           </motion.div>
@@ -664,6 +700,246 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
           />
         </motion.div>
       </motion.aside>
+    </MotionConfig>
+  );
+};
+
+interface MobileMiniPlayerProps {
+  currentTrack: Track;
+  isPlaying: boolean;
+  currentTime: number;
+  duration?: number;
+  onTogglePlay: () => void;
+  onNext: () => void;
+  onOpen: () => void;
+}
+
+export const MobileMiniPlayer: FC<MobileMiniPlayerProps> = ({
+  currentTrack,
+  isPlaying,
+  currentTime,
+  duration,
+  onTogglePlay,
+  onNext,
+  onOpen,
+}) => {
+  const total = Math.max(1, duration ?? currentTrack.duration);
+  const progress = (clamp(currentTime, 0, total) / total) * 100;
+
+  return (
+    <div className="relative lg:hidden">
+      <div
+        aria-hidden="true"
+        className="bg-line-soft absolute inset-x-0 top-0 h-0.5 overflow-hidden"
+      >
+        <div
+          className="bg-accent h-full shadow-[0_0_8px_rgba(0,240,255,0.65)] transition-[width] duration-300"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <div className="flex items-center gap-1.5 px-3 pt-1.5 pb-1">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Open player: ${currentTrack.title}`}
+          className="focus-visible:outline-accent flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <Cover url={currentTrack.coverUrl} alt={currentTrack.title} className="h-11 w-11" />
+          <span className="min-w-0 flex-1">
+            <span className="text-ink font-display block truncate text-[13px] leading-tight font-bold tracking-[0.02em] uppercase">
+              {currentTrack.title}
+            </span>
+            <span className="text-muted mt-1 block truncate font-mono text-[13px] leading-tight">
+              {currentTrack.artist}
+            </span>
+          </span>
+        </button>
+        <IconButton
+          aria-label={isPlaying ? "Pause track" : "Play track"}
+          onClick={onTogglePlay}
+          className="bg-accent-soft border-accent/40 text-accent hover:border-accent h-11 w-11 shrink-0 border p-0 hover:bg-[#0a3d50]"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={isPlaying ? "pause" : "play"}
+              initial={{ scale: 0.4, opacity: 0, rotate: -45 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              exit={{ scale: 0.4, opacity: 0, rotate: 45 }}
+              transition={{ duration: 0.15 }}
+              className="relative flex"
+            >
+              {isPlaying ? (
+                <Pause className="h-5 w-5 fill-current" />
+              ) : (
+                <Play className="ml-0.5 h-5 w-5 fill-current" />
+              )}
+            </motion.span>
+          </AnimatePresence>
+        </IconButton>
+        <IconButton
+          aria-label="Next track"
+          onClick={onNext}
+          className="text-ink-2 hover:text-accent h-11 w-11 shrink-0 p-0"
+        >
+          <SkipForward className="h-4 w-4 fill-current" />
+        </IconButton>
+      </div>
+    </div>
+  );
+};
+
+interface MobilePlayerSheetProps extends PlayerPanelProps {
+  onClose: () => void;
+}
+
+export const MobilePlayerSheet: FC<MobilePlayerSheetProps> = ({
+  currentTrack,
+  nextSongs,
+  isPlaying,
+  currentTime,
+  duration,
+  audioElement = null,
+  shuffle,
+  repeatMode,
+  onTogglePlay,
+  onPrev,
+  onNext,
+  onSeek,
+  onToggleShuffle,
+  onCycleRepeat,
+  onSelectTrack,
+  onPlayNext,
+  onEnqueue,
+  onRemoveQueueItem,
+  isFavorite = false,
+  favoriteDisabled = false,
+  onToggleFavorite,
+  playlists = [],
+  playlistsDisabled = false,
+  onAddToPlaylist,
+  onCreatePlaylistWithTrack,
+  onClose,
+}) => {
+  const effectiveDuration = duration ?? currentTrack.duration;
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <motion.section
+        role="dialog"
+        aria-modal="true"
+        aria-label="Now playing"
+        initial={{ y: "100%" }}
+        animate={{ y: 0 }}
+        exit={{ y: "100%" }}
+        transition={{ type: "spring", stiffness: 340, damping: 36 }}
+        className="bg-page text-ink fixed inset-0 z-[60] flex h-dvh w-full flex-col overflow-hidden font-sans select-none lg:hidden"
+      >
+        <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+          <IconButton
+            aria-label="Close player"
+            onClick={onClose}
+            className="text-ink hover:text-magenta h-11 w-11 justify-self-start p-0"
+          >
+            <ChevronDown className="h-5 w-5" />
+          </IconButton>
+          <div className="min-w-0 text-center">
+            <p className="text-faint font-mono text-[10px] font-bold tracking-[0.22em] uppercase">
+              Now playing
+            </p>
+            <p className="text-ink-2 font-display truncate text-xs font-bold tracking-[0.06em] uppercase">
+              {currentTrack.album || "Auralis"}
+            </p>
+          </div>
+          <div className="flex items-center gap-0.5 justify-self-end">
+            <PlayerActionButtons
+              isPlaying={isPlaying}
+              isFavorite={isFavorite}
+              favoriteDisabled={favoriteDisabled}
+              onToggleFavorite={onToggleFavorite}
+              playlists={playlists}
+              playlistsDisabled={playlistsDisabled}
+              onAddToPlaylist={onAddToPlaylist}
+              onCreatePlaylistWithTrack={onCreatePlaylistWithTrack}
+            />
+          </div>
+        </header>
+
+        <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          <div className="flex shrink-0 justify-center px-1">
+            <motion.div
+              animate={{ scale: isPlaying ? 1 : 0.97 }}
+              transition={{ type: "spring", stiffness: 180, damping: 20 }}
+              className="cyber-scanlines bg-subtle relative aspect-square w-full max-w-[min(76vw,300px)] overflow-hidden"
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.img
+                  key={currentTrack.id}
+                  src={currentTrack.coverUrl}
+                  alt={currentTrack.title}
+                  initial={{ opacity: 0, scale: 1.12 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </AnimatePresence>
+            </motion.div>
+          </div>
+
+          <div className="min-w-0 shrink-0 overflow-hidden text-center">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={currentTrack.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.22 }}
+              >
+                <h2 className="chromatic-text text-ink font-display truncate text-xl leading-tight font-black tracking-tight uppercase">
+                  {currentTrack.title}
+                </h2>
+                <p className="text-muted mt-1 truncate font-mono text-sm">{currentTrack.artist}</p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          <div className="shrink-0">
+            <WaveformScrubber
+              audioElement={audioElement}
+              trackId={currentTrack.id}
+              currentTime={currentTime}
+              duration={effectiveDuration}
+              isPlaying={isPlaying}
+              onSeek={onSeek}
+            />
+          </div>
+
+          <div className="shrink-0">
+            <TransportControls
+              isPlaying={isPlaying}
+              shuffle={shuffle}
+              repeatMode={repeatMode}
+              onTogglePlay={onTogglePlay}
+              onPrev={onPrev}
+              onNext={onNext}
+              onToggleShuffle={onToggleShuffle}
+              onCycleRepeat={onCycleRepeat}
+            />
+          </div>
+
+          <div className="shrink-0">
+            <NextSongsList
+              tracks={nextSongs}
+              currentTrackId={currentTrack.id}
+              isPlaying={isPlaying}
+              onSelectTrack={onSelectTrack}
+              onPlayNext={onPlayNext}
+              onEnqueue={onEnqueue}
+              onRemoveQueueItem={onRemoveQueueItem}
+            />
+          </div>
+        </div>
+      </motion.section>
     </MotionConfig>
   );
 };
