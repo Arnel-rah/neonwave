@@ -20,18 +20,10 @@ export function ActivityHeatmap({ username }: { username: string }) {
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-accent font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
-            Pulse history
-          </p>
-          <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
-            Listening activity
-          </h2>
-          <p className="text-muted mt-1 font-mono text-[14px]">
-            Daily scrobbles over the last 365 days.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
+          Listening activity
+        </h2>
         {data && (
           <span className="text-muted font-mono text-[13px] font-medium tracking-wide uppercase">
             {calendar.totalScrobbles} {calendar.totalScrobbles === 1 ? "listen" : "listens"} ·{" "}
@@ -80,19 +72,16 @@ export function ActivityHeatmap({ username }: { username: string }) {
             </div>
           </div>
 
-          <div className="text-muted mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[13px] tracking-[0.14em] uppercase">
-            <span>Last 365 days</span>
-            <span className="flex items-center gap-1.5">
-              <span>Less</span>
-              {LEGEND_LEVELS.map((level) => (
-                <span
-                  key={level}
-                  aria-hidden="true"
-                  className={`h-2.5 w-2.5 ${ACTIVITY_LEVEL_CLASSES[level]}`}
-                />
-              ))}
-              <span>More</span>
-            </span>
+          <div className="text-muted mt-4 flex items-center justify-end gap-1.5 font-mono text-[13px] tracking-[0.14em] uppercase">
+            <span>Less</span>
+            {LEGEND_LEVELS.map((level) => (
+              <span
+                key={level}
+                aria-hidden="true"
+                className={`h-2.5 w-2.5 ${ACTIVITY_LEVEL_CLASSES[level]}`}
+              />
+            ))}
+            <span>More</span>
           </div>
         </div>
       )}
