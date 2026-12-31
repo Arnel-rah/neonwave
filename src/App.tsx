@@ -6,7 +6,7 @@ import { useAuth } from "./auth/AuthContext";
 import { MainView } from "./components/MainView";
 import { LoadingSignal } from "./components/ui/LoadingSignal";
 import { BottomTabBar, MobileMoreSheet } from "./components/MobileNav";
-import { MobileMiniPlayer, MobilePlayerSheet, PlayerPanel } from "./components/PlayerPanel";
+import { MobilePlayerSheet, PlayerPanel } from "./components/PlayerPanel";
 import { Sidebar } from "./components/Sidebar";
 import { useAudioEngine } from "./hooks/useAudioEngine";
 import { readSharedPlaylistId } from "./library/discoverLink";
@@ -530,7 +530,7 @@ export default function App({ active = true }: { active?: boolean }) {
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)] lg:flex-row lg:pt-0">
           <Suspense
             fallback={
               <div className="flex min-w-0 flex-1 items-center justify-center">
@@ -612,21 +612,9 @@ export default function App({ active = true }: { active?: boolean }) {
         </div>
 
         <div
-          aria-hidden={mobilePlayerOpen || undefined}
+          aria-hidden={mobilePlayerOpen || mobileMoreOpen || undefined}
           className="relative z-30 shrink-0 lg:hidden"
         >
-          <MobileMiniPlayer
-            currentTrack={currentTrack}
-            isPlaying={engine.isPlaying}
-            currentTime={engine.currentTime}
-            duration={engine.duration}
-            onTogglePlay={handlePlayerTogglePlay}
-            onNext={handlePlayerNext}
-            onOpen={() => {
-              setMobileMoreOpen(false);
-              setMobilePlayerOpen(true);
-            }}
-          />
           <BottomTabBar
             activeSection={activeSection}
             moreOpen={mobileMoreOpen}
@@ -645,6 +633,12 @@ export default function App({ active = true }: { active?: boolean }) {
             onClose={() => setMobileMoreOpen(false)}
             activeSection={activeSection}
             onSelectSection={setActiveSection}
+            currentTrack={currentTrack}
+            isPlaying={engine.isPlaying}
+            onOpenPlayer={() => {
+              setMobileMoreOpen(false);
+              setMobilePlayerOpen(true);
+            }}
             user={user}
             authStatus={authStatus}
             onLogin={() => window.location.assign("/login")}

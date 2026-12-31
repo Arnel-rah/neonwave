@@ -17,7 +17,6 @@ import { useWaveform } from "../hooks/useWaveform";
 import { AddToPlaylistMenu } from "../library/AddToPlaylistMenu";
 import type { PlaylistSummary } from "../types/library";
 import type { RepeatMode, Track } from "../types/music";
-import { Cover } from "../profile/Cover";
 import { IconButton } from "./ui/IconButton";
 import { PlayingBars } from "./ui/PlayingBars";
 import { clamp, formatDuration } from "../utils/player";
@@ -701,90 +700,6 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         </motion.div>
       </motion.aside>
     </MotionConfig>
-  );
-};
-
-interface MobileMiniPlayerProps {
-  currentTrack: Track;
-  isPlaying: boolean;
-  currentTime: number;
-  duration?: number;
-  onTogglePlay: () => void;
-  onNext: () => void;
-  onOpen: () => void;
-}
-
-export const MobileMiniPlayer: FC<MobileMiniPlayerProps> = ({
-  currentTrack,
-  isPlaying,
-  currentTime,
-  duration,
-  onTogglePlay,
-  onNext,
-  onOpen,
-}) => {
-  const total = Math.max(1, duration ?? currentTrack.duration);
-  const progress = (clamp(currentTime, 0, total) / total) * 100;
-
-  return (
-    <div className="relative lg:hidden">
-      <div
-        aria-hidden="true"
-        className="bg-line-soft absolute inset-x-0 top-0 h-0.5 overflow-hidden"
-      >
-        <div
-          className="bg-accent h-full shadow-[0_0_8px_rgba(0,240,255,0.65)] transition-[width] duration-300"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-      <div className="flex items-center gap-1.5 px-3 pt-1.5 pb-1">
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label={`Open player: ${currentTrack.title}`}
-          className="focus-visible:outline-accent flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <Cover url={currentTrack.coverUrl} alt={currentTrack.title} className="h-11 w-11" />
-          <span className="min-w-0 flex-1">
-            <span className="text-ink font-display block truncate text-[13px] leading-tight font-bold tracking-[0.02em] uppercase">
-              {currentTrack.title}
-            </span>
-            <span className="text-muted mt-1 block truncate font-mono text-[13px] leading-tight">
-              {currentTrack.artist}
-            </span>
-          </span>
-        </button>
-        <IconButton
-          aria-label={isPlaying ? "Pause track" : "Play track"}
-          onClick={onTogglePlay}
-          className="bg-accent-soft border-accent/40 text-accent hover:border-accent h-11 w-11 shrink-0 border p-0 hover:bg-[#0a3d50]"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={isPlaying ? "pause" : "play"}
-              initial={{ scale: 0.4, opacity: 0, rotate: -45 }}
-              animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              exit={{ scale: 0.4, opacity: 0, rotate: 45 }}
-              transition={{ duration: 0.15 }}
-              className="relative flex"
-            >
-              {isPlaying ? (
-                <Pause className="h-5 w-5 fill-current" />
-              ) : (
-                <Play className="ml-0.5 h-5 w-5 fill-current" />
-              )}
-            </motion.span>
-          </AnimatePresence>
-        </IconButton>
-        <IconButton
-          aria-label="Next track"
-          onClick={onNext}
-          className="text-ink-2 hover:text-accent h-11 w-11 shrink-0 p-0"
-        >
-          <SkipForward className="h-4 w-4 fill-current" />
-        </IconButton>
-      </div>
-    </div>
   );
 };
 

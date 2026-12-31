@@ -106,7 +106,6 @@ vi.mock("./components/MainView", () => ({
 
 vi.mock("./components/PlayerPanel", () => ({
   PlayerPanel: () => null,
-  MobileMiniPlayer: () => null,
   MobilePlayerSheet: () => null,
 }));
 
