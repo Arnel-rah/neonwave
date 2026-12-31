@@ -80,7 +80,7 @@ function NotificationToast({ message, canRetry, onRetry, onDismiss }: Notificati
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.97 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
-      className="border-danger bg-surface/95 text-ink fixed right-4 bottom-4 z-[90] flex w-[min(20rem,calc(100vw-2rem))] items-start gap-3 border border-l-2 px-3.5 py-3 shadow-[0_0_28px_rgba(255,56,96,0.22)] backdrop-blur-md sm:right-6 sm:bottom-6"
+      className="border-danger bg-surface text-ink fixed right-4 bottom-4 z-[90] flex w-[min(20rem,calc(100vw-2rem))] items-start gap-3 border border-l-2 px-3.5 py-3 shadow-[0_0_28px_rgba(255,56,96,0.22)] sm:right-6 sm:bottom-6"
     >
       <span
         aria-hidden="true"
