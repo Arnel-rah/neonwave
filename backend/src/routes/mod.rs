@@ -39,6 +39,8 @@ pub fn router(state: AppState) -> Router {
         .route("/auth/github/callback", get(auth::callback))
         .route("/auth/register", post(auth::register))
         .route("/auth/login", post(auth::email_login))
+        .route("/auth/verify-email", post(auth::verify_email))
+        .route("/auth/resend-verification", post(auth::resend_verification))
         .route("/auth/signup", post(auth::signup))
         .route("/auth/logout", post(auth::logout))
         .route(

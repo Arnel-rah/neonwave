@@ -8,7 +8,14 @@ import {
   setSessionToken,
 } from "../lib/session";
 import type { User } from "../types/auth";
-import { AuthContext, type AuthContextValue, type AuthStatus } from "./AuthContext";
+import {
+  AuthContext,
+  type AuthContextValue,
+  type AuthStatus,
+  type RegisterResult,
+} from "./AuthContext";
+
+type AuthResponse = User & { session?: string; verification_required?: boolean };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -35,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const acceptSession = useCallback((response: User & { session?: string }) => {
+  const acceptSession = useCallback((response: AuthResponse) => {
     const { session, ...me } = response;
     if (session) setSessionToken(session);
     clearSignupToken();
@@ -45,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const response = await api<User & { session?: string }>("/auth/login", {
+      const response = await api<AuthResponse>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
@@ -55,20 +62,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (username: string, email: string, password: string) => {
-      const response = await api<User & { session?: string }>("/auth/register", {
+    async (username: string, email: string, password: string): Promise<RegisterResult> => {
+      const response = await api<AuthResponse>("/auth/register", {
         method: "POST",
         body: JSON.stringify({ username, email, password }),
       });
+      if (response.verification_required) return "verification_required";
       acceptSession(response);
+      return "authenticated";
     },
     [acceptSession],
   );
 
+  const resendVerification = useCallback(async (email: string) => {
+    await api<{ status: string }>("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  }, []);
+
   const signup = useCallback(
     async (username: string) => {
       const signupToken = getSignupToken();
-      const response = await api<User & { session?: string }>("/auth/signup", {
+      const response = await api<AuthResponse>("/auth/signup", {
         method: "POST",
         headers: signupToken ? { Authorization: `Bearer ${signupToken}` } : undefined,
         body: JSON.stringify({ username }),
@@ -106,8 +122,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, status, login, register, signup, logout, setPublic, setImportsPrivate }),
-    [user, status, login, register, signup, logout, setPublic, setImportsPrivate],
+    () => ({
+      user,
+      status,
+      login,
+      register,
+      resendVerification,
+      signup,
+      logout,
+      setPublic,
+      setImportsPrivate,
+    }),
+    [
+      user,
+      status,
+      login,
+      register,
+      resendVerification,
+      signup,
+      logout,
+      setPublic,
+      setImportsPrivate,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

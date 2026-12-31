@@ -9,12 +9,16 @@ const AuthPage = lazy(() =>
 const ChooseUsername = lazy(() =>
   import("./auth/ChooseUsername").then((module) => ({ default: module.ChooseUsername })),
 );
+const VerifyEmailPage = lazy(() =>
+  import("./auth/VerifyEmailPage").then((module) => ({ default: module.VerifyEmailPage })),
+);
 const ProfilePage = lazy(() =>
   import("./profile/ProfilePage").then((module) => ({ default: module.ProfilePage })),
 );
 
 const PROFILE_PATH = /^\/u\/([A-Za-z0-9_-]+)\/?$/;
 const AUTH_PATH = /^\/(login|register)\/?$/;
+const VERIFY_EMAIL_PATH = /^\/verify-email\/?$/;
 
 function PageFallback() {
   return (
@@ -78,6 +82,14 @@ export function Page({ pathname: pathnameProp }: { pathname?: string } = {}) {
     return (
       <Suspense fallback={<PageFallback />}>
         <ChooseUsername />
+      </Suspense>
+    );
+  }
+
+  if (VERIFY_EMAIL_PATH.test(pathname)) {
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <VerifyEmailPage />
       </Suspense>
     );
   }

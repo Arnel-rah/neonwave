@@ -41,6 +41,10 @@ pub fn test_app_with_lastfm(
         ytdlp_path: "yt-dlp".to_owned(),
         ytdlp_timeout_seconds: 20,
         ytdlp_max_concurrency: 2,
+        email_verification_enabled: false,
+        resend_api_key: None,
+        email_from: None,
+        resend_api_url: "https://api.resend.com/emails".to_owned(),
     };
     let state = AppState::new(pool, config).unwrap();
     build_app(state, HeaderValue::from_str(origin).unwrap())
@@ -63,12 +67,48 @@ pub fn test_app_with_ytdlp(pool: PgPool, ytdlp_path: &str) -> Router {
         ytdlp_path: ytdlp_path.to_owned(),
         ytdlp_timeout_seconds: 5,
         ytdlp_max_concurrency: 1,
+        email_verification_enabled: false,
+        resend_api_key: None,
+        email_from: None,
+        resend_api_url: "https://api.resend.com/emails".to_owned(),
     };
     let state = AppState::new(pool, config).unwrap();
     build_app(
         state,
         HeaderValue::from_str("http://localhost:1420").unwrap(),
     )
+}
+
+pub fn test_app_with_email_verification(
+    pool: PgPool,
+    resend_api_url: &str,
+    resend_api_key: &str,
+    email_from: &str,
+) -> Router {
+    let origin = "http://localhost:1420";
+    let config = Config {
+        database_url: String::new(),
+        allowed_origin: origin.to_owned(),
+        host: "127.0.0.1".parse().unwrap(),
+        port: 0,
+        github_client_id: "test".to_owned(),
+        github_client_secret: "test".to_owned(),
+        jamendo_client_id: None,
+        lastfm_api_key: None,
+        lastfm_api_url: "https://ws.audioscrobbler.com/2.0/".to_owned(),
+        api_base_url: "http://localhost:8080".to_owned(),
+        cookie_secure: false,
+        ytdlp_enabled: false,
+        ytdlp_path: "yt-dlp".to_owned(),
+        ytdlp_timeout_seconds: 20,
+        ytdlp_max_concurrency: 2,
+        email_verification_enabled: true,
+        resend_api_key: Some(resend_api_key.to_owned()),
+        email_from: Some(email_from.to_owned()),
+        resend_api_url: resend_api_url.to_owned(),
+    };
+    let state = AppState::new(pool, config).unwrap();
+    build_app(state, HeaderValue::from_str(origin).unwrap())
 }
 
 pub fn test_app_with_origin(pool: PgPool, origin: &str) -> Router {

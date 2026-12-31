@@ -18,7 +18,7 @@ use crate::{
         SESSION_COOKIE, SESSION_DAYS, SIGNUP_COOKIE, STATE_COOKIE, bearer_uuid, build_cookie,
         clear_cookie, create_session, session_id_from_headers,
     },
-    domain::{email, password, username},
+    domain::{email, interop, password, username},
     error::AppError,
     state::AppState,
 };
@@ -72,6 +72,69 @@ async fn password_matches(
     })
     .await
     .map_err(|error| AppError::Internal(error.to_string()))
+}
+
+fn generate_verification_token() -> String {
+    format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple())
+}
+
+async fn send_verification_email(state: &AppState, to: &str, token: &str) -> Result<(), AppError> {
+    let api_key =
+        state
+            .config
+            .resend_api_key
+            .as_deref()
+            .ok_or(AppError::IntegrationNotConfigured(
+                "email verification is not configured",
+            ))?;
+    let from = state
+        .config
+        .email_from
+        .as_deref()
+        .ok_or(AppError::IntegrationNotConfigured(
+            "email verification is not configured",
+        ))?;
+    let link = format!("{}/verify-email?token={token}", state.config.allowed_origin);
+    let html = format!(
+        "<p>Verify your email address to finish creating your Auralus account.</p>\
+         <p><a href=\"{link}\">Verify email</a></p>\
+         <p>This link expires in 24 hours. If you did not create an account, you can ignore this email.</p>"
+    );
+    let text = format!(
+        "Verify your Auralus email address: {link}\n\nThis link expires in 24 hours. If you did not create an account, you can ignore this email."
+    );
+
+    let response = state
+        .http
+        .post(&state.config.resend_api_url)
+        .timeout(std::time::Duration::from_secs(10))
+        .bearer_auth(api_key)
+        .json(&serde_json::json!({
+            "from": from,
+            "to": [to],
+            "subject": "Verify your Auralus email",
+            "html": html,
+            "text": text,
+        }))
+        .send()
+        .await
+        .map_err(|error| {
+            tracing::warn!(error = %error, "failed to send verification email");
+            AppError::ExternalService("could not send verification email")
+        })?;
+
+    if !response.status().is_success() {
+        tracing::warn!(status = %response.status(), "resend rejected verification email");
+        return Err(AppError::ExternalService(
+            "could not send verification email",
+        ));
+    }
+
+    Ok(())
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 pub async fn login(State(state): State<AppState>, jar: CookieJar) -> (CookieJar, Redirect) {
@@ -229,6 +292,16 @@ pub struct AuthResponse {
     session: String,
 }
 
+#[derive(Serialize)]
+pub struct RegisterResponse {
+    #[serde(flatten)]
+    user: UserResponse,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    session: Option<String>,
+    #[serde(skip_serializing_if = "is_false")]
+    verification_required: bool,
+}
+
 #[derive(Deserialize)]
 pub struct RegisterBody {
     username: String,
@@ -242,6 +315,26 @@ pub struct EmailLoginBody {
     password: String,
 }
 
+#[derive(Deserialize)]
+pub struct VerifyEmailBody {
+    token: String,
+}
+
+#[derive(Serialize)]
+pub struct VerifyEmailResponse {
+    username: String,
+}
+
+#[derive(Deserialize)]
+pub struct ResendVerificationBody {
+    email: String,
+}
+
+#[derive(Serialize)]
+pub struct ResendVerificationResponse {
+    status: &'static str,
+}
+
 #[derive(sqlx::FromRow)]
 struct AccountRow {
     id: i64,
@@ -251,10 +344,11 @@ struct AccountRow {
     is_public: bool,
     imports_private: bool,
     password_hash: Option<String>,
+    email_verified: bool,
 }
 
 impl AccountRow {
-    fn split(self) -> (UserResponse, Option<String>) {
+    fn split(self) -> (UserResponse, Option<String>, bool) {
         (
             UserResponse {
                 id: self.id,
@@ -265,6 +359,7 @@ impl AccountRow {
                 imports_private: self.imports_private,
             },
             self.password_hash,
+            self.email_verified,
         )
     }
 }
@@ -273,7 +368,7 @@ pub async fn register(
     State(state): State<AppState>,
     jar: CookieJar,
     Json(body): Json<RegisterBody>,
-) -> Result<(StatusCode, CookieJar, Json<AuthResponse>), AppError> {
+) -> Result<(StatusCode, CookieJar, Json<RegisterResponse>), AppError> {
     let username = username::validate(&body.username)
         .map_err(|message| AppError::Validation(message.to_owned()))?;
     let email = email::normalize(&body.email)
@@ -281,15 +376,18 @@ pub async fn register(
     password::validate(&body.password)
         .map_err(|message| AppError::Validation(message.to_owned()))?;
     let password_hash = hash_password(body.password).await?;
+    let verification_enabled = state.config.email_verification_enabled;
 
     let mut tx = state.pool.begin().await?;
     let inserted = sqlx::query_as::<_, UserResponse>(
-        "INSERT INTO users (email, password_hash, username) VALUES ($1, $2, $3) \
+        "INSERT INTO users (email, password_hash, username, email_verified_at) \
+         VALUES ($1, $2, $3, CASE WHEN $4 THEN NULL ELSE now() END) \
          RETURNING id, username, display_name, avatar_url, is_public, imports_private",
     )
     .bind(&email)
     .bind(&password_hash)
     .bind(&username)
+    .bind(verification_enabled)
     .fetch_one(&mut *tx)
     .await;
 
@@ -305,6 +403,48 @@ pub async fn register(
         Err(error) => return Err(error.into()),
     };
 
+    if verification_enabled {
+        let token = generate_verification_token();
+        let token_hash = interop::hash_token(&token);
+        sqlx::query("DELETE FROM email_verification_tokens WHERE expires_at < now()")
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query(
+            "INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) \
+             VALUES ($1, $2, now() + interval '24 hours')",
+        )
+        .bind(user.id)
+        .bind(&token_hash)
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+
+        if let Err(error) = send_verification_email(&state, &email, &token).await {
+            if let Err(cleanup) = sqlx::query("DELETE FROM users WHERE id = $1")
+                .bind(user.id)
+                .execute(&state.pool)
+                .await
+            {
+                tracing::warn!(
+                    error = %cleanup,
+                    user_id = user.id,
+                    "failed to clean up user after verification email failure"
+                );
+            }
+            return Err(error);
+        }
+
+        return Ok((
+            StatusCode::CREATED,
+            jar,
+            Json(RegisterResponse {
+                user,
+                session: None,
+                verification_required: true,
+            }),
+        ));
+    }
+
     let session = create_session(&mut *tx, user.id).await?;
     tx.commit().await?;
 
@@ -312,9 +452,10 @@ pub async fn register(
     Ok((
         StatusCode::CREATED,
         jar,
-        Json(AuthResponse {
+        Json(RegisterResponse {
             user,
-            session: session.to_string(),
+            session: Some(session.to_string()),
+            verification_required: false,
         }),
     ))
 }
@@ -336,24 +477,28 @@ pub async fn email_login(
         .map_err(|message| AppError::Validation(message.to_owned()))?;
 
     let account = sqlx::query_as::<_, AccountRow>(
-        "SELECT id, username, display_name, avatar_url, is_public, imports_private, password_hash \
+        "SELECT id, username, display_name, avatar_url, is_public, imports_private, password_hash, \
+                (email_verified_at IS NOT NULL) AS email_verified \
          FROM users WHERE email = $1",
     )
     .bind(&email)
     .fetch_optional(&state.pool)
     .await?;
 
-    let (user, encoded_hash) = match account {
+    let (user, encoded_hash, email_verified) = match account {
         Some(row) => {
-            let (user, encoded_hash) = row.split();
-            (Some(user), encoded_hash)
+            let (user, encoded_hash, email_verified) = row.split();
+            (Some(user), encoded_hash, email_verified)
         }
-        None => (None, None),
+        None => (None, None, false),
     };
     let matches = password_matches(body.password, encoded_hash).await?;
     let (Some(user), true) = (user, matches) else {
         return Err(AppError::InvalidCredentials);
     };
+    if state.config.email_verification_enabled && !email_verified {
+        return Err(AppError::EmailNotVerified);
+    }
 
     let session = create_session(&state.pool, user.id).await?;
     let jar = with_session_cookie(&state, jar, session);
@@ -363,6 +508,130 @@ pub async fn email_login(
             user,
             session: session.to_string(),
         }),
+    ))
+}
+
+pub async fn verify_email(
+    State(state): State<AppState>,
+    Json(body): Json<VerifyEmailBody>,
+) -> Result<Json<VerifyEmailResponse>, AppError> {
+    let token = body.token.trim();
+    if token.is_empty() || token.len() > 128 {
+        return Err(AppError::Validation(
+            "invalid or expired verification token".to_owned(),
+        ));
+    }
+    let token_hash = interop::hash_token(token);
+
+    let mut tx = state.pool.begin().await?;
+    let row: Option<(i64, String)> = sqlx::query_as(
+        "SELECT u.id, u.username \
+         FROM email_verification_tokens t \
+         JOIN users u ON u.id = t.user_id \
+         WHERE t.token_hash = $1 AND t.expires_at > now() \
+         FOR UPDATE OF t",
+    )
+    .bind(&token_hash)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some((user_id, username)) = row else {
+        return Err(AppError::Validation(
+            "invalid or expired verification token".to_owned(),
+        ));
+    };
+
+    sqlx::query(
+        "UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()) WHERE id = $1",
+    )
+    .bind(user_id)
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query("DELETE FROM email_verification_tokens WHERE user_id = $1")
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+
+    Ok(Json(VerifyEmailResponse { username }))
+}
+
+pub async fn resend_verification(
+    State(state): State<AppState>,
+    Json(body): Json<ResendVerificationBody>,
+) -> Result<(StatusCode, Json<ResendVerificationResponse>), AppError> {
+    if !state.config.email_verification_enabled {
+        return Err(AppError::IntegrationNotConfigured(
+            "email verification is not enabled",
+        ));
+    }
+    let email = email::normalize(&body.email)
+        .map_err(|message| AppError::Validation(message.to_owned()))?;
+
+    let account: Option<(i64, bool)> = sqlx::query_as(
+        "SELECT id, (email_verified_at IS NOT NULL) \
+         FROM users WHERE email = $1",
+    )
+    .bind(&email)
+    .fetch_optional(&state.pool)
+    .await?;
+
+    let Some((user_id, verified)) = account else {
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(ResendVerificationResponse { status: "sent" }),
+        ));
+    };
+    if verified {
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(ResendVerificationResponse { status: "sent" }),
+        ));
+    }
+
+    let recently_sent: bool = sqlx::query_scalar(
+        "SELECT EXISTS(\
+             SELECT 1 FROM email_verification_tokens \
+             WHERE user_id = $1 AND created_at > now() - interval '60 seconds'\
+         )",
+    )
+    .bind(user_id)
+    .fetch_one(&state.pool)
+    .await?;
+    if recently_sent {
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(ResendVerificationResponse { status: "sent" }),
+        ));
+    }
+
+    let token = generate_verification_token();
+    let token_hash = interop::hash_token(&token);
+    let mut tx = state.pool.begin().await?;
+    sqlx::query("DELETE FROM email_verification_tokens WHERE user_id = $1 OR expires_at < now()")
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query(
+        "INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) \
+         VALUES ($1, $2, now() + interval '24 hours')",
+    )
+    .bind(user_id)
+    .bind(&token_hash)
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+
+    if let Err(error) = send_verification_email(&state, &email, &token).await {
+        let _ = sqlx::query("DELETE FROM email_verification_tokens WHERE token_hash = $1")
+            .bind(&token_hash)
+            .execute(&state.pool)
+            .await;
+        return Err(error);
+    }
+
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(ResendVerificationResponse { status: "sent" }),
     ))
 }
 

@@ -19,12 +19,16 @@ function GitHubIcon() {
 }
 
 export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
-  const { status, login, register } = useAuth();
+  const { status, login, register, resendVerification } = useAuth();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -51,7 +55,36 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
     if (next === mode) return;
     setMode(next);
     setError(null);
+    setNotice(null);
+    setUnverifiedEmail(null);
     setPassword("");
+  }
+
+  async function resendFor(address: string) {
+    if (resending) return;
+    setResending(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await resendVerification(address);
+      setNotice("Verification email sent. Check your inbox.");
+    } catch (caught) {
+      if (caught instanceof ApiError) {
+        setError(caught.message);
+      } else {
+        setError("Unable to reach the server. Please try again shortly.");
+      }
+    } finally {
+      setResending(false);
+    }
+  }
+
+  function backToLogin() {
+    setVerificationEmail(null);
+    setMode("login");
+    setError(null);
+    setNotice(null);
+    setUnverifiedEmail(null);
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -76,15 +109,26 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
 
     setSubmitting(true);
     setError(null);
+    setNotice(null);
+    setUnverifiedEmail(null);
     try {
       if (mode === "register") {
-        await register(username, email.trim(), password);
+        const result = await register(username, email.trim(), password);
+        if (result === "verification_required") {
+          setVerificationEmail(email.trim());
+          setPassword("");
+          setSubmitting(false);
+          return;
+        }
       } else {
         await login(email.trim(), password);
       }
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
+        if (caught.code === "email_not_verified") {
+          setUnverifiedEmail(email.trim());
+        }
       } else {
         setError("Unable to reach the server. Please try again shortly.");
       }
@@ -104,180 +148,256 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
             Auralis
           </p>
           <h1 className="text-muted font-mono text-xs tracking-[0.18em] uppercase">
-            {mode === "login" ? "Welcome back" : "Create account"}
+            {verificationEmail
+              ? "Check your inbox"
+              : mode === "login"
+                ? "Welcome back"
+                : "Create account"}
           </h1>
         </header>
 
-        <form
-          onSubmit={handleSubmit}
-          className="cyber-panel cyber-frame border-line relative space-y-5 overflow-hidden border-2 p-6 shadow-[0_0_40px_rgba(0,240,255,0.08)] sm:p-8"
-        >
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="border-line bg-page/70 relative grid grid-cols-2 rounded-none border p-1"
-          >
-            <span
-              aria-hidden="true"
-              className={`border-accent bg-subtle pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] border shadow-[0_0_16px_rgba(0,240,255,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                mode === "login" ? "translate-x-1" : "translate-x-[calc(100%+0.25rem)]"
-              }`}
-            />
-            {(["login", "register"] as const).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={mode === tab}
-                onClick={() => switchMode(tab)}
-                className={`relative z-10 cursor-pointer rounded-none px-3 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 ${
-                  mode === tab ? "text-accent" : "text-muted hover:text-magenta"
-                }`}
-              >
-                {tab === "login" ? "Sign in" : "Register"}
-              </button>
-            ))}
-          </div>
+        {verificationEmail ? (
+          <section className="cyber-panel cyber-frame border-line relative space-y-5 overflow-hidden border-2 p-6 shadow-[0_0_40px_rgba(0,240,255,0.08)] sm:p-8">
+            <div className="space-y-2">
+              <p className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase">
+                Verify your email
+              </p>
+              <p className="text-ink font-mono text-sm leading-relaxed">
+                We sent a verification link to{" "}
+                <span className="text-accent font-bold">{verificationEmail}</span>. Open the link
+                before signing in.
+              </p>
+            </div>
 
-          <div className="space-y-4">
-            <div
-              className={`grid transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                mode === "register"
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "pointer-events-none grid-rows-[0fr] opacity-0"
-              }`}
-              aria-hidden={mode !== "register"}
+            {error && (
+              <p
+                role="alert"
+                className="border-danger bg-danger-soft text-danger rounded-none border px-3.5 py-2.5 font-mono text-[14px]"
+              >
+                {error}
+              </p>
+            )}
+
+            {notice && (
+              <p
+                role="status"
+                className="border-accent/50 bg-accent-soft text-accent rounded-none border px-3.5 py-2.5 font-mono text-[14px]"
+              >
+                {notice}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void resendFor(verificationEmail)}
+              disabled={resending}
+              className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
-              <div className="overflow-hidden">
-                <div className="space-y-2 pb-1">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="auth-username"
-                      className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
-                    >
-                      Username
-                    </label>
-                    <span
-                      className={`font-mono text-[13px] tabular-nums transition-colors duration-200 ${
-                        usernameValid ? "text-accent" : "text-faint"
-                      }`}
-                    >
-                      {username.length}/30
-                    </span>
+              {resending ? "Sending…" : "Resend email"}
+            </button>
+
+            <button
+              type="button"
+              onClick={backToLogin}
+              className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              Back to sign in
+            </button>
+          </section>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="cyber-panel cyber-frame border-line relative space-y-5 overflow-hidden border-2 p-6 shadow-[0_0_40px_rgba(0,240,255,0.08)] sm:p-8"
+          >
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="border-line bg-page/70 relative grid grid-cols-2 rounded-none border p-1"
+            >
+              <span
+                aria-hidden="true"
+                className={`border-accent bg-subtle pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] border shadow-[0_0_16px_rgba(0,240,255,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  mode === "login" ? "translate-x-1" : "translate-x-[calc(100%+0.25rem)]"
+                }`}
+              />
+              {(["login", "register"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === tab}
+                  onClick={() => switchMode(tab)}
+                  className={`relative z-10 cursor-pointer rounded-none px-3 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 ${
+                    mode === tab ? "text-accent" : "text-muted hover:text-magenta"
+                  }`}
+                >
+                  {tab === "login" ? "Sign in" : "Register"}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-4">
+              <div
+                className={`grid transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  mode === "register"
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "pointer-events-none grid-rows-[0fr] opacity-0"
+                }`}
+                aria-hidden={mode !== "register"}
+              >
+                <div className="overflow-hidden">
+                  <div className="space-y-2 pb-1">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="auth-username"
+                        className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
+                      >
+                        Username
+                      </label>
+                      <span
+                        className={`font-mono text-[13px] tabular-nums transition-colors duration-200 ${
+                          usernameValid ? "text-accent" : "text-faint"
+                        }`}
+                      >
+                        {username.length}/30
+                      </span>
+                    </div>
+                    <div className="border-line bg-page focus-within:border-accent flex items-center rounded-none border px-3.5 py-2.5 transition-colors focus-within:shadow-[0_0_16px_rgba(0,240,255,0.12)]">
+                      <span className="text-magenta mr-1.5 font-mono text-sm select-none">@</span>
+                      <input
+                        id="auth-username"
+                        name="username"
+                        tabIndex={mode === "register" ? 0 : -1}
+                        value={username}
+                        onChange={(event) => setUsername(event.target.value.toLowerCase())}
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        maxLength={30}
+                        placeholder="your_username"
+                        aria-invalid={username.length > 0 && !usernameValid}
+                        className="text-ink placeholder:text-faint w-full bg-transparent font-mono text-sm outline-none"
+                      />
+                    </div>
+                    {username.length > 0 && !usernameValid && (
+                      <p className="text-warning font-mono text-[13px] transition-opacity duration-200">
+                        Use 3-30 lowercase letters, numbers, _ or -.
+                      </p>
+                    )}
                   </div>
-                  <div className="border-line bg-page focus-within:border-accent flex items-center rounded-none border px-3.5 py-2.5 transition-colors focus-within:shadow-[0_0_16px_rgba(0,240,255,0.12)]">
-                    <span className="text-magenta mr-1.5 font-mono text-sm select-none">@</span>
-                    <input
-                      id="auth-username"
-                      name="username"
-                      tabIndex={mode === "register" ? 0 : -1}
-                      value={username}
-                      onChange={(event) => setUsername(event.target.value.toLowerCase())}
-                      autoComplete="username"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      maxLength={30}
-                      placeholder="your_username"
-                      aria-invalid={username.length > 0 && !usernameValid}
-                      className="text-ink placeholder:text-faint w-full bg-transparent font-mono text-sm outline-none"
-                    />
-                  </div>
-                  {username.length > 0 && !usernameValid && (
-                    <p className="text-warning font-mono text-[13px] transition-opacity duration-200">
-                      Use 3-30 lowercase letters, numbers, _ or -.
-                    </p>
-                  )}
                 </div>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <label
-                htmlFor="auth-email"
-                className="text-ink-2 block font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
-              >
-                Email
-              </label>
-              <input
-                id="auth-email"
-                name="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder="you@example.com"
-                aria-invalid={email.length > 0 && !emailValid}
-                className="border-line bg-page text-ink placeholder:text-faint focus:border-accent w-full rounded-none border px-3.5 py-2.5 font-mono text-sm transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.12)]"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="space-y-2">
                 <label
-                  htmlFor="auth-password"
-                  className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
+                  htmlFor="auth-email"
+                  className="text-ink-2 block font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
                 >
-                  Password
+                  Email
                 </label>
-                {mode === "register" && (
-                  <span className="text-faint font-mono text-[13px] transition-opacity duration-200">
-                    8+ chars
-                  </span>
-                )}
+                <input
+                  id="auth-email"
+                  name="email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="you@example.com"
+                  aria-invalid={email.length > 0 && !emailValid}
+                  className="border-line bg-page text-ink placeholder:text-faint focus:border-accent w-full rounded-none border px-3.5 py-2.5 font-mono text-sm transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.12)]"
+                />
               </div>
-              <input
-                id="auth-password"
-                name="password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder={mode === "login" ? "Your password" : "Create a password"}
-                aria-invalid={password.length > 0 && !passwordValid}
-                className="border-line bg-page text-ink placeholder:text-faint focus:border-accent w-full rounded-none border px-3.5 py-2.5 font-mono text-sm transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.12)]"
-              />
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="auth-password"
+                    className="text-ink-2 font-mono text-[13px] font-bold tracking-[0.16em] uppercase"
+                  >
+                    Password
+                  </label>
+                  {mode === "register" && (
+                    <span className="text-faint font-mono text-[13px] transition-opacity duration-200">
+                      8+ chars
+                    </span>
+                  )}
+                </div>
+                <input
+                  id="auth-password"
+                  name="password"
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  placeholder={mode === "login" ? "Your password" : "Create a password"}
+                  aria-invalid={password.length > 0 && !passwordValid}
+                  className="border-line bg-page text-ink placeholder:text-faint focus:border-accent w-full rounded-none border px-3.5 py-2.5 font-mono text-sm transition-colors outline-none focus:shadow-[0_0_16px_rgba(0,240,255,0.12)]"
+                />
+              </div>
             </div>
-          </div>
 
-          {error && (
-            <p
-              role="alert"
-              className="border-danger bg-danger-soft text-danger rounded-none border px-3.5 py-2.5 font-mono text-[14px]"
+            {error && (
+              <p
+                role="alert"
+                className="border-danger bg-danger-soft text-danger rounded-none border px-3.5 py-2.5 font-mono text-[14px]"
+              >
+                {error}
+              </p>
+            )}
+
+            {notice && (
+              <p
+                role="status"
+                className="border-accent/50 bg-accent-soft text-accent rounded-none border px-3.5 py-2.5 font-mono text-[14px]"
+              >
+                {notice}
+              </p>
+            )}
+
+            {unverifiedEmail && (
+              <button
+                type="button"
+                onClick={() => void resendFor(unverifiedEmail)}
+                disabled={resending}
+                className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {resending ? "Sending…" : "Resend verification email"}
+              </button>
+            )}
+
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
-              {error}
-            </p>
-          )}
+              {submitting
+                ? mode === "login"
+                  ? "Signing in…"
+                  : "Creating account…"
+                : mode === "login"
+                  ? "Sign in"
+                  : "Create account"}
+            </button>
 
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-          >
-            {submitting
-              ? mode === "login"
-                ? "Signing in…"
-                : "Creating account…"
-              : mode === "login"
-                ? "Sign in"
-                : "Create account"}
-          </button>
+            <div className="flex items-center gap-3" aria-hidden="true">
+              <span className="bg-line-soft h-px flex-1" />
+              <span className="text-muted font-mono text-[13px] tracking-[0.2em] uppercase">
+                or
+              </span>
+              <span className="bg-line-soft h-px flex-1" />
+            </div>
 
-          <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="bg-line-soft h-px flex-1" />
-            <span className="text-muted font-mono text-[13px] tracking-[0.2em] uppercase">or</span>
-            <span className="bg-line-soft h-px flex-1" />
-          </div>
-
-          <a
-            href={loginUrl}
-            className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent flex w-full items-center justify-center gap-2.5 rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            <GitHubIcon />
-            Continue with GitHub
-          </a>
-        </form>
+            <a
+              href={loginUrl}
+              className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent flex w-full items-center justify-center gap-2.5 rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <GitHubIcon />
+              Continue with GitHub
+            </a>
+          </form>
+        )}
 
         <p className="text-muted text-center font-mono text-[14px]">
           <a href="/" className="text-ink hover:text-accent font-bold transition-colors">

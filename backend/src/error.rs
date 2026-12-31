@@ -14,6 +14,8 @@ pub enum AppError {
     Unauthorized,
     #[error("invalid email or password")]
     InvalidCredentials,
+    #[error("please verify your email address before signing in")]
+    EmailNotVerified,
     #[error("access forbidden")]
     Forbidden,
     #[error("{0} not found")]
@@ -50,6 +52,7 @@ impl AppError {
         match self {
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized"),
             Self::InvalidCredentials => (StatusCode::UNAUTHORIZED, "invalid_credentials"),
+            Self::EmailNotVerified => (StatusCode::FORBIDDEN, "email_not_verified"),
             Self::Forbidden => (StatusCode::FORBIDDEN, "forbidden"),
             Self::NotFound(_) => (StatusCode::NOT_FOUND, "not_found"),
             Self::Validation(_) => (StatusCode::UNPROCESSABLE_ENTITY, "validation_failed"),

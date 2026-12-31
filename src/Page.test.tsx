@@ -22,6 +22,10 @@ vi.mock("./auth/ChooseUsername", () => ({
   ChooseUsername: () => <div>Choose username page</div>,
 }));
 
+vi.mock("./auth/VerifyEmailPage", () => ({
+  VerifyEmailPage: () => <div>Verify email page</div>,
+}));
+
 vi.mock("./profile/ProfilePage", () => ({
   ProfilePage: ({ username }: { username: string }) => (
     <div>
@@ -51,6 +55,11 @@ describe("Page routing", () => {
 
     rerender(<Page pathname="/register/" />);
     expect(await screen.findByText("Auth page: register")).toBeTruthy();
+  });
+
+  it("renders the email verification route", async () => {
+    render(<Page pathname="/verify-email" />);
+    expect(await screen.findByText("Verify email page")).toBeTruthy();
   });
 
   it("renders the username onboarding route", async () => {
