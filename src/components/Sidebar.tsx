@@ -1,20 +1,9 @@
-import type { FC, ReactNode } from "react";
-import {
-  AudioLines,
-  Home,
-  LayoutGrid,
-  ListMusic,
-  Megaphone,
-  Users,
-  Clock,
-  Download,
-  Disc,
-  LogIn,
-  User,
-} from "lucide-react";
+import type { FC } from "react";
+import { AudioLines, LogIn, User } from "lucide-react";
 import type { AuthStatus } from "../auth/AuthContext";
 import type { User as AuthUser } from "../types/auth";
 import type { NavSection } from "../types/music";
+import { LIBRARY_ITEMS, MAIN_ITEMS, type NavItemConfig } from "./navItems";
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -23,27 +12,6 @@ interface SidebarProps {
   authStatus: AuthStatus;
   onLogin: () => void;
 }
-
-interface NavItemConfig {
-  id: NavSection;
-  label: string;
-  icon: ReactNode;
-}
-
-const MAIN_ITEMS: NavItemConfig[] = [
-  { id: "HOME", label: "Home", icon: <Home className="h-4.5 w-4.5" /> },
-  { id: "BROWSE", label: "Discover", icon: <LayoutGrid className="h-4.5 w-4.5" /> },
-  { id: "PLAYLISTS", label: "Playlists", icon: <ListMusic className="h-4.5 w-4.5" /> },
-  { id: "LIVE", label: "Live!", icon: <Megaphone className="h-4.5 w-4.5" /> },
-  { id: "FRIENDS", label: "Friends", icon: <Users className="h-4.5 w-4.5" /> },
-];
-
-const LIBRARY_ITEMS: NavItemConfig[] = [
-  { id: "RECENT", label: "Recent", icon: <Clock className="h-4.5 w-4.5" /> },
-  { id: "SAVED", label: "Saved", icon: <Download className="h-4.5 w-4.5" /> },
-  { id: "ALBUM", label: "Album", icon: <Disc className="h-4.5 w-4.5" /> },
-  { id: "ARTISTS", label: "Artists", icon: <User className="h-4.5 w-4.5" /> },
-];
 
 interface NavGroupProps {
   ariaLabel: string;
@@ -171,6 +139,18 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
   );
 };
 
+function BrandLink() {
+  return (
+    <a
+      href="/"
+      className="text-ink focus-visible:outline-accent font-display hover:text-accent inline-flex items-center gap-2 text-lg font-black tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <AudioLines className="neon-magenta h-5 w-5 shrink-0" aria-hidden="true" />
+      Auralis
+    </a>
+  );
+}
+
 export const Sidebar: FC<SidebarProps> = ({
   activeSection,
   onSelectSection,
@@ -179,15 +159,9 @@ export const Sidebar: FC<SidebarProps> = ({
   onLogin,
 }) => {
   return (
-    <aside className="bg-page flex w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none">
+    <aside className="bg-page hidden w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none lg:flex">
       <div className="w-full px-1">
-        <a
-          href="/"
-          className="text-ink focus-visible:outline-accent font-display hover:text-accent inline-flex items-center gap-2 text-lg font-black tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          <AudioLines className="neon-magenta h-5 w-5 shrink-0" aria-hidden="true" />
-          Auralis
-        </a>
+        <BrandLink />
       </div>
 
       <ProfileBlock user={user} authStatus={authStatus} onLogin={onLogin} />
