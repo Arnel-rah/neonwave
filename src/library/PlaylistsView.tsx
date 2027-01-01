@@ -472,9 +472,7 @@ function PlaylistDetailPanel({
                   <li
                     key={item.id}
                     className={`group flex items-center gap-2 rounded-none border-l-2 px-2 py-2 transition-colors ${
-                      isCurrent
-                        ? "border-accent bg-accent-soft"
-                        : "hover:bg-subtle border-transparent"
+                      isCurrent ? "border-accent bg-accent-soft" : "border-transparent"
                     }`}
                   >
                     <button

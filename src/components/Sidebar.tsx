@@ -103,9 +103,7 @@ export const Sidebar: FC<SidebarProps> = ({
               onClick={() => onSelectSection(item.id)}
               aria-current={isActive ? "page" : undefined}
               className={`focus-visible:outline-accent flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 font-sans text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isActive
-                  ? "bg-magenta-soft text-magenta"
-                  : "text-muted hover:bg-subtle hover:text-ink"
+                isActive ? "text-magenta" : "text-muted hover:text-ink"
               }`}
             >
               <span className={isActive ? "text-magenta" : "text-faint"}>{item.icon}</span>
