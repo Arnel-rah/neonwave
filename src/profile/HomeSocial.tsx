@@ -177,11 +177,11 @@ function PeoplePanel({
             {suggestions.length}
           </span>
         </div>
-        <ul className="border-line-soft flex max-w-full [scrollbar-width:none] gap-1 overflow-x-auto border-y py-2 [&::-webkit-scrollbar]:hidden">
+        <ul className="flex max-w-full [scrollbar-width:none] gap-1 overflow-x-auto py-2 [&::-webkit-scrollbar]:hidden">
           {suggestions.slice(0, 4).map((profile) => (
             <li
               key={profile.username}
-              className="hover:bg-subtle/60 flex w-56 shrink-0 items-center gap-2.5 rounded-full px-2.5 py-2 transition-colors"
+              className="flex w-56 shrink-0 items-center gap-2.5 rounded-full px-2.5 py-2"
             >
               <SocialAvatar profile={profile} size="sm" />
               <div className="min-w-0 flex-1">

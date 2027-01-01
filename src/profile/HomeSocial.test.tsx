@@ -131,9 +131,12 @@ describe("HomeSocial", () => {
     const profileLink = screen.getByRole("link", { name: "Profile: @charlie" });
     expect(profileLink.getAttribute("href")).toBe("/u/charlie");
     const profileRow = profileLink.closest("li");
+    const profileList = profileLink.closest("ul");
     expect(profileRow?.className).toContain("rounded-full");
     expect(profileRow?.className).not.toContain("border-line-soft");
     expect(profileRow?.className).not.toContain("rounded-xl");
+    expect(profileRow?.className).not.toContain("hover:bg-");
+    expect(profileList?.className).not.toContain("border-y");
     expect(screen.getByText("No scrobbles yet")).toBeTruthy();
   });
 
