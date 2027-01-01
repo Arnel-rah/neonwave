@@ -3,7 +3,7 @@ import { AudioLines, LogIn, User } from "lucide-react";
 import type { AuthStatus } from "../auth/AuthContext";
 import type { User as AuthUser } from "../types/auth";
 import type { NavSection } from "../types/music";
-import { LIBRARY_ITEMS, MAIN_ITEMS, type NavItemConfig } from "./navItems";
+import { LIBRARY_ITEMS, MAIN_ITEMS } from "./navItems";
 
 interface SidebarProps {
   activeSection: NavSection;
@@ -13,100 +13,27 @@ interface SidebarProps {
   onLogin: () => void;
 }
 
-interface NavGroupProps {
-  ariaLabel: string;
-  title?: string;
-  items: NavItemConfig[];
-  activeSection: NavSection;
-  onSelectSection: (section: NavSection) => void;
-}
-
-const NavGroup: FC<NavGroupProps> = ({
-  ariaLabel,
-  title,
-  items,
-  activeSection,
-  onSelectSection,
-}) => {
-  return (
-    <div className={`flex w-full flex-col space-y-2 ${title ? "pt-1" : ""}`}>
-      {title && (
-        <p className="text-faint px-2 font-mono text-[13px] font-bold tracking-[0.26em] uppercase">
-          {title}
-        </p>
-      )}
-      <nav aria-label={ariaLabel} className="flex w-full flex-col space-y-0.5">
-        {items.map((item) => {
-          const isActive = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectSection(item.id)}
-              aria-current={isActive ? "page" : undefined}
-              className={`group focus-visible:outline-accent flex h-10 w-full cursor-pointer items-center gap-3 border-l-2 px-3 font-mono text-xs tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isActive
-                  ? "border-accent text-accent font-bold"
-                  : "text-ink-2 hover:text-ink border-transparent"
-              }`}
-            >
-              <span
-                className={
-                  isActive ? "text-accent" : "text-muted group-hover:text-magenta transition-colors"
-                }
-              >
-                {item.icon}
-              </span>
-              <span className="text-left">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-    </div>
-  );
-};
-
 interface ProfileBlockProps {
   user: AuthUser | null;
   authStatus: AuthStatus;
   onLogin: () => void;
 }
 
-const AvatarPlaceholder: FC = () => (
-  <div className="bg-subtle text-magenta border-magenta flex h-16 w-16 items-center justify-center rounded-full border">
-    <User className="h-7 w-7" aria-hidden="true" />
-  </div>
-);
-
 const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
   if (authStatus === "loading") {
-    return (
-      <div aria-hidden="true" className="flex flex-col items-center gap-2">
-        <div className="bg-subtle h-16 w-16 animate-pulse rounded-full" />
-        <div className="bg-subtle h-3.5 w-24 animate-pulse" />
-      </div>
-    );
+    return <div aria-hidden="true" className="bg-subtle h-10 w-10 animate-pulse rounded-full" />;
   }
 
   if (!user) {
     return (
-      <div className="flex flex-col items-center gap-3 text-center">
-        <AvatarPlaceholder />
-        <div>
-          <p className="text-ink font-display text-xs font-bold tracking-[0.08em] uppercase">
-            Guest
-          </p>
-          <p className="text-muted mt-1 font-mono text-[13px] leading-tight">
-            Sign in to track your plays
-          </p>
-        </div>
+      <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={onLogin}
-          className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex w-full cursor-pointer items-center justify-center gap-2 border px-3 py-2 font-mono text-[14px] font-bold tracking-[0.12em] uppercase transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="border-accent/35 bg-accent-soft/70 text-accent hover:border-accent hover:bg-accent-soft focus-visible:outline-accent inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <LogIn className="h-4 w-4 shrink-0" />
-          <span className="whitespace-nowrap">Sign in</span>
+          <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+          Sign in
         </button>
       </div>
     );
@@ -116,24 +43,24 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
     <a
       href={`/u/${user.username}`}
       title="View your public profile"
-      className="group focus-visible:outline-accent flex flex-col items-center gap-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="group focus-visible:outline-accent flex min-w-0 items-center gap-2.5 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {user.avatar_url ? (
         <img
           src={user.avatar_url}
           alt={user.display_name ?? user.username}
-          className="border-magenta h-16 w-16 rounded-full border object-cover"
+          className="border-magenta h-10 w-10 rounded-full border object-cover"
         />
       ) : (
-        <AvatarPlaceholder />
+        <div className="bg-subtle text-magenta border-magenta flex h-10 w-10 items-center justify-center rounded-full border">
+          <User className="h-5 w-5" aria-hidden="true" />
+        </div>
       )}
-      <div className="max-w-full">
-        <p className="text-ink group-hover:text-accent font-display truncate text-xs font-bold tracking-[0.04em] uppercase transition-colors">
+      <div className="hidden min-w-0 text-left sm:block">
+        <p className="text-ink group-hover:text-accent truncate text-sm font-semibold transition-colors">
           {user.display_name ?? user.username}
         </p>
-        <p className="text-muted mt-1 truncate font-mono text-[13px] leading-tight">
-          @{user.username}
-        </p>
+        <p className="text-muted truncate text-xs">@{user.username}</p>
       </div>
     </a>
   );
@@ -143,10 +70,10 @@ function BrandLink() {
   return (
     <a
       href="/"
-      className="text-ink focus-visible:outline-accent font-display hover:text-accent inline-flex items-center gap-2 text-lg font-black tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="text-ink focus-visible:outline-accent font-display hover:text-accent inline-flex shrink-0 items-center gap-2 text-lg font-black tracking-[0.06em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <AudioLines className="neon-magenta h-5 w-5 shrink-0" aria-hidden="true" />
-      Auralis
+      <AudioLines className="text-magenta h-5 w-5 shrink-0" aria-hidden="true" />
+      <span>Auralis</span>
     </a>
   );
 }
@@ -158,28 +85,36 @@ export const Sidebar: FC<SidebarProps> = ({
   authStatus,
   onLogin,
 }) => {
+  const navItems = [...MAIN_ITEMS, ...LIBRARY_ITEMS];
+
   return (
-    <aside className="bg-page hidden w-56 shrink-0 flex-col gap-5 overflow-y-auto px-4 py-5 select-none lg:flex">
-      <div className="w-full px-1">
-        <BrandLink />
-      </div>
-
+    <header className="border-line-soft bg-page/95 relative z-40 flex min-h-16 shrink-0 items-center gap-4 border-b px-4 py-3 backdrop-blur-xl sm:px-6 lg:gap-8 lg:px-8">
+      <BrandLink />
+      <nav
+        aria-label="Main navigation"
+        className="flex min-w-0 flex-1 [scrollbar-width:none] items-center gap-1 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+      >
+        {navItems.map((item) => {
+          const isActive = activeSection === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelectSection(item.id)}
+              aria-current={isActive ? "page" : undefined}
+              className={`focus-visible:outline-accent flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 font-sans text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                isActive
+                  ? "bg-magenta-soft text-magenta"
+                  : "text-muted hover:bg-subtle hover:text-ink"
+              }`}
+            >
+              <span className={isActive ? "text-magenta" : "text-faint"}>{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
       <ProfileBlock user={user} authStatus={authStatus} onLogin={onLogin} />
-
-      <NavGroup
-        ariaLabel="Main navigation"
-        items={MAIN_ITEMS}
-        activeSection={activeSection}
-        onSelectSection={onSelectSection}
-      />
-
-      <NavGroup
-        ariaLabel="Library navigation"
-        title="My library"
-        items={LIBRARY_ITEMS}
-        activeSection={activeSection}
-        onSelectSection={onSelectSection}
-      />
-    </aside>
+    </header>
   );
 };
