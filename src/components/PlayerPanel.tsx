@@ -382,7 +382,7 @@ const NextSongsList = memo(function NextSongsList({
                 exit={{ opacity: 0, x: -16 }}
                 transition={{ ...SPRING, delay: Math.min(idx, 6) * 0.025 }}
                 className={`group flex w-full items-center justify-between gap-1.5 border-l-2 p-1.5 transition-colors [@media(max-height:600px)]:p-1 ${
-                  isCurrent ? "border-accent bg-accent-soft" : "hover:bg-subtle border-transparent"
+                  isCurrent ? "border-accent bg-accent-soft" : "border-transparent"
                 }`}
               >
                 <button

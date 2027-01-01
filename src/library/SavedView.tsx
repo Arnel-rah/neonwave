@@ -121,9 +121,7 @@ export function SavedView({
                   <li
                     key={item.track_id}
                     className={`flex items-center gap-3 border-l-2 transition-colors ${
-                      isCurrent
-                        ? "border-accent bg-accent-soft"
-                        : "hover:bg-subtle border-transparent"
+                      isCurrent ? "border-accent bg-accent-soft" : "border-transparent"
                     }`}
                   >
                     <button

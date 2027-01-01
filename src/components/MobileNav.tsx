@@ -232,7 +232,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
             type="button"
             onClick={onOpenPlayer}
             aria-label={`Open player: ${currentTrack.title}`}
-            className="focus-visible:outline-accent border-line-soft hover:bg-subtle group flex w-full cursor-pointer items-center gap-3 border-b py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+            className="focus-visible:outline-accent border-line-soft group flex w-full cursor-pointer items-center gap-3 border-b py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
           >
             <span className="border-line flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden border">
               <Cover

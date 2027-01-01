@@ -65,7 +65,7 @@ export function FeedList() {
         {list.items.map((item) => (
           <li
             key={item.id}
-            className="group/row border-line bg-surface/80 hover:border-magenta hover:bg-subtle flex items-center justify-between gap-3.5 border-2 p-2.5 transition-all duration-150"
+            className="group/row border-line bg-surface/80 hover:border-magenta flex items-center justify-between gap-3.5 border-2 p-2.5 transition-colors duration-150"
           >
             <div className="flex min-w-0 flex-1 items-center gap-3.5">
               <div className="border-line relative shrink-0 overflow-hidden border">
@@ -82,7 +82,7 @@ export function FeedList() {
 
             <a
               href={`/u/${item.username}`}
-              className="group/user hover:bg-subtle focus-visible:ring-accent/50 flex shrink-0 items-center gap-2.5 px-2 py-1 transition-colors focus:outline-none focus-visible:ring-2"
+              className="group/user focus-visible:ring-accent/50 flex shrink-0 items-center gap-2.5 px-2 py-1 transition-colors focus:outline-none focus-visible:ring-2"
             >
               <span className="text-right">
                 <span className="text-ink-2 group-hover/user:text-accent block font-mono text-[13px] font-bold transition-colors">
