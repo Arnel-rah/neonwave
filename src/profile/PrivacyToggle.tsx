@@ -38,11 +38,11 @@ export function PrivacyToggle() {
           onClick={() => void handleClick()}
           whileTap={busy ? undefined : { scale: 0.98 }}
           transition={TAP_SPRING}
-          className="group border-line bg-page/70 text-ink hover:border-accent focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2.5 rounded-none border py-1.5 pr-3.5 pl-2 font-mono text-[13px] font-bold tracking-[0.08em] uppercase transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="group border-line-soft bg-surface/70 text-ink hover:border-accent/50 focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2.5 rounded-full border py-2 pr-4 pl-2 font-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span
             aria-hidden="true"
-            className={`relative flex h-5 w-9 shrink-0 items-center rounded-none border p-0.5 transition-colors duration-200 ease-out ${
+            className={`relative flex h-5 w-9 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-200 ease-out ${
               isPublic ? "border-accent bg-accent-soft" : "border-line bg-subtle"
             }`}
           >
@@ -51,7 +51,7 @@ export function PrivacyToggle() {
               initial={false}
               animate={{ x: isPublic ? 16 : 0 }}
               transition={THUMB_SPRING}
-              className={`h-4 w-4 rounded-none shadow-sm ${
+              className={`h-4 w-4 rounded-full shadow-sm ${
                 isPublic ? "bg-accent shadow-[0_0_10px_rgba(0,240,255,0.7)]" : "bg-muted"
               }`}
             />

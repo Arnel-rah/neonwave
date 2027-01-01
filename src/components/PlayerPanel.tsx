@@ -223,7 +223,7 @@ interface TransportControlsProps {
 const tap = { scale: 0.88 };
 
 const SKIP_BUTTON_CLASS =
-  "w-10 h-10 rounded-none flex items-center justify-center text-ink-2 transition-colors duration-150 hover:text-accent cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-150 hover:text-magenta focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
 const TransportControls: FC<TransportControlsProps> = ({
   isPlaying,
@@ -266,10 +266,8 @@ const TransportControls: FC<TransportControlsProps> = ({
           onClick={onTogglePlay}
           whileTap={{ scale: 0.92 }}
           transition={SPRING}
-          className={`cyber-cut focus-visible:ring-accent/60 relative flex h-12 w-12 cursor-pointer items-center justify-center border transition-colors duration-200 focus:outline-none focus-visible:ring-2 ${
-            isPlaying
-              ? "border-accent/60 bg-accent-soft hover:border-accent text-accent shadow-[0_0_16px_rgba(0,240,255,0.15)] hover:bg-[#0a3d50]"
-              : "border-magenta/60 bg-magenta-soft hover:border-magenta text-magenta shadow-[0_0_16px_rgba(255,43,214,0.15)] hover:bg-[#4a0f4a]"
+          className={`focus-visible:ring-accent/60 relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 ${
+            isPlaying ? "text-accent hover:text-accent-hover" : "text-magenta hover:text-magenta/80"
           }`}
         >
           <AnimatePresence mode="wait" initial={false}>
@@ -442,7 +440,7 @@ const NextSongsList = memo(function NextSongsList({
                         e.stopPropagation();
                         onPlayNext(track);
                       }}
-                      className="text-muted hover:bg-subtle hover:text-accent hover:border-line cursor-pointer rounded-none border border-transparent p-1 transition-colors"
+                      className="text-muted hover:text-magenta cursor-pointer rounded-full p-1 transition-colors"
                     >
                       <SkipForward className="h-3.5 w-3.5" />
                     </button>
@@ -456,7 +454,7 @@ const NextSongsList = memo(function NextSongsList({
                         e.stopPropagation();
                         onEnqueue(track);
                       }}
-                      className="text-muted hover:bg-subtle hover:text-magenta hover:border-line cursor-pointer rounded-none border border-transparent p-1 transition-colors"
+                      className="text-muted hover:text-magenta cursor-pointer rounded-full p-1 transition-colors"
                     >
                       <ListPlus className="h-3.5 w-3.5" />
                     </button>
@@ -470,7 +468,7 @@ const NextSongsList = memo(function NextSongsList({
                         e.stopPropagation();
                         onRemoveQueueItem(idx);
                       }}
-                      className="text-muted hover:bg-danger-soft hover:text-danger hover:border-danger/50 cursor-pointer rounded-none border border-transparent p-1 transition-colors"
+                      className="text-muted hover:text-danger cursor-pointer rounded-full p-1 transition-colors"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -488,7 +486,7 @@ const NextSongsList = memo(function NextSongsList({
           onClick={() =>
             setVisibleCount((count) => Math.min(tracks.length, count + NEXT_SONGS_PAGE_SIZE))
           }
-          className="text-muted hover:text-accent w-full cursor-pointer rounded-none py-2 text-center font-mono text-[12px] tracking-[0.12em] uppercase transition-colors"
+          className="text-muted hover:text-accent w-full cursor-pointer rounded-full py-2 text-center font-sans text-sm font-medium transition-colors"
         >
           Show {Math.min(NEXT_SONGS_PAGE_SIZE, remaining)} more ({remaining} left)
         </button>

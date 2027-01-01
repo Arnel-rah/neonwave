@@ -80,7 +80,7 @@ export function VerifyEmailPage() {
 
           <a
             href="/login"
-            className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent flex w-full items-center justify-center rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-accent hover:text-magenta focus-visible:outline-accent flex w-full items-center justify-center rounded-full px-5 py-2.5 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Continue to sign in
           </a>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 
+import { Button } from "../components/ui/Button";
 import { ApiError, loginUrl } from "../lib/api";
 import { useAuth } from "./AuthContext";
 
@@ -187,22 +188,19 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
               </p>
             )}
 
-            <button
+            <Button
               type="button"
+              size="md"
+              className="w-full"
               onClick={() => void resendFor(verificationEmail)}
               disabled={resending}
-              className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
               {resending ? "Sending…" : "Resend email"}
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={backToLogin}
-              className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
+            <Button type="button" variant="surface" className="w-full" onClick={backToLogin}>
               Back to sign in
-            </button>
+            </Button>
           </section>
         ) : (
           <form
@@ -212,27 +210,28 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
             <div
               role="tablist"
               aria-label="Authentication mode"
-              className="border-line bg-page/70 relative grid grid-cols-2 rounded-none border p-1"
+              className="border-line-soft bg-page/70 relative grid grid-cols-2 rounded-full border p-1"
             >
               <span
                 aria-hidden="true"
-                className={`border-accent bg-subtle pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] border shadow-[0_0_16px_rgba(0,240,255,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                className={`bg-subtle pointer-events-none absolute top-1 bottom-1 w-[calc(50%-0.25rem)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   mode === "login" ? "translate-x-1" : "translate-x-[calc(100%+0.25rem)]"
                 }`}
               />
               {(["login", "register"] as const).map((tab) => (
-                <button
+                <Button
                   key={tab}
                   type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={mode === tab}
                   onClick={() => switchMode(tab)}
-                  className={`relative z-10 cursor-pointer rounded-none px-3 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors duration-200 ${
+                  className={`relative z-10 min-h-9 flex-1 ${
                     mode === tab ? "text-accent" : "text-muted hover:text-magenta"
                   }`}
                 >
                   {tab === "login" ? "Sign in" : "Register"}
-                </button>
+                </Button>
               ))}
             </div>
 
@@ -357,21 +356,18 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
             )}
 
             {unverifiedEmail && (
-              <button
+              <Button
                 type="button"
+                variant="surface"
+                className="w-full"
                 onClick={() => void resendFor(unverifiedEmail)}
                 disabled={resending}
-                className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {resending ? "Sending…" : "Resend verification email"}
-              </button>
+              </Button>
             )}
 
-            <button
-              type="submit"
-              disabled={!canSubmit}
-              className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-            >
+            <Button type="submit" disabled={!canSubmit} className="w-full">
               {submitting
                 ? mode === "login"
                   ? "Signing in…"
@@ -379,7 +375,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
                 : mode === "login"
                   ? "Sign in"
                   : "Create account"}
-            </button>
+            </Button>
 
             <div className="flex items-center gap-3" aria-hidden="true">
               <span className="bg-line-soft h-px flex-1" />
@@ -391,7 +387,7 @@ export function AuthPage({ initialMode = "login" }: { initialMode?: Mode }) {
 
             <a
               href={loginUrl}
-              className="border-line bg-page/70 text-ink hover:border-magenta hover:text-magenta focus-visible:outline-accent flex w-full items-center justify-center gap-2.5 rounded-none border px-4 py-2.5 font-mono text-xs font-bold tracking-[0.08em] uppercase transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-ink-2 hover:text-magenta focus-visible:outline-accent flex w-full items-center justify-center gap-2.5 rounded-full px-5 py-2.5 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <GitHubIcon />
               Continue with GitHub

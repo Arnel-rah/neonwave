@@ -3,6 +3,7 @@ import { ListPlus } from "lucide-react";
 
 import type { PlaylistSummary } from "../types/library";
 import { IconButton } from "../components/ui/IconButton";
+import { Button } from "../components/ui/Button";
 
 interface AddToPlaylistMenuProps {
   playlists: PlaylistSummary[];
@@ -104,7 +105,7 @@ export function AddToPlaylistMenu({
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void handleAdd(playlist.id)}
-                    className="text-ink hover:bg-subtle hover:text-accent flex w-full cursor-pointer items-center justify-between gap-2 rounded-none px-2 py-1.5 text-left font-mono text-[14px] transition-colors disabled:opacity-50"
+                    className="text-ink hover:bg-subtle hover:text-accent flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-sans text-sm transition-colors disabled:opacity-50"
                   >
                     <span className="truncate">{playlist.name}</span>
                     <span className="text-muted shrink-0 text-[14px] tabular-nums">
@@ -128,13 +129,14 @@ export function AddToPlaylistMenu({
               aria-label="New playlist name"
               className="border-line bg-page text-ink placeholder:text-faint focus:border-accent focus:bg-surface min-w-0 flex-1 rounded-none border px-2 py-1.5 font-mono text-[14px] outline-none"
             />
-            <button
+            <Button
               type="submit"
               disabled={!name.trim() || busy !== null}
-              className="border-accent bg-accent-soft text-accent hover:bg-subtle cursor-pointer rounded-none border px-2.5 font-mono text-[13px] font-bold tracking-[0.1em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              size="sm"
+              className="px-3"
             >
               {busy === "create" ? "…" : "Create"}
-            </button>
+            </Button>
           </form>
 
           {failed && (

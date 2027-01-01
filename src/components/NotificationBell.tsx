@@ -16,7 +16,7 @@ interface NotificationBellProps {
 }
 
 const textButton =
-  "text-accent hover:text-ink focus-visible:outline-accent cursor-pointer font-mono text-[12px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "text-accent hover:text-accent-hover focus-visible:outline-accent cursor-pointer rounded-full px-2 py-1 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 function formatRelativeTime(iso: string): string {
   const timestamp = new Date(iso).getTime();
@@ -105,7 +105,7 @@ function NotificationToast({ message, canRetry, onRetry, onDismiss }: Notificati
           aria-label="Dismiss error"
           title="Dismiss"
           onClick={onDismiss}
-          className="text-muted hover:text-danger focus-visible:outline-accent -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-muted hover:text-danger focus-visible:outline-accent -mt-1 -mr-1 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -248,7 +248,7 @@ function NotificationPanel({
               type="button"
               aria-label="Close notifications"
               onClick={onClose}
-              className="text-muted hover:text-magenta focus-visible:outline-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-muted hover:text-magenta focus-visible:outline-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>

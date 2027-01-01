@@ -206,7 +206,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
-                className={`cursor-pointer px-2 py-1 font-mono text-[13px] font-bold tracking-[0.1em] uppercase transition-colors ${
+                className={`cursor-pointer rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors ${
                   active ? "text-accent" : "text-muted hover:text-magenta"
                 }`}
               >

@@ -56,22 +56,25 @@ export function SavedView({
 
         {signedIn && favorites.items.length > 0 && (
           <div className="flex items-center gap-3">
-            <button
+            <Button
               type="button"
+              size="sm"
+              className="gap-2"
               onClick={() => onPlayQueue(tracks, 0)}
-              className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
               Play all
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="surface"
+              size="sm"
+              className="gap-2"
               onClick={handleExport}
-              className="border-line bg-page/60 text-ink-2 hover:border-magenta hover:text-magenta focus-visible:outline-accent inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-mono text-[14px] font-bold tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <Download className="h-3.5 w-3.5" />
               Export M3U
-            </button>
+            </Button>
           </div>
         )}
       </header>
@@ -159,7 +162,7 @@ export function SavedView({
                       aria-label={`Remove ${item.title} from favorites`}
                       title="Remove from favorites"
                       disabled={isPending}
-                      className="text-magenta hover:bg-magenta-soft hover:border-magenta mr-2 rounded-none border border-transparent p-2.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                      className="text-magenta hover:text-magenta mr-2 rounded-full p-2.5 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                       onClick={() => void favorites.remove(item)}
                     >
                       <Heart className="h-5 w-5 fill-current" />

@@ -33,10 +33,10 @@ interface SettingsPanelProps {
 const SECTION_HEADING = "text-magenta font-mono text-[12px] font-bold tracking-[0.22em] uppercase";
 
 const primaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent/50 bg-accent-soft px-3.5 py-2 font-mono text-[13px] font-bold tracking-[0.1em] text-accent uppercase transition-colors hover:border-accent hover:bg-[#0a3d50] hover:text-ink focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent bg-transparent px-4 py-2 font-sans text-sm font-semibold text-accent transition-colors hover:text-magenta focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const secondaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 border border-line bg-subtle px-3.5 py-2 font-mono text-[13px] font-bold tracking-[0.1em] text-ink uppercase transition-colors hover:border-magenta hover:text-magenta focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent bg-transparent px-4 py-2 font-sans text-sm font-medium text-ink-2 transition-colors hover:text-magenta focus-visible:outline-accent focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const REPEAT_LABEL: Record<RepeatMode, string> = {
   OFF: "Off",
@@ -87,13 +87,13 @@ function SettingsSwitch({
         aria-busy={busy || undefined}
         onClick={onChange}
         disabled={disabled || busy}
-        className={`focus-visible:outline-accent relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-none border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`focus-visible:outline-accent relative mt-0.5 h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
           checked ? "border-accent bg-accent-soft" : "border-line bg-subtle"
         }`}
       >
         <span
           aria-hidden="true"
-          className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-none shadow-sm transition-transform ${
+          className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full shadow-sm transition-transform ${
             checked
               ? "bg-accent translate-x-5 shadow-[0_0_10px_rgba(0,240,255,0.7)]"
               : "bg-muted translate-x-0"
