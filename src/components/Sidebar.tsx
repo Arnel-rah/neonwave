@@ -88,7 +88,7 @@ export const Sidebar: FC<SidebarProps> = ({
   const navItems = [...MAIN_ITEMS, ...LIBRARY_ITEMS];
 
   return (
-    <header className="border-line-soft bg-page/95 relative z-40 flex min-h-16 shrink-0 items-center gap-4 border-b px-4 py-3 backdrop-blur-xl sm:px-6 lg:gap-8 lg:px-8">
+    <header className="bg-page/95 relative z-40 flex min-h-16 shrink-0 items-center gap-4 px-4 py-3 backdrop-blur-xl sm:px-6 lg:gap-8 lg:px-8">
       <BrandLink />
       <nav
         aria-label="Main navigation"
