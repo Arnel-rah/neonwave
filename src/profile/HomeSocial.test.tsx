@@ -128,6 +128,12 @@ describe("HomeSocial", () => {
 
     expect(screen.getByRole("heading", { name: "Find your circle" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Follow" })).toBeTruthy();
+    const profileLink = screen.getByRole("link", { name: "Profile: @charlie" });
+    expect(profileLink.getAttribute("href")).toBe("/u/charlie");
+    const profileRow = profileLink.closest("li");
+    expect(profileRow?.className).toContain("rounded-full");
+    expect(profileRow?.className).not.toContain("border-line-soft");
+    expect(profileRow?.className).not.toContain("rounded-xl");
     expect(screen.getByText("No scrobbles yet")).toBeTruthy();
   });
 
