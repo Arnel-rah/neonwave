@@ -602,7 +602,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         variants={container}
         initial="hidden"
         animate="show"
-        className="hidden h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden px-5 py-5 font-sans select-none lg:flex xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
+        className="border-line-soft bg-page/45 hidden h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden border-l px-5 py-5 font-sans select-none lg:flex xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
@@ -628,7 +628,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
             <motion.div
               animate={{ scale: isPlaying ? 1 : 0.98 }}
               transition={{ type: "spring", stiffness: 180, damping: 20 }}
-              className="cyber-scanlines bg-subtle relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden [@media(max-height:600px)]:max-w-[16vh]"
+              className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden rounded-xl border [@media(max-height:600px)]:max-w-[16vh]"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img

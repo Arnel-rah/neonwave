@@ -504,7 +504,7 @@ export default function App({ active = true }: { active?: boolean }) {
   };
 
   return (
-    <div className="app-canvas text-ink relative isolate flex h-dvh w-full overflow-hidden">
+    <div className="app-canvas text-ink relative isolate flex h-dvh w-full flex-col overflow-hidden">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={setActiveSection}
