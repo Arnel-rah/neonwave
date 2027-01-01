@@ -21,10 +21,8 @@ interface WrappedEntry {
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-muted font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
-        {label}
-      </p>
-      <p className="neon-cyan font-display mt-1 text-xl font-black tracking-tight tabular-nums sm:text-2xl">
+      <p className="text-muted font-sans text-sm">{label}</p>
+      <p className="text-magenta mt-1 font-sans text-xl font-semibold tabular-nums sm:text-2xl">
         {value}
       </p>
     </div>
@@ -34,33 +32,29 @@ function StatTile({ label, value }: { label: string; value: string }) {
 function WrappedRanking({ title, entries }: { title: string; entries: WrappedEntry[] }) {
   return (
     <div className="min-w-0 space-y-2">
-      <h4 className="neon-magenta font-mono text-[13px] font-bold tracking-[0.2em] uppercase">
-        {title}
-      </h4>
+      <h4 className="text-muted font-sans text-sm font-semibold">{title}</h4>
       {entries.length === 0 ? (
-        <p className="text-muted font-mono text-xs">No data yet.</p>
+        <p className="text-muted font-sans text-sm">No data yet.</p>
       ) : (
         <ol className="space-y-1">
           {entries.map((entry, index) => (
             <li key={entry.key} className="flex items-center gap-3 py-1.5 text-sm">
               <span
-                className={`w-4 shrink-0 font-mono text-[13px] tabular-nums ${
-                  index === 0 ? "text-accent font-bold" : "text-faint"
+                className={`w-4 shrink-0 font-sans text-xs tabular-nums ${
+                  index === 0 ? "text-magenta font-semibold" : "text-faint"
                 }`}
               >
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="text-ink block truncate font-mono text-xs font-bold">
+                <span className="text-ink block truncate font-sans text-sm font-medium">
                   {entry.label}
                 </span>
                 {entry.sub && (
-                  <span className="text-muted block truncate font-mono text-[13px]">
-                    {entry.sub}
-                  </span>
+                  <span className="text-muted block truncate font-sans text-xs">{entry.sub}</span>
                 )}
               </span>
-              <span className="text-accent shrink-0 font-mono text-[13px] tabular-nums">
+              <span className="text-muted shrink-0 font-sans text-xs tabular-nums">
                 {entry.plays}
               </span>
             </li>
@@ -106,10 +100,8 @@ export function WrappedCard({ username }: { username: string }) {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="chromatic-text text-ink font-display text-lg font-black tracking-[0.06em] uppercase">
-            Wrapped
-          </h2>
-          <p className="text-muted mt-1 font-mono text-[14px]">Your year in music, at a glance.</p>
+          <h2 className="text-ink font-sans text-lg font-semibold">Wrapped</h2>
+          <p className="text-muted mt-1 font-sans text-sm">Your year in music, at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -119,7 +111,7 @@ export function WrappedCard({ username }: { username: string }) {
               setYear(Number(event.target.value));
               setCopied(false);
             }}
-            className="text-accent focus-visible:outline-accent cursor-pointer bg-transparent px-1 py-1 font-mono text-[14px] font-bold outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-ink-2 focus-visible:outline-accent hover:text-magenta cursor-pointer rounded-full bg-transparent px-3 py-1 font-sans text-sm font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {years.map((option) => (
               <option key={option} value={option}>
@@ -147,17 +139,15 @@ export function WrappedCard({ username }: { username: string }) {
       {loading && !data && <LoadingSignal label="Loading wrapped" className="py-4" />}
 
       {error && !data && (
-        <p role="alert" className="text-danger font-mono text-[13px]">
+        <p role="alert" className="text-danger font-sans text-sm">
           {describeError(error)}
         </p>
       )}
 
       {data && data.scrobbles === 0 && (
         <div className="py-6 text-center">
-          <p className="text-ink font-display text-sm font-bold tracking-[0.04em] uppercase">
-            No listens in {data.year}
-          </p>
-          <p className="text-muted mt-1 font-mono text-[14px]">
+          <p className="text-ink font-sans text-sm font-medium">No listens in {data.year}</p>
+          <p className="text-muted mt-1 font-sans text-sm">
             Play some music and your yearly recap will appear here.
           </p>
         </div>
@@ -167,16 +157,12 @@ export function WrappedCard({ username }: { username: string }) {
         <article className="space-y-5">
           <header className="flex items-start justify-between gap-4">
             <div>
-              <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.24em] uppercase">
-                Wrapped {data.year}
-              </p>
-              <h3 className="chromatic-text text-ink font-display mt-1 text-2xl font-black tracking-tight uppercase sm:text-3xl">
+              <p className="text-magenta font-sans text-sm font-medium">Wrapped {data.year}</p>
+              <h3 className="text-ink mt-1 font-sans text-2xl font-semibold sm:text-3xl">
                 Your year in music
               </h3>
             </div>
-            <span className="text-magenta font-mono text-[13px] font-bold tracking-[0.18em] uppercase">
-              Auralus
-            </span>
+            <span className="text-muted font-sans text-sm font-medium">Auralus</span>
           </header>
 
           <div className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">
@@ -215,9 +201,7 @@ export function WrappedCard({ username }: { username: string }) {
             />
 
             <div className="min-w-0 space-y-2">
-              <h4 className="neon-magenta font-mono text-[13px] font-bold tracking-[0.2em] uppercase">
-                Signature moments
-              </h4>
+              <h4 className="text-muted font-sans text-sm font-semibold">Signature moments</h4>
               <dl className="space-y-3 text-sm">
                 {data.busiest_day && (
                   <div>
@@ -260,7 +244,7 @@ export function WrappedCard({ username }: { username: string }) {
             </div>
           </div>
 
-          <p className="text-muted font-mono text-[13px] tracking-[0.16em] uppercase">
+          <p className="text-muted font-sans text-sm">
             {data.unique_tracks} unique {data.unique_tracks === 1 ? "track" : "tracks"} ·{" "}
             {data.unique_artists} {data.unique_artists === 1 ? "artist" : "artists"}
           </p>

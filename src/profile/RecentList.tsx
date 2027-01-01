@@ -26,8 +26,8 @@ export function RecentList({
 
   if (list.error) {
     return (
-      <div role="alert" className="text-danger font-mono text-[13px]">
-        <p className="font-bold tracking-[0.18em] uppercase">History unavailable</p>
+      <div role="alert" className="text-danger font-sans text-sm">
+        <p className="font-semibold">History unavailable</p>
         <p className="text-ink-2 mt-1">{describeError(list.error)}</p>
       </div>
     );
@@ -36,10 +36,8 @@ export function RecentList({
   if (list.items.length === 0) {
     return (
       <div className="py-6 text-center">
-        <p className="text-ink font-display text-xs font-bold tracking-wide uppercase">
-          No listens yet
-        </p>
-        <p className="text-muted mt-1 font-mono text-[13px]">
+        <p className="text-ink font-sans text-sm font-medium">No listens yet</p>
+        <p className="text-muted mt-1 font-sans text-sm">
           Play a track to start building your scrobble timeline.
         </p>
       </div>
@@ -62,10 +60,8 @@ export function RecentList({
                 />
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-ink font-display truncate text-sm font-bold tracking-[0.03em] uppercase">
-                    {item.title}
-                  </p>
-                  <p className="text-muted truncate font-mono text-[14px]">
+                  <p className="text-ink truncate font-sans text-sm font-medium">{item.title}</p>
+                  <p className="text-muted truncate font-sans text-sm">
                     {item.artist}
                     {item.album ? (
                       <>
@@ -76,7 +72,7 @@ export function RecentList({
                   </p>
                 </div>
 
-                <div className="w-32 shrink-0 text-right font-mono text-[14px] tabular-nums">
+                <div className="w-32 shrink-0 text-right font-sans text-sm tabular-nums">
                   <p className="text-ink-2">
                     {formatDuration(item.listened_s)}
                     <span className="text-faint"> / </span>
