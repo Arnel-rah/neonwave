@@ -259,14 +259,10 @@ function PlaylistDetailPanel({
 
   return (
     <main className="h-full min-h-0 min-w-0 flex-1 space-y-5 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
-      <button
-        type="button"
-        onClick={onBack}
-        className="text-muted hover:text-accent inline-flex cursor-pointer items-center gap-1.5 font-mono text-[13px] font-bold tracking-[0.2em] uppercase transition-colors"
-      >
+      <Button type="button" variant="ghost" size="sm" onClick={onBack} className="px-2">
         <ArrowLeft className="h-4 w-4" />
         All playlists
-      </button>
+      </Button>
 
       {loading && !data && <LoadingSignal label="Loading playlist" className="py-2" />}
 
@@ -415,15 +411,17 @@ function PlaylistDetailPanel({
                 <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
                   Cancel
                 </Button>
-                <button
+                <Button
                   type="button"
                   disabled={busy !== null}
+                  variant="surface"
+                  size="sm"
+                  className="text-danger hover:text-danger"
                   onClick={() => void handleDelete()}
-                  className="cyber-cut border-danger/60 bg-danger-soft text-danger hover:border-danger inline-flex min-h-8 cursor-pointer items-center gap-1.5 border px-3.5 font-mono text-[14px] font-bold tracking-[0.1em] uppercase transition-colors hover:bg-[#4a1024] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Confirm delete
-                </button>
+                </Button>
               </span>
             ) : (
               <Button

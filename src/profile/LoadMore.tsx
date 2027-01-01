@@ -22,7 +22,7 @@ export function LoadMore({ hasMore, loading, failed, onClick }: LoadMoreProps) {
           <button
             type="button"
             onClick={onClick}
-            className="text-accent hover:text-magenta cursor-pointer font-mono text-[13px] font-bold tracking-[0.18em] uppercase transition-colors"
+            className="text-accent hover:text-accent-hover cursor-pointer rounded-full px-4 py-2 font-sans text-sm font-medium transition-colors"
           >
             Load more
           </button>

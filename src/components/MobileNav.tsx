@@ -34,7 +34,7 @@ const PRIMARY_SECTION_IDS = new Set<NavSection>(PRIMARY_TABS.map((tab) => tab.id
 const LIVE_ITEMS = MAIN_ITEMS.filter((item) => item.id === "LIVE");
 
 const TAB_BUTTON_CLASS =
-  "focus-visible:outline-accent relative flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-none px-1 font-mono text-[10px] font-bold tracking-[0.1em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]";
+  "focus-visible:outline-accent relative flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl px-1 font-sans text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]";
 
 interface BottomTabBarProps {
   activeSection: NavSection;
@@ -116,12 +116,12 @@ const MobileMenuList: FC<MobileMenuListProps> = ({ items, activeSection, onSelec
             type="button"
             aria-current={isActive ? "page" : undefined}
             onClick={() => onSelect(item.id)}
-            className={`focus-visible:outline-accent flex min-h-14 w-full cursor-pointer items-center gap-3 px-1 font-mono text-sm tracking-[0.06em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${
+            className={`focus-visible:outline-accent flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl px-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] ${
               isActive ? "text-accent font-bold" : "text-ink-2 hover:text-ink"
             }`}
           >
             <span
-              className={`flex h-9 w-9 shrink-0 items-center justify-center border ${
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
                 isActive ? "border-accent/60 text-accent" : "border-line text-muted"
               }`}
             >
@@ -278,7 +278,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
                   </div>
                   <a
                     href={`/u/${user.username}`}
-                    className="border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex min-h-10 items-center border px-3 font-mono text-[12px] font-bold tracking-[0.1em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="text-accent hover:text-magenta focus-visible:outline-accent inline-flex min-h-10 items-center rounded-full px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                     Profile
                   </a>
@@ -286,7 +286,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="focus-visible:outline-accent text-muted hover:text-danger flex min-h-11 w-full cursor-pointer items-center gap-3 px-1 font-mono text-[13px] font-bold tracking-[0.08em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                  className="focus-visible:outline-accent text-muted hover:text-danger flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-2 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   Sign out
@@ -305,7 +305,7 @@ export const MobileMoreSheet: FC<MobileMoreSheetProps> = ({
                 <button
                   type="button"
                   onClick={onLogin}
-                  className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 border px-3 font-mono text-[13px] font-bold tracking-[0.12em] uppercase transition-colors hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="text-accent hover:text-magenta focus-visible:outline-accent inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
                   Sign in

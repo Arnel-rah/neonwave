@@ -205,7 +205,7 @@ export const MainView: React.FC<MainViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectTrack(track)}
-                        className="group focus-visible:outline-accent hover:bg-surface/70 flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
+                        className="group focus-visible:outline-accent flex w-full cursor-pointer items-center gap-3.5 rounded-xl px-2 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
                       >
                         <Cover
                           url={track.coverUrl}

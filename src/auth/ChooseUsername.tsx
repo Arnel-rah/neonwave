@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 
+import { Button } from "../components/ui/Button";
 import { ApiError } from "../lib/api";
 import { clearSignupToken } from "../lib/session";
 import { useAuth } from "./AuthContext";
@@ -124,19 +125,15 @@ export function ChooseUsername() {
             <p className="text-warning font-mono text-[14px]">Your signup session has expired.</p>
             <a
               href="/login"
-              className="border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink block w-full rounded-none border px-3.5 py-2.5 text-center font-mono text-sm font-bold tracking-[0.1em] uppercase transition-colors hover:bg-[#0a3d50]"
+              className="text-accent hover:text-magenta block w-full rounded-full px-4 py-2.5 text-center font-sans text-sm font-semibold transition-colors"
             >
               Sign in again
             </a>
           </div>
         ) : (
-          <button
-            type="submit"
-            disabled={!valid || submitting}
-            className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink focus-visible:outline-accent w-full cursor-pointer rounded-none border px-4 py-2.5 font-mono text-sm font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors duration-150 hover:bg-[#0a3d50] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-          >
+          <Button type="submit" disabled={!valid || submitting} className="w-full">
             {submitting ? "Creating account…" : "Create my account"}
-          </button>
+          </Button>
         )}
       </form>
     </main>

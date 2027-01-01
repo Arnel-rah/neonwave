@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import { LoadingSignal } from "../components/ui/LoadingSignal";
+import { Button } from "../components/ui/Button";
+import { IconButton } from "../components/ui/IconButton";
 import { syncSharedPlaylistParam } from "../library/discoverLink";
 import { mapJamendoTracks, useJamendoTracks, useJamendoTrends } from "../library/jamendo";
 import { playlistTrackToTrack, tracksMatch } from "../library/trackMapping";
@@ -166,14 +168,10 @@ function PublicPlaylistDetail({
 
   return (
     <main className="h-full min-h-0 min-w-0 flex-1 space-y-7 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
-      <button
-        type="button"
-        onClick={onBack}
-        className="text-muted hover:text-accent inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs tracking-[0.14em] uppercase transition-colors"
-      >
+      <Button type="button" variant="ghost" size="sm" onClick={onBack} className="px-2">
         <ArrowLeft className="h-4 w-4" />
         All playlists
-      </button>
+      </Button>
 
       {loading && !data && <LoadingSignal label="Loading playlist" className="py-2" />}
 
@@ -220,23 +218,19 @@ function PublicPlaylistDetail({
             </div>
 
             <div className="flex items-center gap-2.5">
-              <button
+              <Button
                 type="button"
+                size="sm"
                 disabled={tracks.length === 0}
                 onClick={() => onPlayQueue(tracks, 0)}
-                className="bg-accent-soft text-accent ring-accent/50 hover:ring-accent hover:text-ink inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold tracking-[0.1em] uppercase ring-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 Play all
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleShare()}
-                className="text-ink-2 hover:text-magenta hover:ring-magenta/50 inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-xs font-bold tracking-[0.1em] uppercase ring-1 ring-white/10 transition-colors"
-              >
+              </Button>
+              <Button type="button" variant="surface" size="sm" onClick={() => void handleShare()}>
                 <Share2 className="h-3.5 w-3.5" />
                 {copied ? "Copied" : "Share"}
-              </button>
+              </Button>
             </div>
           </header>
 
@@ -403,29 +397,33 @@ export function DiscoverView({
               aria-label="Track source"
               className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.14em] uppercase"
             >
-              <button
+              <Button
                 type="button"
                 aria-pressed={activeSource === "jamendo"}
+                variant="ghost"
+                size="sm"
                 onClick={() => setSource("jamendo")}
-                className={`cursor-pointer transition-colors ${
+                className={`${
                   activeSource === "jamendo" ? "neon-cyan" : "text-muted hover:text-ink"
                 }`}
               >
                 Jamendo
-              </button>
+              </Button>
               <span aria-hidden="true" className="text-faint">
                 /
               </span>
-              <button
+              <Button
                 type="button"
                 aria-pressed={activeSource === "youtube"}
+                variant="ghost"
+                size="sm"
                 onClick={() => setSource("youtube")}
-                className={`cursor-pointer transition-colors ${
+                className={`${
                   activeSource === "youtube" ? "neon-magenta" : "text-muted hover:text-ink"
                 }`}
               >
                 YouTube
-              </button>
+              </Button>
             </div>
           )}
 
@@ -441,26 +439,26 @@ export function DiscoverView({
               }
             />
             {activeSearch && (
-              <button
+              <IconButton
                 type="button"
                 onClick={clearSearch}
                 aria-label={`Clear ${activeSource === "youtube" ? "YouTube" : "Jamendo"} search`}
-                className="text-muted hover:text-magenta shrink-0 cursor-pointer transition-colors"
+                className="hover:text-magenta shrink-0 p-1.5"
               >
                 <X className="h-4 w-4" />
-              </button>
+              </IconButton>
             )}
           </div>
 
-          <button
+          <IconButton
             type="button"
             onClick={() => setRefreshToken((value) => value + 1)}
             aria-label="Refresh Discover"
             title="Refresh"
-            className="text-muted hover:text-accent inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors"
+            className="hover:text-accent h-9 w-9 shrink-0"
           >
             <RefreshCw className="h-4 w-4" />
-          </button>
+          </IconButton>
         </div>
       </header>
 
@@ -484,13 +482,15 @@ export function DiscoverView({
           {activeSource === "jamendo" &&
             trimmedJamendoQuery &&
             jamendoTracks.length > JAMENDO_INITIAL_LIMIT && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowAllJamendo((prev) => !prev)}
-                className="text-accent hover:text-magenta cursor-pointer font-mono text-xs font-bold tracking-[0.12em] uppercase transition-colors"
+                className="text-accent hover:text-magenta"
               >
                 {showAllJamendo ? "Show less" : `Show all (${jamendoTracks.length})`}
-              </button>
+              </Button>
             )}
         </div>
 
@@ -585,13 +585,15 @@ export function DiscoverView({
           </h2>
 
           {allPlaylists.length > PLAYLISTS_INITIAL_LIMIT && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={() => setShowAllPlaylists((prev) => !prev)}
-              className="text-accent hover:text-magenta cursor-pointer font-mono text-xs font-bold tracking-[0.12em] uppercase transition-colors"
+              className="text-accent hover:text-magenta"
             >
               {showAllPlaylists ? "Show less" : `Show all (${allPlaylists.length})`}
-            </button>
+            </Button>
           )}
         </div>
 

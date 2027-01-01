@@ -30,7 +30,7 @@ const ProfileBlock: FC<ProfileBlockProps> = ({ user, authStatus, onLogin }) => {
         <button
           type="button"
           onClick={onLogin}
-          className="border-accent/35 bg-accent-soft/70 text-accent hover:border-accent hover:bg-accent-soft focus-visible:outline-accent inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-accent hover:text-magenta focus-visible:outline-accent inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-transparent px-4 font-sans text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
           Sign in

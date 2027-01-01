@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Globe, Play } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
+import { Button } from "../components/ui/Button";
 import { LoadingSignal } from "../components/ui/LoadingSignal";
 import type { PlaylistSummary } from "../types/library";
 import type { Period, Profile, Stats } from "../types/profile";
@@ -78,18 +79,18 @@ function StatsPanel({ username }: { username: string }) {
           {PERIODS.map((option) => {
             const active = option.id === period;
             return (
-              <button
+              <Button
                 key={option.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
-                className={`cursor-pointer px-2 py-1 font-mono text-[13px] font-bold tracking-[0.1em] uppercase transition-colors ${
-                  active ? "text-accent" : "text-muted hover:text-magenta"
-                }`}
+                variant="ghost"
+                size="sm"
+                className={`${active ? "text-accent" : "text-muted hover:text-magenta"}`}
               >
                 {option.label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -356,7 +357,7 @@ function ProfileAction({ profile, onChanged }: { profile: Profile; onChanged: ()
     return (
       <a
         href="/login"
-        className="cyber-cut border-accent/50 bg-accent-soft text-accent hover:border-accent hover:text-ink border px-4 py-2 font-mono text-[14px] font-bold tracking-[0.1em] uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:bg-[#0a3d50]"
+        className="text-accent hover:text-magenta rounded-full px-4 py-2 font-sans text-sm font-semibold transition-colors"
       >
         Sign in to follow
       </a>

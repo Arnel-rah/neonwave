@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Check, Copy, Link2, RefreshCw, Trash2, Upload } from "lucide-react";
 
 import { useAuth } from "../auth/AuthContext";
+import { Button } from "../components/ui/Button";
 import { LoadingSignal } from "../components/ui/LoadingSignal";
 import { api, apiRootUrl, ApiError } from "../lib/api";
 import type {
@@ -16,10 +17,10 @@ import { formatDateTime } from "./format";
 import { useApi } from "./useApi";
 
 const secondaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-none border border-line bg-subtle px-3.5 py-2 font-mono text-[13px] font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:border-magenta hover:text-magenta disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent bg-transparent px-4 py-2 font-sans text-sm font-medium text-ink-2 transition-colors hover:text-magenta disabled:cursor-not-allowed disabled:opacity-50";
 
 const primaryButton =
-  "cyber-cut inline-flex cursor-pointer items-center justify-center gap-1.5 border border-accent/50 bg-accent-soft px-3.5 py-2 font-mono text-[14px] font-bold tracking-[0.1em] text-accent uppercase shadow-[0_0_14px_rgba(0,240,255,0.12)] transition-colors hover:border-accent hover:bg-[#0a3d50] hover:text-ink disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent bg-transparent px-4 py-2 font-sans text-sm font-semibold text-accent transition-colors hover:text-magenta disabled:cursor-not-allowed disabled:opacity-50";
 
 const inputClass =
   "w-full border-b border-line bg-transparent px-0 py-2 font-mono text-xs text-ink transition-colors outline-none placeholder:text-faint focus:border-accent";
@@ -356,13 +357,15 @@ export function InteropPanel({ embedded = false }: { embedded?: boolean } = {}) 
                   {tokenLabel(newToken)}
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
                 onClick={() => setNewToken(null)}
-                className="text-muted hover:text-magenta cursor-pointer font-mono text-[13px] font-bold tracking-[0.12em] uppercase transition-colors"
+                variant="ghost"
+                size="sm"
+                className="text-muted hover:text-magenta"
               >
                 Dismiss
-              </button>
+              </Button>
             </div>
             <div className="mt-2 flex items-center gap-2">
               <code className="text-accent min-w-0 flex-1 font-mono text-xs break-all">

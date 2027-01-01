@@ -523,7 +523,7 @@ export default function App({ active = true }: { active?: boolean }) {
             <button
               type="button"
               onClick={() => setEngineError(null)}
-              className="text-danger focus-visible:outline-accent cursor-pointer rounded-none font-mono text-[13px] font-bold tracking-[0.16em] uppercase hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="text-danger hover:text-danger/80 focus-visible:outline-accent cursor-pointer rounded-full px-2 py-1 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Dismiss
             </button>
