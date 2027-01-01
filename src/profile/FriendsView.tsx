@@ -24,19 +24,19 @@ function ProfileAvatar({ profile }: { profile: ProfileCard }) {
       href={`/u/${profile.username}`}
       title={label}
       aria-label={`Profile: @${profile.username}`}
-      className="border-magenta bg-subtle hover:border-accent focus-visible:outline-accent relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="group border-line-soft bg-subtle hover:border-accent focus-visible:outline-accent relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {profile.avatar_url ? (
         <img
           src={profile.avatar_url}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="text-magenta group-hover:text-accent font-display text-lg font-bold uppercase transition-colors"
+          className="text-magenta group-hover:text-accent font-display text-xl font-black uppercase transition-colors"
         >
           {profile.username.slice(0, 1)}
         </span>
@@ -55,20 +55,20 @@ function PersonCard({
   onChanged: () => void;
 }) {
   return (
-    <li className="group">
-      <div className="flex items-center gap-3.5 py-2">
+    <li>
+      <article className="border-line-soft bg-surface/70 hover:border-accent/35 cyber-cut hover:bg-subtle/35 flex h-full items-center gap-3.5 border p-3.5 transition-all duration-200">
         <ProfileAvatar profile={profile} />
         <div className="min-w-0 flex-1">
           <a
             href={`/u/${profile.username}`}
-            className="text-ink hover:text-magenta font-display block truncate text-xs font-bold tracking-[0.04em] uppercase transition-colors"
+            className="text-ink hover:text-accent font-display block truncate text-sm font-bold tracking-[0.04em] uppercase transition-colors"
           >
             {profile.display_name ?? profile.username}
           </a>
-          <p className="text-muted mt-1 truncate font-mono text-[14px]">@{profile.username}</p>
+          <p className="text-muted mt-1 truncate font-mono text-[13px]">@{profile.username}</p>
         </div>
         <FollowButton username={profile.username} following={following} onChanged={onChanged} />
-      </div>
+      </article>
     </li>
   );
 }
@@ -79,30 +79,29 @@ function PeopleSection({
   profiles,
   following,
   onChanged,
+  headingId,
 }: {
   title: string;
   subtitle: string;
   profiles: ProfileCard[];
   following: boolean;
   onChanged: () => void;
+  headingId: string;
 }) {
   return (
-    <section aria-labelledby="friends-people-heading" className="space-y-4">
+    <section aria-labelledby={headingId} className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2
-            id="friends-people-heading"
-            className="neon-cyan font-display text-base font-extrabold tracking-[0.12em] uppercase"
-          >
+          <h2 id={headingId} className="text-ink font-display text-xl font-bold tracking-[0.04em]">
             {title}
           </h2>
-          <p className="text-muted mt-1 font-mono text-[14px]">{subtitle}</p>
+          <p className="text-muted mt-1 font-mono text-[13px]">{subtitle}</p>
         </div>
-        <span className="text-magenta font-mono text-[13px] font-bold tabular-nums">
-          {profiles.length}
+        <span className="border-line-soft bg-surface text-magenta shrink-0 rounded-full border px-3 py-1 font-mono text-[12px] font-bold tabular-nums">
+          {String(profiles.length).padStart(2, "0")}
         </span>
       </div>
-      <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {profiles.map((profile) => (
           <PersonCard
             key={profile.username}
@@ -117,17 +116,38 @@ function PeopleSection({
 }
 
 function PeopleSkeleton() {
-  return <LoadingSignal label="Loading people" className="py-4" />;
+  return (
+    <section aria-label="Loading people" className="space-y-4">
+      <LoadingSignal label="Loading people" className="py-2" />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        {[0, 1, 2].map((item) => (
+          <div
+            key={item}
+            className="border-line-soft bg-surface/70 cyber-cut flex items-center gap-3.5 border p-3.5"
+          >
+            <div className="bg-subtle h-16 w-16 shrink-0 animate-pulse rounded-2xl" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="bg-subtle h-3 w-24 animate-pulse rounded" />
+              <div className="bg-line-soft h-2.5 w-16 animate-pulse rounded" />
+            </div>
+            <div className="bg-subtle h-9 w-20 animate-pulse rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function EmptyState() {
   return (
-    <section className="py-10 text-center">
-      <Users className="text-magenta mx-auto h-6 w-6" aria-hidden="true" />
-      <h2 className="text-ink font-display mt-4 text-lg font-bold tracking-[0.08em] uppercase">
+    <section className="border-line-soft bg-surface/50 cyber-cut px-5 py-12 text-center">
+      <span className="border-magenta bg-magenta-soft text-magenta mx-auto flex h-14 w-14 items-center justify-center rounded-full border">
+        <Users className="h-6 w-6" aria-hidden="true" />
+      </span>
+      <h2 className="text-ink font-display mt-4 text-lg font-bold tracking-[0.06em] uppercase">
         No one here yet
       </h2>
-      <p className="text-muted mx-auto mt-2 max-w-sm font-mono text-xs leading-relaxed">
+      <p className="text-muted mx-auto mt-2 max-w-sm font-mono text-[13px] leading-relaxed">
         When you follow someone, they will appear in your circle. Public profiles will show up here
         as suggestions.
       </p>
@@ -148,15 +168,15 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
 
   return (
     <main className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto bg-transparent px-4 py-4 font-sans sm:px-7 sm:py-6">
-      <div className="mx-auto max-w-4xl space-y-7">
+      <div className="mx-auto max-w-6xl space-y-7">
         <header>
-          <p className="neon-magenta font-mono text-[13px] font-bold tracking-[0.28em] uppercase">
+          <p className="neon-magenta font-mono text-[12px] font-bold tracking-[0.28em] uppercase">
             Signal network
           </p>
-          <h1 className="chromatic-text text-ink font-display mt-1 text-3xl font-black tracking-tight uppercase">
+          <h1 className="chromatic-text text-ink font-display mt-1 text-3xl font-black tracking-tight sm:text-4xl">
             Friends
           </h1>
-          <p className="text-muted mt-2 max-w-md font-mono text-xs leading-relaxed">
+          <p className="text-muted mt-2 max-w-lg font-mono text-[13px] leading-relaxed">
             Follow people you trust and keep up with what they are listening to.
           </p>
         </header>
@@ -181,21 +201,35 @@ export function FriendsView({ authStatus, signedIn, onLogin }: FriendsViewProps)
         ) : friendsApi.loading ? (
           <PeopleSkeleton />
         ) : friendsApi.error ? (
-          <p role="alert" className="text-danger font-mono text-[13px]">
+          <section
+            role="alert"
+            className="border-danger/50 bg-danger-soft text-danger cyber-cut border px-5 py-4 font-mono text-[13px]"
+          >
             Could not load friends. Please try again in a moment.
-          </p>
+          </section>
         ) : hasFriends || suggestions.length > 0 ? (
-          <PeopleSection
-            title={hasFriends ? "Your friends" : "People you may know"}
-            subtitle={
-              hasFriends
-                ? "People you follow on Neon Wave."
-                : "Public profiles you might want to follow."
-            }
-            profiles={hasFriends ? friends : suggestions}
-            following={hasFriends}
-            onChanged={refreshFriends}
-          />
+          <div className="space-y-8">
+            {hasFriends && (
+              <PeopleSection
+                title="Your friends"
+                subtitle="People you follow on Neon Wave."
+                profiles={friends}
+                following
+                onChanged={refreshFriends}
+                headingId="friends-list-heading"
+              />
+            )}
+            {suggestions.length > 0 && (
+              <PeopleSection
+                title="People you may know"
+                subtitle="Public profiles you might want to follow."
+                profiles={suggestions}
+                following={false}
+                onChanged={refreshFriends}
+                headingId="friends-suggestions-heading"
+              />
+            )}
+          </div>
         ) : (
           <EmptyState />
         )}
