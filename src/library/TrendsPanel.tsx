@@ -31,12 +31,10 @@ function plural(count: number, singular: string, pluralForm = `${singular}s`): s
 function PlaysStat({ plays }: { plays: number }) {
   return (
     <span className="shrink-0 text-right">
-      <span className="text-ink block font-mono text-sm font-bold tabular-nums">
+      <span className="text-ink block font-sans text-sm font-semibold tabular-nums">
         {formatCount(plays)}
       </span>
-      <span className="text-muted block font-mono text-[13px] tracking-[0.12em] uppercase">
-        {plays === 1 ? "play" : "plays"}
-      </span>
+      <span className="text-muted block font-sans text-xs">{plays === 1 ? "play" : "plays"}</span>
     </span>
   );
 }
@@ -44,8 +42,8 @@ function PlaysStat({ plays }: { plays: number }) {
 function RankNumber({ index }: { index: number }) {
   return (
     <span
-      className={`w-5 shrink-0 font-mono text-[13px] font-bold tabular-nums ${
-        index === 0 ? "text-accent" : "text-faint"
+      className={`w-5 shrink-0 font-sans text-xs font-medium tabular-nums ${
+        index === 0 ? "text-magenta" : "text-faint"
       }`}
     >
       {String(index + 1).padStart(2, "0")}
@@ -57,8 +55,8 @@ function ArtistBadge({ artist, highlight }: { artist: string; highlight: boolean
   return (
     <span
       aria-hidden="true"
-      className={`font-display flex h-8 w-8 shrink-0 items-center justify-center text-[13px] font-bold tracking-tight uppercase ${
-        highlight ? "text-accent" : "text-magenta"
+      className={`flex h-8 w-8 shrink-0 items-center justify-center font-sans text-xs font-semibold ${
+        highlight ? "text-magenta" : "text-muted"
       }`}
     >
       {artistInitials(artist)}
@@ -77,11 +75,9 @@ function RankingPanel({
 }) {
   return (
     <article className="min-w-0 space-y-2">
-      <h3 className="text-magenta font-mono text-[13px] font-bold tracking-[0.2em] uppercase">
-        {title}
-      </h3>
+      <h3 className="text-muted font-sans text-sm font-semibold">{title}</h3>
       {empty ? (
-        <p className="text-muted py-2 font-mono text-[14px]">No listens yet.</p>
+        <p className="text-muted py-2 font-sans text-sm">No listens yet.</p>
       ) : (
         <ol className="space-y-1">{children}</ol>
       )}
@@ -97,10 +93,8 @@ function ArtistsRanking({ artists }: { artists: TrendArtist[] }) {
           <RankNumber index={index} />
           <ArtistBadge artist={entry.artist} highlight={index === 0} />
           <div className="min-w-0 flex-1">
-            <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
-              {entry.artist}
-            </p>
-            <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
+            <p className="text-ink truncate font-sans text-sm font-medium">{entry.artist}</p>
+            <p className="text-muted mt-0.5 truncate font-sans text-xs">
               {plural(entry.listeners, "listener")} · {formatMinutes(entry.minutes)}
             </p>
           </div>
@@ -119,10 +113,8 @@ function AlbumsRanking({ albums }: { albums: TrendAlbum[] }) {
           <RankNumber index={index} />
           <Cover url={entry.cover_url} alt={entry.album} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
-            <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
-              {entry.album}
-            </p>
-            <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
+            <p className="text-ink truncate font-sans text-sm font-medium">{entry.album}</p>
+            <p className="text-muted mt-0.5 truncate font-sans text-xs">
               {entry.artist} · {plural(entry.listeners, "listener")}
             </p>
           </div>
@@ -141,10 +133,8 @@ function TracksRanking({ tracks }: { tracks: TrendTrack[] }) {
           <RankNumber index={index} />
           <Cover url={entry.cover_url} alt={entry.title} className="h-10 w-10" />
           <div className="min-w-0 flex-1">
-            <p className="text-ink font-display truncate text-xs font-bold tracking-[0.03em] uppercase">
-              {entry.title}
-            </p>
-            <p className="text-muted mt-0.5 truncate font-mono text-[13px]">
+            <p className="text-ink truncate font-sans text-sm font-medium">{entry.title}</p>
+            <p className="text-muted mt-0.5 truncate font-sans text-xs">
               {entry.artist}
               {entry.album ? ` · ${entry.album}` : ""}
             </p>
@@ -185,14 +175,11 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
         <div>
           <div className="flex items-center gap-2">
             <TrendingUp className="text-magenta h-5 w-5" aria-hidden="true" />
-            <h2
-              id="public-trends-heading"
-              className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase"
-            >
+            <h2 id="public-trends-heading" className="text-ink font-sans text-xl font-semibold">
               Public trends
             </h2>
           </div>
-          <p className="text-muted mt-1 font-mono text-[14px]">
+          <p className="text-muted mt-1 font-sans text-sm">
             What public profiles are listening to across Auralus.
           </p>
         </div>
@@ -207,7 +194,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
                 aria-selected={active}
                 onClick={() => selectPeriod(option.id)}
                 className={`cursor-pointer rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors ${
-                  active ? "text-accent" : "text-muted hover:text-magenta"
+                  active ? "text-magenta" : "text-muted hover:text-ink"
                 }`}
               >
                 {option.label}
@@ -220,7 +207,7 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
       {loading && !data && <TrendsSkeleton />}
 
       {error && (
-        <p role="alert" className="text-danger font-mono text-[13px]">
+        <p role="alert" className="text-danger font-sans text-sm">
           {describeError(error)}
         </p>
       )}
@@ -228,10 +215,10 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
       {data && data.scrobbles === 0 && (
         <div className="py-8 text-center">
           <TrendingUp className="text-magenta mx-auto h-6 w-6" aria-hidden="true" />
-          <p className="text-ink font-display mt-3 text-sm font-bold tracking-wider uppercase">
+          <p className="text-ink mt-3 font-sans text-sm font-medium">
             No public listens in this period
           </p>
-          <p className="text-muted mt-1 font-mono text-[13px]">
+          <p className="text-muted mt-1 font-sans text-sm">
             Public profiles will shape these trends as they scrobble.
           </p>
         </div>
@@ -241,17 +228,15 @@ export function TrendsPanel({ refreshToken = 0 }: { refreshToken?: number }) {
         <>
           <dl className="flex flex-wrap gap-x-10 gap-y-4">
             {[
-              { label: "Listens", value: data.scrobbles, accent: "text-accent" },
+              { label: "Listens", value: data.scrobbles, accent: "text-magenta" },
               { label: "Listeners", value: data.listeners, accent: "text-ink" },
               { label: "Artists", value: data.artists, accent: "text-ink" },
               { label: "Albums", value: data.albums, accent: "text-ink" },
             ].map((metric) => (
               <div key={metric.label}>
-                <dt className="text-muted font-mono text-[13px] font-bold tracking-[0.16em] uppercase">
-                  {metric.label}
-                </dt>
+                <dt className="text-muted font-sans text-xs font-medium">{metric.label}</dt>
                 <dd
-                  className={`font-display mt-1 text-2xl font-black tracking-tight tabular-nums ${metric.accent}`}
+                  className={`mt-1 font-sans text-2xl font-semibold tabular-nums ${metric.accent}`}
                 >
                   {formatCount(metric.value)}
                 </dd>
