@@ -179,13 +179,8 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
                         }
                       : { ...SPRING, delay: idx * 0.012 }
                 }
-                whileHover={{ scaleY: 1.12 }}
-                className={`flex-1 rounded-none transition-colors duration-200 ${
-                  isPlayed
-                    ? "bg-accent shadow-[0_0_6px_rgba(0,240,255,0.65)]"
-                    : isPreview
-                      ? "bg-magenta/60"
-                      : "bg-line"
+                className={`flex-1 rounded-full transition-colors duration-200 ${
+                  isPlayed ? "bg-accent" : isPreview ? "bg-magenta/60" : "bg-line-soft"
                 }`}
               />
             );
@@ -193,7 +188,7 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         </div>
         {hoverRatio !== null && (
           <div
-            className="border-line bg-page text-accent pointer-events-none absolute -top-7 z-10 -translate-x-1/2 rounded-none border px-2 py-0.5 font-mono text-[13px] font-medium tabular-nums shadow-[0_0_12px_rgba(0,240,255,0.25)]"
+            className="bg-page/95 text-ink-2 pointer-events-none absolute -top-7 z-10 -translate-x-1/2 rounded-full px-3 py-1 font-sans text-xs font-medium tabular-nums shadow-sm backdrop-blur-xl"
             style={{ left: `${clamp(hoverRatio * 100, 6, 94)}%` }}
           >
             {formatDuration(Math.round(hoverRatio * safeDuration))}
@@ -201,8 +196,8 @@ const WaveformScrubber: FC<WaveformScrubberProps> = ({
         )}
       </div>
 
-      <div className="text-muted flex items-center justify-between font-mono text-xs font-medium tabular-nums">
-        <span className="text-accent">{formatDuration(currentTime)}</span>
+      <div className="text-muted flex items-center justify-between font-sans text-xs font-medium tabular-nums">
+        <span className="text-ink-2">{formatDuration(currentTime)}</span>
         <span>{formatDuration(safeDuration)}</span>
       </div>
     </div>
@@ -223,7 +218,7 @@ interface TransportControlsProps {
 const tap = { scale: 0.88 };
 
 const SKIP_BUTTON_CLASS =
-  "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-150 hover:text-magenta focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+  "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-muted transition-colors duration-150 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
 const TransportControls: FC<TransportControlsProps> = ({
   isPlaying,
@@ -266,9 +261,7 @@ const TransportControls: FC<TransportControlsProps> = ({
           onClick={onTogglePlay}
           whileTap={{ scale: 0.92 }}
           transition={SPRING}
-          className={`focus-visible:ring-accent/60 relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 ${
-            isPlaying ? "text-accent hover:text-accent-hover" : "text-magenta hover:text-magenta/80"
-          }`}
+          className="text-magenta hover:text-accent focus-visible:ring-accent/60 relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
@@ -315,7 +308,7 @@ const TransportControls: FC<TransportControlsProps> = ({
                 animate={{ scale: 1 }}
                 exit={{ scale: 0 }}
                 transition={SPRING}
-                className="bg-magenta absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-none font-mono text-[13px] leading-none font-bold text-[#100318]"
+                className="bg-magenta text-page absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full font-sans text-[10px] leading-none font-bold"
               >
                 1
               </motion.span>
@@ -357,11 +350,9 @@ const NextSongsList = memo(function NextSongsList({
       aria-label="Next songs"
       className="min-h-0 space-y-3 [@media(max-height:600px)]:space-y-2"
     >
-      <div className="border-line flex items-end justify-between border-b pb-2">
-        <h3 className="neon-cyan font-display text-[14px] font-extrabold tracking-[0.2em] uppercase">
-          Next Songs
-        </h3>
-        <span className="text-magenta font-mono text-[13px] font-bold tabular-nums">
+      <div className="flex items-center justify-between pb-2">
+        <h3 className="text-muted font-sans text-sm font-semibold">Next songs</h3>
+        <span className="text-muted font-sans text-sm font-medium tabular-nums">
           {String(tracks.length).padStart(2, "0")}
         </span>
       </div>
@@ -379,9 +370,7 @@ const NextSongsList = memo(function NextSongsList({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -16 }}
                 transition={{ ...SPRING, delay: Math.min(idx, 6) * 0.025 }}
-                className={`group flex w-full items-center justify-between gap-1.5 border-l-2 p-1.5 transition-colors [@media(max-height:600px)]:p-1 ${
-                  isCurrent ? "border-accent bg-accent-soft" : "border-transparent"
-                }`}
+                className="group flex w-full items-center justify-between gap-1.5 rounded-xl p-1.5 transition-colors [@media(max-height:600px)]:p-1"
               >
                 <button
                   type="button"
@@ -390,8 +379,8 @@ const NextSongsList = memo(function NextSongsList({
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
-                      className={`w-4 shrink-0 font-mono text-[14px] tabular-nums ${
-                        isCurrent ? "text-accent" : "text-faint"
+                      className={`w-4 shrink-0 font-sans text-xs tabular-nums ${
+                        isCurrent ? "text-magenta" : "text-faint"
                       }`}
                     >
                       {String(idx + 1).padStart(2, "0")}
@@ -409,13 +398,13 @@ const NextSongsList = memo(function NextSongsList({
 
                     <div className="min-w-0">
                       <p
-                        className={`font-display truncate text-xs leading-snug font-bold tracking-[0.02em] uppercase [@media(max-height:600px)]:text-[14px] ${
-                          isCurrent ? "neon-cyan" : "text-ink group-hover:text-magenta"
+                        className={`truncate font-sans text-sm leading-snug font-medium [@media(max-height:600px)]:text-sm ${
+                          isCurrent ? "text-magenta" : "text-ink group-hover:text-magenta"
                         }`}
                       >
                         {track.title}
                       </p>
-                      <p className="text-muted truncate text-xs leading-snug [@media(max-height:600px)]:text-[14px]">
+                      <p className="text-muted truncate font-sans text-xs leading-snug">
                         {track.artist}
                       </p>
                     </div>
@@ -424,7 +413,7 @@ const NextSongsList = memo(function NextSongsList({
                   {isCurrent && isPlaying ? (
                     <PlayingBars className="h-3.5 shrink-0" />
                   ) : (
-                    <span className="text-muted shrink-0 font-mono text-xs tabular-nums [@media(max-height:600px)]:text-[14px]">
+                    <span className="text-muted shrink-0 font-sans text-xs tabular-nums">
                       {formatDuration(track.duration)}
                     </span>
                   )}
@@ -486,7 +475,7 @@ const NextSongsList = memo(function NextSongsList({
           onClick={() =>
             setVisibleCount((count) => Math.min(tracks.length, count + NEXT_SONGS_PAGE_SIZE))
           }
-          className="text-muted hover:text-accent w-full cursor-pointer rounded-full py-2 text-center font-sans text-sm font-medium transition-colors"
+          className="text-muted hover:text-ink w-full cursor-pointer rounded-full py-2 text-center font-sans text-sm font-medium transition-colors"
         >
           Show {Math.min(NEXT_SONGS_PAGE_SIZE, remaining)} more ({remaining} left)
         </button>
@@ -600,13 +589,11 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
         variants={container}
         initial="hidden"
         animate="show"
-        className="border-line-soft bg-page/45 hidden h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden border-l px-5 py-5 font-sans select-none lg:flex xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
+        className="border-line-soft bg-page/95 hidden h-full min-h-0 w-76 shrink-0 flex-col gap-4 overflow-hidden border-l px-5 py-5 font-sans backdrop-blur-xl select-none lg:flex xl:w-84 [@media(max-height:600px)]:gap-2 [@media(max-height:600px)]:px-4 [@media(max-height:600px)]:py-3"
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
-            <h2 className="neon-cyan font-display text-[14px] font-extrabold tracking-[0.2em] uppercase">
-              Now Playing
-            </h2>
+            <h2 className="text-muted font-sans text-sm font-semibold">Now playing</h2>
             <div className="flex items-center gap-0.5">
               <PlayerActionButtons
                 isPlaying={isPlaying}
@@ -623,11 +610,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
           </motion.div>
 
           <motion.div variants={item} className="relative flex justify-center px-1">
-            <motion.div
-              animate={{ scale: isPlaying ? 1 : 0.98 }}
-              transition={{ type: "spring", stiffness: 180, damping: 20 }}
-              className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden rounded-xl border [@media(max-height:600px)]:max-w-[16vh]"
-            >
+            <motion.div className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden rounded-xl border [@media(max-height:600px)]:max-w-[16vh]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
                   key={currentTrack.id}
@@ -652,10 +635,10 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.22 }}
               >
-                <h3 className="chromatic-text text-ink font-display truncate text-base font-black tracking-tight uppercase">
+                <h3 className="text-ink truncate font-sans text-base font-semibold">
                   {currentTrack.title}
                 </h3>
-                <p className="text-muted mt-1 truncate font-mono text-xs">{currentTrack.artist}</p>
+                <p className="text-muted mt-1 truncate font-sans text-sm">{currentTrack.artist}</p>
               </motion.div>
             </AnimatePresence>
           </motion.div>
@@ -756,10 +739,8 @@ export const MobilePlayerSheet: FC<MobilePlayerSheetProps> = ({
             <ChevronDown className="h-5 w-5" />
           </IconButton>
           <div className="min-w-0 text-center">
-            <p className="text-faint font-mono text-[10px] font-bold tracking-[0.22em] uppercase">
-              Now playing
-            </p>
-            <p className="text-ink-2 font-display truncate text-xs font-bold tracking-[0.06em] uppercase">
+            <p className="text-muted font-sans text-sm font-semibold">Now playing</p>
+            <p className="text-ink-2 truncate font-sans text-xs font-medium">
               {currentTrack.album || "Auralis"}
             </p>
           </div>
@@ -779,11 +760,7 @@ export const MobilePlayerSheet: FC<MobilePlayerSheetProps> = ({
 
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex shrink-0 justify-center px-1">
-            <motion.div
-              animate={{ scale: isPlaying ? 1 : 0.97 }}
-              transition={{ type: "spring", stiffness: 180, damping: 20 }}
-              className="cyber-scanlines bg-subtle relative aspect-square w-full max-w-[min(76vw,300px)] overflow-hidden"
-            >
+            <motion.div className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(76vw,300px)] overflow-hidden rounded-xl border">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
                   key={currentTrack.id}
@@ -808,10 +785,10 @@ export const MobilePlayerSheet: FC<MobilePlayerSheetProps> = ({
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.22 }}
               >
-                <h2 className="chromatic-text text-ink font-display truncate text-xl leading-tight font-black tracking-tight uppercase">
+                <h2 className="text-ink truncate font-sans text-xl leading-tight font-semibold">
                   {currentTrack.title}
                 </h2>
-                <p className="text-muted mt-1 truncate font-mono text-sm">{currentTrack.artist}</p>
+                <p className="text-muted mt-1 truncate font-sans text-sm">{currentTrack.artist}</p>
               </motion.div>
             </AnimatePresence>
           </div>
