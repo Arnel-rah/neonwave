@@ -21,11 +21,9 @@ export function ActivityHeatmap({ username }: { username: string }) {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-ink font-display text-xl font-bold tracking-[0.05em] uppercase">
-          Listening activity
-        </h2>
+        <h2 className="text-ink font-sans text-xl font-semibold">Listening activity</h2>
         {data && (
-          <span className="text-muted font-mono text-[13px] font-medium tracking-wide uppercase">
+          <span className="text-muted font-sans text-sm">
             {calendar.totalScrobbles} {calendar.totalScrobbles === 1 ? "listen" : "listens"} ·{" "}
             {calendar.activeDays} active {calendar.activeDays === 1 ? "day" : "days"}
           </span>
@@ -35,7 +33,7 @@ export function ActivityHeatmap({ username }: { username: string }) {
       {loading && !data && <LoadingSignal label="Loading activity" className="py-4" />}
 
       {error && (
-        <p role="alert" className="text-danger font-mono text-[13px]">
+        <p role="alert" className="text-danger font-sans text-sm">
           {describeError(error)}
         </p>
       )}
@@ -72,7 +70,7 @@ export function ActivityHeatmap({ username }: { username: string }) {
             </div>
           </div>
 
-          <div className="text-muted mt-4 flex items-center justify-end gap-1.5 font-mono text-[13px] tracking-[0.14em] uppercase">
+          <div className="text-muted mt-4 flex items-center justify-end gap-1.5 font-sans text-xs">
             <span>Less</span>
             {LEGEND_LEVELS.map((level) => (
               <span

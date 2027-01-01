@@ -38,12 +38,12 @@ export function PrivacyToggle() {
           onClick={() => void handleClick()}
           whileTap={busy ? undefined : { scale: 0.98 }}
           transition={TAP_SPRING}
-          className="group border-line-soft bg-surface/70 text-ink hover:border-accent/50 focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2.5 rounded-full border py-2 pr-4 pl-2 font-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="group text-ink hover:text-magenta focus-visible:ring-accent/50 inline-flex cursor-pointer items-center gap-2.5 rounded-full py-2 pr-2 font-sans text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span
             aria-hidden="true"
             className={`relative flex h-5 w-9 shrink-0 items-center rounded-full border p-0.5 transition-colors duration-200 ease-out ${
-              isPublic ? "border-accent bg-accent-soft" : "border-line bg-subtle"
+              isPublic ? "border-magenta/60 bg-transparent" : "border-line bg-transparent"
             }`}
           >
             <motion.span
@@ -51,9 +51,7 @@ export function PrivacyToggle() {
               initial={false}
               animate={{ x: isPublic ? 16 : 0 }}
               transition={THUMB_SPRING}
-              className={`h-4 w-4 rounded-full shadow-sm ${
-                isPublic ? "bg-accent shadow-[0_0_10px_rgba(0,240,255,0.7)]" : "bg-muted"
-              }`}
+              className={`h-4 w-4 rounded-full shadow-sm ${isPublic ? "bg-magenta" : "bg-muted"}`}
             />
           </span>
 
@@ -80,7 +78,7 @@ export function PrivacyToggle() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="text-danger font-mono text-[13px]"
+              className="text-danger font-sans text-xs"
             >
               Could not update. Try again.
             </motion.p>
