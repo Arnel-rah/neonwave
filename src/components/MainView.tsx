@@ -300,7 +300,7 @@ export const MainView: React.FC<MainViewProps> = ({
                               <Cover
                                 url={track.coverUrl}
                                 alt={track.album}
-                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                                className="h-full w-full object-cover"
                               />
                               <span className="bg-page/85 text-accent absolute right-3 bottom-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full opacity-0 shadow-lg transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
