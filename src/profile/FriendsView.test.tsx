@@ -42,7 +42,7 @@ describe("FriendsView", () => {
     cleanup();
   });
 
-  it("shows followed friends as social cards with follow controls", () => {
+  it("shows followed friends as simple rows with follow controls", () => {
     apiState.data = {
       friends: [
         {
@@ -65,6 +65,8 @@ describe("FriendsView", () => {
 
     expect(screen.getByRole("heading", { name: "Your friends" })).toBeTruthy();
     const alice = screen.getByRole("link", { name: "Profile: @alice" });
+    expect(alice.closest("li")?.className).not.toContain("bg-surface");
+    expect(alice.closest("li")?.className).not.toContain("border-line");
     expect(alice.getAttribute("href")).toBe("/u/alice");
     expect(alice.getAttribute("title")).toBe("Alice (@alice)");
     expect(alice.querySelector("img")?.getAttribute("src")).toBe("https://example.com/alice.jpg");
