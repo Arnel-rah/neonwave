@@ -25,9 +25,18 @@ pnpm dev
 desktop shell instead, use `pnpm tauri dev`.
 
 `pnpm build` type-checks and builds the frontend, while `pnpm tauri build`
-packages the desktop application. On Linux, Tauri requires WebKitGTK and
-librsvg development packages; see the
-[Tauri Linux prerequisites](https://v2.tauri.app/start/prerequisites/).
+packages installers for the current operating system. On Linux, Tauri requires
+WebKitGTK and librsvg development packages; see the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+Tagged versions are built on Linux, Windows, and macOS by
+`.github/workflows/desktop-release.yml`. Push a version tag such as `v0.1.0`
+to create a draft GitHub release containing each platform's installers. Keep
+the versions in `package.json`, `src-tauri/tauri.conf.json`, and
+`src-tauri/Cargo.toml` in sync before tagging. These initial builds are
+unsigned and include Linux `.deb`/AppImage, Windows `.msi`/NSIS, and macOS
+universal `.dmg` packages for Intel and Apple Silicon. Signing and notarization
+can be configured later with platform certificates and repository secrets.
 
 ## API service
 
