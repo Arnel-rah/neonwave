@@ -351,8 +351,10 @@ const NextSongsList = memo(function NextSongsList({
       className="min-h-0 space-y-3 [@media(max-height:600px)]:space-y-2"
     >
       <div className="flex items-center justify-between pb-2">
-        <h3 className="text-muted font-sans text-sm font-semibold">Next songs</h3>
-        <span className="text-muted font-sans text-sm font-medium tabular-nums">
+        <h3 className="text-muted font-sans text-xs font-semibold tracking-wide uppercase">
+          Next songs
+        </h3>
+        <span className="text-magenta font-sans text-sm font-medium tabular-nums">
           {String(tracks.length).padStart(2, "0")}
         </span>
       </div>
@@ -593,7 +595,9 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
       >
         <div className="shrink-0 space-y-4 [@media(max-height:600px)]:space-y-1.5">
           <motion.div variants={item} className="flex items-center justify-between">
-            <h2 className="text-muted font-sans text-sm font-semibold">Now playing</h2>
+            <h2 className="text-muted font-sans text-xs font-semibold tracking-wide uppercase">
+              Now playing
+            </h2>
             <div className="flex items-center gap-0.5">
               <PlayerActionButtons
                 isPlaying={isPlaying}
@@ -610,7 +614,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
           </motion.div>
 
           <motion.div variants={item} className="relative flex justify-center px-1">
-            <motion.div className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden rounded-xl border [@media(max-height:600px)]:max-w-[16vh]">
+            <motion.div className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(100%,28vh)] overflow-hidden rounded-2xl border shadow-[0_18px_40px_rgba(0,240,255,0.08)] ring-1 ring-white/10 [@media(max-height:600px)]:max-w-[16vh]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
                   key={currentTrack.id}
@@ -635,7 +639,7 @@ export const PlayerPanel: FC<PlayerPanelProps> = ({
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.22 }}
               >
-                <h3 className="text-ink truncate font-sans text-base font-semibold">
+                <h3 className="text-ink truncate font-sans text-lg font-semibold tracking-tight">
                   {currentTrack.title}
                 </h3>
                 <p className="text-muted mt-1 truncate font-sans text-sm">{currentTrack.artist}</p>
@@ -760,7 +764,7 @@ export const MobilePlayerSheet: FC<MobilePlayerSheetProps> = ({
 
         <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-2 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           <div className="flex shrink-0 justify-center px-1">
-            <motion.div className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(76vw,300px)] overflow-hidden rounded-xl border">
+            <motion.div className="bg-subtle border-line-soft relative aspect-square w-full max-w-[min(76vw,300px)] overflow-hidden rounded-2xl border shadow-[0_18px_40px_rgba(0,240,255,0.08)] ring-1 ring-white/10">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img
                   key={currentTrack.id}
@@ -785,7 +789,7 @@ export const MobilePlayerSheet: FC<MobilePlayerSheetProps> = ({
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.22 }}
               >
-                <h2 className="text-ink truncate font-sans text-xl leading-tight font-semibold">
+                <h2 className="text-ink truncate font-sans text-xl leading-tight font-semibold tracking-tight">
                   {currentTrack.title}
                 </h2>
                 <p className="text-muted mt-1 truncate font-sans text-sm">{currentTrack.artist}</p>
