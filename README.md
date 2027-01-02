@@ -37,6 +37,8 @@ the versions in `package.json`, `src-tauri/tauri.conf.json`, and
 unsigned and include Linux `.deb`/AppImage, Windows `.msi`/NSIS, and macOS
 universal `.dmg` packages for Intel and Apple Silicon. Signing and notarization
 can be configured later with platform certificates and repository secrets.
+To retry a failed build for an existing tag, run the workflow manually from
+`main` and provide that tag as `release_tag`.
 
 ## API service
 
