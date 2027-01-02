@@ -55,7 +55,7 @@ function PersonRow({
   onChanged: () => void;
 }) {
   return (
-    <li className="border-line-soft flex items-center gap-3 border-b py-3 last:border-b-0">
+    <li className="flex items-center gap-3 py-3">
       <ProfileAvatar profile={profile} />
       <div className="min-w-0 flex-1">
         <a
@@ -119,10 +119,7 @@ function PeopleSkeleton() {
       <LoadingSignal label="Loading people" className="py-2" />
       <div className="space-y-3" aria-hidden="true">
         {[0, 1, 2].map((item) => (
-          <div
-            key={item}
-            className="border-line-soft flex items-center gap-3 border-b py-3 last:border-b-0"
-          >
+          <div key={item} className="flex items-center gap-3 py-3">
             <div className="bg-subtle h-12 w-12 shrink-0 animate-pulse rounded-full" />
             <div className="min-w-0 flex-1 space-y-2">
               <div className="bg-subtle h-3 w-24 animate-pulse rounded-full" />

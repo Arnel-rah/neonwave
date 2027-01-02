@@ -66,7 +66,7 @@ describe("FriendsView", () => {
     expect(screen.getByRole("heading", { name: "Your friends" })).toBeTruthy();
     const alice = screen.getByRole("link", { name: "Profile: @alice" });
     expect(alice.closest("li")?.className).not.toContain("bg-surface");
-    expect(alice.closest("li")?.className).toContain("border-b");
+    expect(alice.closest("li")?.className).not.toContain("border-b");
     expect(alice.closest("ul")?.className).toContain("space-y-3");
     expect(alice.getAttribute("href")).toBe("/u/alice");
     expect(alice.getAttribute("title")).toBe("Alice (@alice)");
