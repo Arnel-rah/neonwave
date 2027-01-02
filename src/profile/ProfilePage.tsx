@@ -283,7 +283,7 @@ function PublicPlaylistsSection({ username, isMe }: { username: string; isMe: bo
             <li key={playlist.id}>
               <a
                 href={`/?playlist=${playlist.id}`}
-                className="group focus-visible:ring-accent/50 flex h-full items-center gap-3.5 rounded-xl py-2 focus:outline-none focus-visible:ring-2"
+                className="group focus-visible:ring-accent/50 flex h-full items-center gap-3.5 py-2 focus:outline-none focus-visible:ring-2"
               >
                 <Cover
                   url={playlist.cover_url}
